@@ -1,1 +1,29 @@
 /* You can add global styles to this file, and also import other style files */
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+ 
+:root {
+  --taja-navy: #0b132b;
+  --taja-blue: #2563eb;
+  --taja-surface: #f8fafc;
+}
+ 
+body {
+  background-color: var(--taja-surface);
+  color: #0f172a;
+}
+ 
+.taja-hero {
+  background: radial-gradient(circle at top right, #1e3a8a 0%, var(--taja-navy) 60%);
+  color: #ffffff;
+}
+ 
+.taja-card {
+  border: 1px solid #e2e8f0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+ 
+.taja-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
