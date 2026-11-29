@@ -151,10 +151,10 @@ Responsable de las funcionalidades complementarias de movilidad y de la configur
 
 | Integrante | Módulo | Backend | Frontend | Responsabilidades adicionales |
 |---|---|---|---|---|
-| Persona 1 | Eventos | Eventos y asistencias | Calendario, listado y detalle | Integración y pruebas de endpoints |
-| Persona 2 | Grupos | Grupos y miembros | Creación y gestión de grupos | Componentes compartidos y diseño |
-| Persona 3 | Viajes | Viajes y reservas | Publicación, búsqueda y reservas | Pruebas de reservas |
-| Persona 4 | Movilidad complementaria | Lista de espera y recurrencia | Lista de espera y trayectos recurrentes | Docker, documentación e integración |
+| Iker | Eventos | Eventos y asistencias | Calendario, listado y detalle | Integración y pruebas de endpoints |
+| Alejandro | Grupos | Grupos y miembros | Creación y gestión de grupos | Componentes compartidos y diseño |
+| Zaryab | Viajes | Viajes y reservas | Publicación, búsqueda y reservas | Pruebas de reservas |
+| Ivan | Movilidad complementaria | Lista de espera y recurrencia | Lista de espera y trayectos recurrentes | Docker, documentación e integración |
 
 ---
 
