@@ -219,4 +219,30 @@ INSERT INTO [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL]
 (210, N'Marcos', N'Jiménez Vázquez', N'marcos.jimenez@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
 (211, N'Daniel', N'Gómez de la tía De la parra', N'daniel.gomezdelatia@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/211_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
 (212, N'David', N'Castellanos', N'David.castellanos@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/212_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
-(213, N'Adriana', N'Aránguez García', N'maria
+(213, N'Adriana', N'Aránguez García', N'mariaadriana.aranguez@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(214, N'Víctor', N'Armendáriz García', N'victor.armendariz@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(215, N'Alejandro', N'Garcia Hernandez', N'josealejandro.garcia@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(216, N'Ayoub', N'BenJaddi Abarnnouss', N'ayoub.benjaddi@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(217, N'Iván', N'Barreno Tejero', N'ivan.barreno@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/217_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(218, N'Zaryab', N'Ali', N'zaryab@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(219, N'Alba', N'Chacón', N'alba.chacon@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/219_user.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(220, N'Mónica ', N'Carmena Gómez', N'monica.carmena@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/220_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
+(221, N'Marcos', N'López Salgado', N'Marcos.LopezSalgado@tajamar365.com', 0, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+GO
+
+INSERT INTO [dbo].[CURSOSUSUARIOSTAJAMAR] ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES 
+(160, 3597, 193), (161, 3597, 194), (162, 3597, 195), (163, 3597, 196),
+(164, 3597, 197), (165, 3597, 198), (166, 3597, 199), (167, 3597, 200),
+(168, 3597, 201), (169, 3597, 202), (170, 3597, 203), (171, 3597, 204),
+(172, 3597, 205), (173, 3597, 206), (174, 3597, 207), (175, 3597, 208),
+(176, 3597, 209), (177, 3597, 210), (178, 3597, 211), (179, 3597, 212),
+(180, 3597, 213), (181, 3597, 214), (182, 3597, 215), (183, 3597, 216),
+(184, 3597, 217), (185, 3597, 218), (186, 3597, 219), (187, 3597, 220),
+(188, 3597, 221);
+GO
+
+INSERT INTO [dbo].[EVENTOS] ([idEvento], [NombreEvento], [CapacidadEvento], [LocalizacionEvento], [FechaEvento], [OrganizadorEvento], [CosteEvento], [GrupoEvento])
+VALUES 
+('ev-1', 'Hackathon Tajamar Invierno', '120', 'Aula Magna Tajamar', '20261204 09:30:00', 'Tajamar Tech', 'Gratis', 1), 
+('ev-2', 'Torneo Intercursos Fútbol 7', '80', 'Pistas Deportivas', '20261210 16:30:00', 'Deportes Tajamar', 'Gratis', 1);
+GO
