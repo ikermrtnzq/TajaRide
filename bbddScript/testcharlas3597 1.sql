@@ -1,4 +1,10 @@
-﻿/****** Object:  Table [dbo].[CURSOSTAJAMAR]    Script Date: 18/11/2026 14:07:58 ******/
+CREATE DATABASE TajaRide;
+GO
+
+USE TajaRide;
+GO
+
+/****** Object:  Table [dbo].[CURSOSTAJAMAR]    Script Date: 18/11/2026 14:07:58 ******/
 CREATE TABLE ROLESCHARLASTAJAMAR
 (IDROLE INT NOT NULL PRIMARY KEY,
 ROLE NVARCHAR(50))
