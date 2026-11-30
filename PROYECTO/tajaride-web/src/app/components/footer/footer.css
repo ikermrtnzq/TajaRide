@@ -1,0 +1,57 @@
+.footer-tajaride {
+  background-color: #172f2a;
+  color: #ffffff;
+}
+
+.footer-brand {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.footer-brand:hover {
+  color: #dce8e2;
+}
+
+.footer-description {
+  color: #c4d2cc;
+  font-size: 0.85rem;
+}
+
+.footer-small {
+  color: #9eafa8;
+  font-size: 0.7rem;
+  margin-bottom: 0;
+}
+
+.footer-links a {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.footer-links a:hover {
+  color: #a9c5b8;
+}
+
+.footer-legal {
+  color: #9eafa8;
+  font-size: 0.7rem;
+}
+
+.footer-legal a {
+  color: #9eafa8;
+  text-decoration: none;
+}
+
+.footer-legal a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 767px) {
+  .footer-links,
+  .footer-legal {
+    justify-content: flex-start !important;
+  }
+}

@@ -1,0 +1,43 @@
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h1 class="fw-bold mb-1">Eventos</h1>
+            <p class="text-muted mb-0">Consulta las actividades de Tajamar.</p>
+        </div>
+        <button class="btn btn-success">Crear evento</button>
+    </div>
+
+    <div class="calendario p-3 p-md-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <button class="btn btn-outline-secondary" (click)="mesAnterior()">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <div class="text-center">
+                <h2 class="h4 fw-bold mb-0">{{ meses[mes] }} {{ anio }}</h2>
+            </div>
+
+            <button class="btn btn-outline-secondary" (click)="mesSiguiente()">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="text-center mb-3">
+            <button class="btn btn-sm btn-outline-success" (click)="volverHoy()">Hoy</button>
+        </div>
+
+        <div class="calendario-grid">
+            @for (dia of diasSemana; track dia) {
+                <div class="dia-semana">{{ dia }}</div>
+            }
+
+            @for (dia of diasCalendario; track $index) {
+                <div class="dia" [class.vacio]="dia === null" [class.hoy]="esHoy(dia)">
+                    @if (dia !== null) {
+                        <span>{{ dia }}</span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
