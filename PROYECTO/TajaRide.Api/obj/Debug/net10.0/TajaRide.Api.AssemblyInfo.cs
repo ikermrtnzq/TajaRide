@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TajaRide.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e5a8586bf0e5e602c8c6d893af8cbe3ea8fd46cb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9a0de12cbd5f6215e4c73e37f914d07ed982d063")]
 [assembly: System.Reflection.AssemblyProductAttribute("TajaRide.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TajaRide.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

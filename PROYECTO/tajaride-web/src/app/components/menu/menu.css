@@ -1,0 +1,67 @@
+.menu-tajaride {
+  background-color: #f8faf8;
+  border-bottom: 1px solid #e9eeeb;
+}
+
+.menu-tajaride .navbar-brand {
+  color: #19332d;
+  letter-spacing: -1px;
+  font-size: 1.4rem;
+}
+
+.menu-tajaride .navbar-brand i {
+  font-size: 1.1rem;
+}
+
+.menu-tajaride .nav-link {
+  color: #24352f;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.menu-tajaride .nav-link:hover {
+  color: #198754;
+}
+
+.btn-login {
+  text-decoration: none;
+  color: #19332d;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.btn-login:hover {
+  color: #198754;
+}
+
+.btn-registrarse {
+  background-color: #19332d;
+  color: white;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.75rem 1.2rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.btn-registrarse:hover {
+  background-color: #254a40;
+  color: white;
+}
+
+@media (max-width: 991px) {
+  .menu-tajaride .navbar-collapse {
+    padding-top: 1rem;
+  }
+
+  .menu-tajaride .navbar-nav {
+    align-items: flex-start !important;
+  }
+
+  .btn-registrarse {
+    text-align: center;
+  }
+}

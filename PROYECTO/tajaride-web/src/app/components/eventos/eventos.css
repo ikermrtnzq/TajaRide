@@ -1,0 +1,58 @@
+.calendario {
+    background: white;
+    border: 1px solid #e5e9e5;
+    border-radius: 12px;
+}
+
+.calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.dia-semana {
+    text-align: center;
+    font-weight: 600;
+    color: #647067;
+    padding: 12px 4px;
+    border-bottom: 1px solid #e5e9e5;
+}
+
+.dia {
+    min-height: 75px;
+    padding: 10px;
+    border-bottom: 1px solid #edf0ed;
+    border-right: 1px solid #edf0ed;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.dia:hover:not(.vacio) {
+    background-color: #f1f6f1;
+}
+
+.dia.hoy span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background-color: #244b38;
+    color: white;
+    border-radius: 50%;
+}
+
+.dia.vacio {
+    cursor: default;
+}
+
+@media (max-width: 576px) {
+    .dia {
+        min-height: 50px;
+        padding: 5px;
+        font-size: 0.85rem;
+    }
+
+    .dia-semana {
+        font-size: 0.8rem;
+    }
+}
