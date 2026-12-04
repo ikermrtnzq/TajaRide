@@ -4,6 +4,9 @@ using TajaRide.Api.Models;
 
 namespace TajaRide.Api.Data{
     public class TajaRideContext : DbContext{
+        public TajaRideContext(DbContextOptions<TajaRideContext> options) : base(options){
+        }
+
         public DbSet<UsuarioTajamar> Usuarios { get; set; }
         public DbSet<GrupoTajamar> Grupos { get; set; }
         public DbSet<ViajeTajamar> Viajes { get; set; }
