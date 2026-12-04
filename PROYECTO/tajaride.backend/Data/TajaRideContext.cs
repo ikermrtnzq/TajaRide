@@ -7,6 +7,7 @@ namespace TajaRide.Api.Data{
         public TajaRideContext(DbContextOptions<TajaRideContext> options) : base(options){
         }
 
-        public DbSet<UsuarioTajamar> Usuarios { get; set; }
+        public DbSet<UsuarioTajamar> Usuarios { get; set; } 
+        
     }
 }
