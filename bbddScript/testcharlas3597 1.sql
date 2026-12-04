@@ -246,3 +246,13 @@ VALUES
 ('ev-1', 'Hackathon Tajamar Invierno', '120', 'Aula Magna Tajamar', '20261204 09:30:00', 'Tajamar Tech', 'Gratis', 1), 
 ('ev-2', 'Torneo Intercursos Fútbol 7', '80', 'Pistas Deportivas', '20261210 16:30:00', 'Deportes Tajamar', 'Gratis', 1);
 GO
+
+/*insert de los viajes*/
+INSERT INTO Viaje (idCoche, inicio, destino, horaSalida, observacionesViaje)
+VALUES
+(1, 'Getafe', 'Tajamar', '08:00:00', N'Salida desde la estación de Getafe'),
+(1, 'Tajamar', 'Getafe', '15:00:00', N'Viaje de vuelta después de clase'),
+(2, 'Getafe', 'Tajamar', '08:00:00', N'Salida desde la estación de Getafe'),
+(2, 'Tajamar', 'Getafe', '15:00:00', N'Viaje de vuelta después de clase'),
+(3, 'Madrid', 'Tajamar', '09:00:00', N'Prueba del sistema de reservas'),
+(4, 'galpagar', 'tajamar', '03:25:00', N'nada, prueba de zaryab');
