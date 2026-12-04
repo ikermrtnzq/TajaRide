@@ -1,86 +1,145 @@
 
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Evento } from '../../models/Evento';
+import { ServiceEventos } from '../../services/eventos.service';
 
 @Component({
-  selector: 'app-eventos',
-  standalone: false,
-  styleUrl: './eventos.css',
-  templateUrl: './eventos.html',
+    selector: 'app-eventos',
+    standalone: false,
+    styleUrl: './eventos.css',
+    templateUrl: './eventos.html',
 })
 export class Eventos implements OnInit {
 
-  public mes!: number;
-  public anio!: number;
-  public diasSemana: Array<string> = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-  public meses: Array<string> = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-  public diasCalendario: Array<number | null> = [];
+    public eventos!: Array<Evento>;
 
-  // Inicializamos el calendario con el mes actual
-  ngOnInit(): void {
-    let hoy = new Date();
-    this.mes = hoy.getMonth();
-    this.anio = hoy.getFullYear();
-    this.generarCalendario();
-  }
+    public mes!: number;
+    public anio!: number;
 
-  // Generamos los días del mes y sus huecos correspondientes
-  public generarCalendario(): void {
-    let primerDia = new Date(this.anio, this.mes, 1).getDay();
-    let diasMes = new Date(this.anio, this.mes + 1, 0).getDate();
+    public diasSemana: Array<string> = [
+        'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'
+    ];
 
-    if (primerDia == 0) {
-      primerDia = 7;
+    public meses: Array<string> = [
+        'Enero', 'Febrero', 'Marzo', 'Abril',
+        'Mayo', 'Junio', 'Julio', 'Agosto',
+        'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    public diasCalendario: Array<number | null> = [];
+
+    public eventoSeleccionado: Evento | null = null;
+
+    constructor(
+        private _cdr: ChangeDetectorRef,
+        private _service: ServiceEventos
+    ) {}
+
+    async ngOnInit(): Promise<void> {
+
+        this.eventos = await this._service.obtenerEventosAsync();
+
+        let hoy = new Date();
+
+        this.mes = hoy.getMonth();
+        this.anio = hoy.getFullYear();
+
+        this.generarCalendario();
+
+        this._cdr.detectChanges();
     }
 
-    this.diasCalendario = [];
+    // Generamos los días del mes y sus huecos correspondientes
+    public generarCalendario(): void {
 
-    for (let i = 1; i < primerDia; i++) {
-      this.diasCalendario.push(null);
+        let primerDia = new Date(this.anio, this.mes, 1).getDay();
+
+        let diasMes = new Date(this.anio, this.mes + 1, 0).getDate();
+
+        if (primerDia == 0) {
+            primerDia = 7;
+        }
+
+        this.diasCalendario = [];
+
+        for (let i = 1; i < primerDia; i++) {
+            this.diasCalendario.push(null);
+        }
+
+        for (let dia = 1; dia <= diasMes; dia++) {
+            this.diasCalendario.push(dia);
+        }
     }
 
-    for (let dia = 1; dia <= diasMes; dia++) {
-      this.diasCalendario.push(dia);
-    }
-  }
+    // Retrocedemos un mes
+    public mesAnterior(): void {
 
-  // Retrocedemos un mes
-  public mesAnterior(): void {
-    this.mes--;
+        this.mes--;
 
-    if (this.mes < 0) {
-      this.mes = 11;
-      this.anio--;
-    }
+        if (this.mes < 0) {
+            this.mes = 11;
+            this.anio--;
+        }
 
-    this.generarCalendario();
-  }
-
-  // Avanzamos un mes
-  public mesSiguiente(): void {
-    this.mes++;
-
-    if (this.mes > 11) {
-      this.mes = 0;
-      this.anio++;
+        this.generarCalendario();
     }
 
-    this.generarCalendario();
-  }
+    // Avanzamos un mes
+    public mesSiguiente(): void {
 
-  // Volvemos al mes actual
-  public volverHoy(): void {
-    let hoy = new Date();
-    this.mes = hoy.getMonth();
-    this.anio = hoy.getFullYear();
-    this.generarCalendario();
-  }
+        this.mes++;
 
-  // Comprobamos si la casilla corresponde al día actual
-  public esHoy(dia: number | null): boolean {
-    let hoy = new Date();
+        if (this.mes > 11) {
+            this.mes = 0;
+            this.anio++;
+        }
 
-    return dia == hoy.getDate()
-      && this.mes == hoy.getMonth()
-      && this.anio == hoy.getFullYear();
-  }
+        this.generarCalendario();
+    }
+
+    // Volvemos al mes actual
+    public volverHoy(): void {
+
+        let hoy = new Date();
+
+        this.mes = hoy.getMonth();
+        this.anio = hoy.getFullYear();
+
+        this.generarCalendario();
+    }
+
+    // Comprobamos si la casilla corresponde al día actual
+    public esHoy(dia: number | null): boolean {
+
+        if (dia === null) {
+            return false;
+        }
+
+        let hoy = new Date();
+
+        return dia == hoy.getDate()
+            && this.mes == hoy.getMonth()
+            && this.anio == hoy.getFullYear();
+    }
+
+    // Comprobamos si un evento pertenece al día de la casilla
+    public esMismoDia(fechaEvento: Date | string, dia: number): boolean {
+
+        let fecha = new Date(fechaEvento);
+
+        return fecha.getDate() == dia
+            && fecha.getMonth() == this.mes
+            && fecha.getFullYear() == this.anio;
+    }
+
+    // Seleccionamos un evento para mostrar sus detalles
+    public seleccionarEvento(evento: Evento): void {
+        this.eventoSeleccionado = evento;
+    }
+
+    // Cerramos el panel de detalles
+    public cerrarDetalles(): void {
+        this.eventoSeleccionado = null;
+    }
+
 }

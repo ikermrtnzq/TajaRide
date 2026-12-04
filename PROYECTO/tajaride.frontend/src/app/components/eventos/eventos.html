@@ -1,43 +1,296 @@
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+<div class="eventos-container">
+
+    <!-- CABECERA -->
+    <header class="eventos-header">
         <div>
-            <h1 class="fw-bold mb-1">Eventos</h1>
-            <p class="text-muted mb-0">Consulta las actividades de Tajamar.</p>
+            <span class="subtitulo">COMUNIDAD TAJAMAR</span>
+            <h1>Calendario de eventos</h1>
+            <p>Organiza tu agenda y descubre los próximos eventos.</p>
         </div>
-        <button class="btn btn-success">Crear evento</button>
-    </div>
 
-    <div class="calendario p-3 p-md-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <button class="btn btn-outline-secondary" (click)="mesAnterior()">
-                <i class="bi bi-chevron-left"></i>
-            </button>
+        <div class="contador-eventos">
+            <span>{{ eventos.length }}</span>
+            <small>Eventos disponibles</small>
+        </div>
+    </header>
 
-            <div class="text-center">
-                <h2 class="h4 fw-bold mb-0">{{ meses[mes] }} {{ anio }}</h2>
+    <!-- CALENDARIO -->
+    <section class="calendario">
+
+        <div class="calendario-header">
+            <div>
+                <h2>{{ meses[mes] }} {{ anio }}</h2>
+                <p>Consulta todos los eventos de la comunidad</p>
             </div>
 
-            <button class="btn btn-outline-secondary" (click)="mesSiguiente()">
-                <i class="bi bi-chevron-right"></i>
-            </button>
-        </div>
-
-        <div class="text-center mb-3">
-            <button class="btn btn-sm btn-outline-success" (click)="volverHoy()">Hoy</button>
+            <div class="calendario-controles">
+                <button type="button" (click)="mesAnterior()">‹</button>
+                <button type="button" (click)="volverHoy()">Hoy</button>
+                <button type="button" (click)="mesSiguiente()">›</button>
+            </div>
         </div>
 
         <div class="calendario-grid">
-            @for (dia of diasSemana; track dia) {
-                <div class="dia-semana">{{ dia }}</div>
+
+            @for (diaSemana of diasSemana; track diaSemana) {
+                <div class="dia-semana">
+                    {{ diaSemana }}
+                </div>
             }
 
             @for (dia of diasCalendario; track $index) {
-                <div class="dia" [class.vacio]="dia === null" [class.hoy]="esHoy(dia)">
+
+                <div class="dia-celda"
+                    [class.dia-vacio]="dia === null"
+                    [class.dia-actual]="esHoy(dia)">
+
                     @if (dia !== null) {
-                        <span>{{ dia }}</span>
+
+                        <span class="numero-dia">
+                            {{ dia }}
+                        </span>
+
+                        <div class="eventos-dia">
+
+                            @for (evento of eventos; track evento.idEvento) {
+
+                                @if (esMismoDia(evento.fechaEvento, dia)) {
+
+                                    <button
+                                        type="button"
+                                        class="evento-calendario"
+                                        [class.evento-grupal]="evento.grupoEvento"
+                                        (click)="seleccionarEvento(evento)">
+
+                                        <span class="evento-punto"></span>
+
+                                        <span class="evento-nombre">
+                                            {{ evento.nombreEvento }}
+                                        </span>
+
+                                    </button>
+
+                                }
+
+                            }
+
+                        </div>
+
                     }
+
                 </div>
+
             }
+
         </div>
-    </div>
+
+        <div class="calendario-leyenda">
+            <span>
+                <i class="punto-azul"></i>
+                Eventos
+            </span>
+
+            <span>
+                <i class="punto-morado"></i>
+                Eventos grupales
+            </span>
+        </div>
+
+    </section>
+
+    <!-- LISTADO DE EVENTOS -->
+    <section class="proximos-eventos">
+
+        <div class="seccion-titulo">
+            <div>
+                <span class="subtitulo">PRÓXIMOS EVENTOS</span>
+                <h2>Todos los eventos</h2>
+            </div>
+
+            <span class="total-eventos">
+                {{ eventos.length }} eventos
+            </span>
+        </div>
+
+        <div class="eventos-lista">
+
+            @for (evento of eventos; track evento.idEvento) {
+
+                <article class="evento-tarjeta"
+                    (click)="seleccionarEvento(evento)">
+
+                    <div class="tarjeta-fecha">
+                        <strong>
+                            {{ evento.fechaEvento | date:'dd' }}
+                        </strong>
+
+                        <span>
+                            {{ evento.fechaEvento | date:'MMM' }}
+                        </span>
+                    </div>
+
+                    <div class="tarjeta-informacion">
+
+                        <span class="tarjeta-hora">
+                            {{ evento.fechaEvento | date:'EEEE, HH:mm' }}
+                        </span>
+
+                        <h3>{{ evento.nombreEvento }}</h3>
+
+                        <p>{{ evento.localizacionEvento }}</p>
+
+                    </div>
+
+                    <div class="tarjeta-derecha">
+
+                        <span class="tarjeta-etiqueta"
+                            [class.etiqueta-grupal]="evento.grupoEvento">
+
+                            {{ evento.grupoEvento ? 'Grupal' : 'Evento' }}
+
+                        </span>
+
+                        <span class="tarjeta-flecha">→</span>
+
+                    </div>
+
+                </article>
+
+            }
+
+            @empty {
+
+                <div class="sin-eventos">
+                    <h3>No hay eventos disponibles</h3>
+                    <p>Cuando se publiquen nuevos eventos aparecerán aquí.</p>
+                </div>
+
+            }
+
+        </div>
+
+    </section>
+
 </div>
+
+<!-- PANEL LATERAL DE DETALLES -->
+@if (eventoSeleccionado) {
+
+    <div class="panel-fondo"
+        (click)="cerrarDetalles()">
+
+        <aside class="panel-evento"
+            (click)="$event.stopPropagation()">
+
+            <div class="panel-cabecera">
+
+                <span>DETALLES DEL EVENTO</span>
+
+                <button type="button"
+                    (click)="cerrarDetalles()">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="panel-portada"
+                [class.portada-grupal]="eventoSeleccionado.grupoEvento">
+
+                <span class="portada-dia">
+                    {{ eventoSeleccionado.fechaEvento | date:'dd' }}
+                </span>
+
+                <span class="portada-mes">
+                    {{ eventoSeleccionado.fechaEvento | date:'MMMM yyyy' }}
+                </span>
+
+            </div>
+
+            <div class="panel-contenido">
+
+                <span class="panel-etiqueta">
+                    {{ eventoSeleccionado.grupoEvento ? 'EVENTO GRUPAL' : 'EVENTO TAJAMAR' }}
+                </span>
+
+                <h2>
+                    {{ eventoSeleccionado.nombreEvento }}
+                </h2>
+
+                <p class="panel-descripcion">
+                    Información del evento de la comunidad Tajamar.
+                </p>
+
+                <div class="panel-datos">
+
+                    <div class="panel-dato">
+                        <div>
+                            <small>Fecha</small>
+                            <strong>
+                                {{ eventoSeleccionado.fechaEvento | date:'dd/MM/yyyy' }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="panel-dato">
+                        <div>
+                            <small>Hora</small>
+                            <strong>
+                                {{ eventoSeleccionado.fechaEvento | date:'HH:mm' }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="panel-dato">
+                        <div>
+                            <small>Localización</small>
+                            <strong>
+                                {{ eventoSeleccionado.localizacionEvento }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="panel-dato">
+                        <div>
+                            <small>Organizador</small>
+                            <strong>
+                                {{ eventoSeleccionado.organizadorEvento }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="panel-dato">
+                        <div>
+                            <small>Capacidad</small>
+                            <strong>
+                                {{ eventoSeleccionado.capacidadEvento }} personas
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="panel-dato">
+                        <div>
+                            <small>Coste</small>
+                            <strong>
+                                {{ eventoSeleccionado.costeEvento }}
+                            </strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="boton-cerrar-panel"
+                    type="button"
+                    (click)="cerrarDetalles()">
+
+                    Cerrar detalles
+
+                </button>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+}

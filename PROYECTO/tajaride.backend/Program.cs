@@ -11,7 +11,19 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<TajaRideContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("TajaRideDb")));
 
+// Configuracion CORS para Angular
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Angular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
+
 Console.WriteLine("Controladores detectados:");
 foreach (var endpoint in app.Services.GetRequiredService<Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider>().ActionDescriptors.Items){
     Console.WriteLine(endpoint.DisplayName);
@@ -22,7 +34,9 @@ if (app.Environment.IsDevelopment()){
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+app.UseRouting();
+
+app.UseCors("Angular");
 
 app.UseAuthorization();
 
