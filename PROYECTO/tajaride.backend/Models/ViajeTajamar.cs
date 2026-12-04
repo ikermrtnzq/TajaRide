@@ -21,8 +21,15 @@ namespace TajaRide.Api.Models
         [StringLength(255)]
         public string? Destino { get; set; }
 
+        [Column("fechaViaje")]
+        public DateTime? FechaViaje { get; set; }
+
         [Column("horaSalida")]
         public TimeSpan? HoraSalida { get; set; }
+
+        [Column("tipoViaje")]
+        [StringLength(10)]
+        public string TipoViaje { get; set; } = null!;
 
         [Column("observacionesViaje")]
         [StringLength(255)]
