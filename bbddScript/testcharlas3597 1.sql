@@ -266,3 +266,18 @@ VALUES
 (4, 'Galapagar', 'Tajamar', '2026-12-04', '03:25:00', 'IDA', N'Prueba de Zaryab');
 
 GO
+
+INSERT INTO [dbo].[EVENTOS]
+    ([idEvento], [NombreEvento], [CapacidadEvento], [LocalizacionEvento],
+     [FechaEvento], [OrganizadorEvento], [CosteEvento], [GrupoEvento])
+VALUES
+    ('ev-3', 'Torneo de Pádel', '24', 'Club Deportivo Tajamar', '20270115 10:00:00', 'Departamento de Deportes', '5€', 0),
+    ('ev-4', 'Hackathon de Programación', '50', 'Aula de Informática', '20270120 09:00:00', 'Departamento de Tecnología', 'Gratis', 1),
+    ('ev-5', 'Jornada de Orientación Laboral', '100', 'Salón de Actos', '20270205 11:00:00', 'Bolsa de Empleo Tajamar', 'Gratis', 0),
+    ('ev-6', 'Torneo de Fútbol 7', '40', 'Campo de Fútbol Tajamar', '20270212 16:00:00', 'Departamento de Deportes', '3€', 1),
+    ('ev-7', 'Charla sobre Inteligencia Artificial', '80', 'Salón de Actos', '20270218 12:00:00', 'Departamento de Informática', 'Gratis', 0),
+    ('ev-8', 'Escape Room por Equipos', '30', 'Aulas Tajamar', '20270303 17:00:00', 'Asociación de Alumnos', '4€', 1),
+    ('ev-9', 'Concurso de Robótica', '35', 'Laboratorio de Tecnología', '20270310 10:30:00', 'Departamento de Tecnología', 'Gratis', 1),
+    ('ev-10', 'Torneo de Ajedrez', '32', 'Biblioteca Tajamar', '20270317 16:00:00', 'Club de Ajedrez', 'Gratis', 0),
+    ('ev-11', 'Jornada de Puertas Abiertas', '120', 'Salón de Actos', '20270408 10:00:00', 'Dirección Tajamar', 'Gratis', 0),
+    ('ev-12', 'Gymkhana por Equipos', '60', 'Patio Tajamar', '20270422 12:00:00', 'Asociación de Alumnos', '2€', 1);
