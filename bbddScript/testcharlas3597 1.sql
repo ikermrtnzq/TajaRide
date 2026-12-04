@@ -1,60 +1,62 @@
+-- Active: 1796319089732@@localhost@1433
+-- Active: 1796319089732@@localhost@1433
 CREATE DATABASE TajaRide;
 GO
-
+ 
 USE TajaRide;
 GO
-
+ 
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-
+ 
 /********************************************************************
  1. CREACIÓN DE TABLAS BASE (TAJAMAR)
 ********************************************************************/
-
+ 
 CREATE TABLE [dbo].[ROLESCHARLASTAJAMAR](
-	[IDROLE] [int] NOT NULL,
-	[ROLE] [nvarchar](50) NULL,
+    [IDROLE] [int] NOT NULL,
+    [ROLE] [nvarchar](50) NULL,
  CONSTRAINT [PK_ROLESCHARLASTAJAMAR] PRIMARY KEY CLUSTERED ([IDROLE] ASC)
 ) ON [PRIMARY]
 GO
-
+ 
 CREATE TABLE [dbo].[CURSOSTAJAMAR](
-	[IDCURSO] [int] NOT NULL,
-	[NOMBRE] [nvarchar](150) NULL,
-	[FECHAINICIO] [datetime] NULL,
-	[FECHAFIN] [datetime] NULL,
-	[ACTIVO] [bit] NULL,
+    [IDCURSO] [int] NOT NULL,
+    [NOMBRE] [nvarchar](150) NULL,
+    [FECHAINICIO] [datetime] NULL,
+    [FECHAFIN] [datetime] NULL,
+    [ACTIVO] [bit] NULL,
  CONSTRAINT [PK_CURSOSTAJAMAR] PRIMARY KEY CLUSTERED ([IDCURSO] ASC)
 ) ON [PRIMARY]
 GO
-
+ 
 CREATE TABLE [dbo].[USUARIOSTAJAMAR](
-	[IDUSUARIO] [int] NOT NULL,
-	[NOMBRE] [nvarchar](70) NULL,
-	[APELLIDOS] [nvarchar](70) NULL,
-	[EMAIL] [nvarchar](70) NULL,
-	[ESTADO] [bit] NULL,
-	[IMAGEN] [nvarchar](600) NULL,
-	[PASSWORD] [nvarchar](100) NULL,
-	[IDROLE] [int] NULL,
+    [IDUSUARIO] [int] NOT NULL,
+    [NOMBRE] [nvarchar](70) NULL,
+    [APELLIDOS] [nvarchar](70) NULL,
+    [EMAIL] [nvarchar](70) NULL,
+    [ESTADO] [bit] NULL,
+    [IMAGEN] [nvarchar](600) NULL,
+    [PASSWORD] [nvarchar](100) NULL,
+    [IDROLE] [int] NULL,
  CONSTRAINT [PK_USUARIOSTAJAMAR] PRIMARY KEY CLUSTERED ([IDUSUARIO] ASC)
 ) ON [PRIMARY]
 GO
-
+ 
 CREATE TABLE [dbo].[CURSOSUSUARIOSTAJAMAR](
-	[IDCURSOSUSUARIOS] [int] NOT NULL,
-	[IDCURSO] [int] NULL,
-	[IDUSUARIO] [int] NULL,
+    [IDCURSOSUSUARIOS] [int] NOT NULL,
+    [IDCURSO] [int] NULL,
+    [IDUSUARIO] [int] NULL,
  CONSTRAINT [PK_CURSOSUSUARIOSTAJAMAR] PRIMARY KEY CLUSTERED ([IDCURSOSUSUARIOS] ASC)
 ) ON [PRIMARY]
 GO
-
+ 
 /********************************************************************
  2. CREACIÓN DE TABLAS TAJARIDE
 ********************************************************************/
-
+ 
 CREATE TABLE [dbo].[EVENTOS] (
     [idEvento] VARCHAR(255) NOT NULL,
     [NombreEvento] VARCHAR(255) NULL,
@@ -67,7 +69,7 @@ CREATE TABLE [dbo].[EVENTOS] (
     CONSTRAINT [PK_EVENTOS] PRIMARY KEY ([idEvento])
 );
 GO
-
+ 
 CREATE TABLE [dbo].[ASISTENTES] (
     [idAsistencia] VARCHAR(255) NOT NULL,
     [idEvento] VARCHAR(255) NOT NULL,
@@ -76,7 +78,7 @@ CREATE TABLE [dbo].[ASISTENTES] (
     CONSTRAINT [UQ_ASISTENTES_EVENTO_USUARIO] UNIQUE ([idEvento], [idUsuario])
 );
 GO
-
+ 
 CREATE TABLE [dbo].[GRUPOS] (
     [idGrupo] INT IDENTITY(1,1) NOT NULL,
     [idEvento] VARCHAR(255) NOT NULL,
@@ -86,7 +88,7 @@ CREATE TABLE [dbo].[GRUPOS] (
     CONSTRAINT [PK_GRUPOS] PRIMARY KEY ([idGrupo])
 );
 GO
-
+ 
 CREATE TABLE [dbo].[COCHEUSUARIO] (
     [idCoche] INT IDENTITY(1,1) NOT NULL,
     [idUsuario] INT NOT NULL,
@@ -94,18 +96,22 @@ CREATE TABLE [dbo].[COCHEUSUARIO] (
     CONSTRAINT [PK_COCHEUSUARIO] PRIMARY KEY ([idCoche])
 );
 GO
-
+ 
 CREATE TABLE [dbo].[VIAJES] (
     [idViaje] INT IDENTITY(1,1) NOT NULL,
     [idCoche] INT NOT NULL,
     [inicio] VARCHAR(255) NULL,
     [destino] VARCHAR(255) NULL,
+    [fechaViaje] DATE NULL,
     [horaSalida] TIME NULL,
+    [tipoViaje] VARCHAR(10) NOT NULL,
     [observacionesViaje] VARCHAR(255) NULL,
-    CONSTRAINT [PK_VIAJES] PRIMARY KEY ([idViaje])
+    CONSTRAINT [PK_VIAJES] PRIMARY KEY ([idViaje]),
+    CONSTRAINT [CK_VIAJES_TIPO] CHECK ([tipoViaje] IN ('IDA', 'VUELTA'))
 );
-GO
 
+GO
+ 
 CREATE TABLE [dbo].[SOLICITUDES] (
     [idSolicitud] INT IDENTITY(1,1) NOT NULL,
     [idUsuario] INT NOT NULL,
@@ -118,7 +124,7 @@ CREATE TABLE [dbo].[SOLICITUDES] (
     CONSTRAINT [CK_SOLICITUDES_TIPO] CHECK ([tipoSolicitud] IN ('SOLICITUD', 'INVITACION'))
 );
 GO
-
+ 
 CREATE TABLE [dbo].[PASAJEROS] (
     [idPasajero] INT IDENTITY(1,1) NOT NULL,
     [idUsuario] INT NOT NULL,
@@ -127,7 +133,7 @@ CREATE TABLE [dbo].[PASAJEROS] (
     CONSTRAINT [UQ_PASAJEROS_USUARIO_VIAJE] UNIQUE ([idUsuario], [idViaje])
 );
 GO
-
+ 
 CREATE TABLE [dbo].[UBICACIONESUSUARIO] (
     [idUbicacion] INT IDENTITY(1,1) NOT NULL,
     [idUsuario] INT NOT NULL,
@@ -136,69 +142,69 @@ CREATE TABLE [dbo].[UBICACIONESUSUARIO] (
     CONSTRAINT [PK_UBICACIONESUSUARIO] PRIMARY KEY ([idUbicacion])
 );
 GO
-
+ 
 /********************************************************************
  3. ÍNDICES Y CLAVES FORÁNEAS (RELACIONES)
 ********************************************************************/
-
+ 
 -- Tablas Base
 ALTER TABLE [dbo].[CURSOSUSUARIOSTAJAMAR] ADD CONSTRAINT [u_idcurso_idusuario] UNIQUE NONCLUSTERED ([IDCURSO] ASC, [IDUSUARIO] ASC);
 GO
 ALTER TABLE [dbo].[USUARIOSTAJAMAR] ADD CONSTRAINT [u_mailuser] UNIQUE NONCLUSTERED ([EMAIL] ASC);
 GO
-
+ 
 ALTER TABLE [dbo].[CURSOSUSUARIOSTAJAMAR] WITH CHECK ADD CONSTRAINT [FK_CURSOSUSUARIOSTAJAMAR_CURSOSTAJAMAR] FOREIGN KEY([IDCURSO]) REFERENCES [dbo].[CURSOSTAJAMAR] ([IDCURSO]);
 GO
 ALTER TABLE [dbo].[CURSOSUSUARIOSTAJAMAR] WITH CHECK ADD CONSTRAINT [FK_CURSOSUSUARIOSTAJAMAR_USUARIOSTAJAMAR] FOREIGN KEY([IDUSUARIO]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 ALTER TABLE [dbo].[USUARIOSTAJAMAR] WITH CHECK ADD CONSTRAINT [FK_USUARIOSTAJAMAR_ROLESCHARLASTAJAMAR] FOREIGN KEY([IDROLE]) REFERENCES [dbo].[ROLESCHARLASTAJAMAR] ([IDROLE]);
 GO
-
+ 
 -- Tablas TajaRide
 ALTER TABLE [dbo].[ASISTENTES] WITH CHECK ADD CONSTRAINT [FK_ASISTENTES_EVENTOS] FOREIGN KEY ([idEvento]) REFERENCES [dbo].[EVENTOS] ([idEvento]);
 GO
 ALTER TABLE [dbo].[ASISTENTES] WITH CHECK ADD CONSTRAINT [FK_ASISTENTES_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
-
+ 
 ALTER TABLE [dbo].[GRUPOS] WITH CHECK ADD CONSTRAINT [FK_GRUPOS_EVENTOS] FOREIGN KEY ([idEvento]) REFERENCES [dbo].[EVENTOS] ([idEvento]);
 GO
 ALTER TABLE [dbo].[GRUPOS] WITH CHECK ADD CONSTRAINT [FK_GRUPOS_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
-
+ 
 ALTER TABLE [dbo].[COCHEUSUARIO] WITH CHECK ADD CONSTRAINT [FK_COCHEUSUARIO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
-
+ 
 ALTER TABLE [dbo].[VIAJES] WITH CHECK ADD CONSTRAINT [FK_VIAJES_COCHEUSUARIO] FOREIGN KEY ([idCoche]) REFERENCES [dbo].[COCHEUSUARIO] ([idCoche]);
 GO
-
+ 
 ALTER TABLE [dbo].[SOLICITUDES] WITH CHECK ADD CONSTRAINT [FK_SOLICITUDES_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 ALTER TABLE [dbo].[SOLICITUDES] WITH CHECK ADD CONSTRAINT [FK_SOLICITUDES_VIAJES] FOREIGN KEY ([idViaje]) REFERENCES [dbo].[VIAJES] ([idViaje]);
 GO
-
+ 
 ALTER TABLE [dbo].[PASAJEROS] WITH CHECK ADD CONSTRAINT [FK_PASAJEROS_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 ALTER TABLE [dbo].[PASAJEROS] WITH CHECK ADD CONSTRAINT [FK_PASAJEROS_VIAJES] FOREIGN KEY ([idViaje]) REFERENCES [dbo].[VIAJES] ([idViaje]);
 GO
-
+ 
 ALTER TABLE [dbo].[UBICACIONESUSUARIO] WITH CHECK ADD CONSTRAINT [FK_UBICACIONESUSUARIO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
-
+ 
 /********************************************************************
  4. INSERCIÓN DE DATOS INICIALES
 ********************************************************************/
-
-INSERT INTO [dbo].[ROLESCHARLASTAJAMAR] ([IDROLE], [ROLE]) VALUES 
+ 
+INSERT INTO [dbo].[ROLESCHARLASTAJAMAR] ([IDROLE], [ROLE]) VALUES
 (1, N'PROFESOR'),
 (2, N'ALUMNO'),
 (3, N'ADMINISTRADOR');
 GO
-
-INSERT INTO [dbo].[CURSOSTAJAMAR] ([IDCURSO], [NOMBRE], [FECHAINICIO], [FECHAFIN], [ACTIVO]) VALUES 
+ 
+INSERT INTO [dbo].[CURSOSTAJAMAR] ([IDCURSO], [NOMBRE], [FECHAINICIO], [FECHAFIN], [ACTIVO]) VALUES
 (3597, N'Master Desarrollo 2026-2027', CAST(N'20261001 00:00:00.000' AS DateTime), CAST(N'20260615 00:00:00.000' AS DateTime), 1);
 GO
-
-INSERT INTO [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES 
+ 
+INSERT INTO [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES
 (193, N'Hugo', N'Solis Torrijos', N'hugo.solis@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
 (194, N'Matheus', N'Ferreira De Carvalho', N'matheus.ferreira@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/194_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
 (195, N'Sara', N'Ulgazi El Yaghmouri', N'sara.ulgazi@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/195_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
@@ -229,8 +235,8 @@ INSERT INTO [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL]
 (220, N'Mónica ', N'Carmena Gómez', N'monica.carmena@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/220_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2),
 (221, N'Marcos', N'López Salgado', N'Marcos.LopezSalgado@tajamar365.com', 0, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
 GO
-
-INSERT INTO [dbo].[CURSOSUSUARIOSTAJAMAR] ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES 
+ 
+INSERT INTO [dbo].[CURSOSUSUARIOSTAJAMAR] ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES
 (160, 3597, 193), (161, 3597, 194), (162, 3597, 195), (163, 3597, 196),
 (164, 3597, 197), (165, 3597, 198), (166, 3597, 199), (167, 3597, 200),
 (168, 3597, 201), (169, 3597, 202), (170, 3597, 203), (171, 3597, 204),
@@ -240,19 +246,23 @@ INSERT INTO [dbo].[CURSOSUSUARIOSTAJAMAR] ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSU
 (184, 3597, 217), (185, 3597, 218), (186, 3597, 219), (187, 3597, 220),
 (188, 3597, 221);
 GO
-
+ 
 INSERT INTO [dbo].[EVENTOS] ([idEvento], [NombreEvento], [CapacidadEvento], [LocalizacionEvento], [FechaEvento], [OrganizadorEvento], [CosteEvento], [GrupoEvento])
-VALUES 
-('ev-1', 'Hackathon Tajamar Invierno', '120', 'Aula Magna Tajamar', '20261204 09:30:00', 'Tajamar Tech', 'Gratis', 1), 
+VALUES
+('ev-1', 'Hackathon Tajamar Invierno', '120', 'Aula Magna Tajamar', '20261204 09:30:00', 'Tajamar Tech', 'Gratis', 1),
 ('ev-2', 'Torneo Intercursos Fútbol 7', '80', 'Pistas Deportivas', '20261210 16:30:00', 'Deportes Tajamar', 'Gratis', 1);
 GO
-
+ 
 /*insert de los viajes*/
-INSERT INTO Viaje (idCoche, inicio, destino, horaSalida, observacionesViaje)
+
+INSERT INTO [dbo].[VIAJES]
+([idCoche], [inicio], [destino], [fechaViaje], [horaSalida], [tipoViaje], [observacionesViaje])
 VALUES
-(1, 'Getafe', 'Tajamar', '08:00:00', N'Salida desde la estación de Getafe'),
-(1, 'Tajamar', 'Getafe', '15:00:00', N'Viaje de vuelta después de clase'),
-(2, 'Getafe', 'Tajamar', '08:00:00', N'Salida desde la estación de Getafe'),
-(2, 'Tajamar', 'Getafe', '15:00:00', N'Viaje de vuelta después de clase'),
-(3, 'Madrid', 'Tajamar', '09:00:00', N'Prueba del sistema de reservas'),
-(4, 'galpagar', 'tajamar', '03:25:00', N'nada, prueba de zaryab');
+(1, 'Getafe', 'Tajamar', '2026-12-04', '08:00:00', 'IDA', N'Salida desde la estación de Getafe'),
+(1, 'Tajamar', 'Getafe', '2026-12-04', '15:00:00', 'VUELTA', N'Viaje de vuelta después de clase'),
+(2, 'Getafe', 'Tajamar', '2026-12-04', '08:00:00', 'IDA', N'Salida desde la estación de Getafe'),
+(2, 'Tajamar', 'Getafe', '2026-12-04', '15:00:00', 'VUELTA', N'Viaje de vuelta después de clase'),
+(3, 'Madrid', 'Tajamar', '2026-12-04', '09:00:00', 'IDA', N'Prueba del sistema de reservas'),
+(4, 'Galapagar', 'Tajamar', '2026-12-04', '03:25:00', 'IDA', N'Prueba de Zaryab');
+
+GO
