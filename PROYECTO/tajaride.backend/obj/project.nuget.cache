@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "ELkXIe627cw=",
+  "dgSpecHash": "gQCtea1s07Q=",
   "success": true,
-  "projectFilePath": "C:\\Users\\rosii\\OneDrive\\Desktop\\TAJA-RIDE\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj",
+  "projectFilePath": "C:\\Users\\rosii\\OneDrive\\Documentos\\Escritorio\\TAJARIDE\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\rosii\\.nuget\\packages\\azure.core\\1.50.0\\azure.core.1.50.0.nupkg.sha512",
     "C:\\Users\\rosii\\.nuget\\packages\\azure.identity\\1.17.1\\azure.identity.1.17.1.nupkg.sha512",
