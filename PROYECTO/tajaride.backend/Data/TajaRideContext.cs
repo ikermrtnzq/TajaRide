@@ -10,5 +10,6 @@ namespace TajaRide.Api.Data{
         public DbSet<UsuarioTajamar> Usuarios { get; set; }
         public DbSet<GrupoTajamar> Grupos { get; set; }
         public DbSet<ViajeTajamar> Viajes { get; set; }
+        public DbSet<EventoTajamar> Eventos { get; set; }
     }
 }
