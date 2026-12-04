@@ -1,25 +1,31 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\rosii\\OneDrive\\Documentos\\Escritorio\\TAJARIDE\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj": {}
+    "C:\\Users\\sabza\\Desktop\\proyectoclase\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj": {}
   },
   "projects": {
-    "C:\\Users\\rosii\\OneDrive\\Documentos\\Escritorio\\TAJARIDE\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj": {
+    "C:\\Users\\sabza\\Desktop\\proyectoclase\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\rosii\\OneDrive\\Documentos\\Escritorio\\TAJARIDE\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj",
+        "projectUniqueName": "C:\\Users\\sabza\\Desktop\\proyectoclase\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj",
         "projectName": "TajaRide.Api",
-        "projectPath": "C:\\Users\\rosii\\OneDrive\\Documentos\\Escritorio\\TAJARIDE\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj",
-        "packagesPath": "C:\\Users\\rosii\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\rosii\\OneDrive\\Documentos\\Escritorio\\TAJARIDE\\TajaRide\\PROYECTO\\tajaride.backend\\obj\\",
+        "projectPath": "C:\\Users\\sabza\\Desktop\\proyectoclase\\TajaRide\\PROYECTO\\tajaride.backend\\TajaRide.Api.csproj",
+        "packagesPath": "C:\\Users\\sabza\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\sabza\\Desktop\\proyectoclase\\TajaRide\\PROYECTO\\tajaride.backend\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\rosii\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\sabza\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -39,7 +45,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net10.0": {
@@ -74,7 +80,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
