@@ -1,0 +1,76 @@
+
+<div class="formulario-container">
+
+    <div class="formulario-evento">
+
+        <div class="formulario-cabecera">
+            <div>
+                <span class="subtitulo">COMUNIDAD TAJAMAR</span>
+                <h2>Crear evento</h2>
+                <p>Rellena los datos para añadir un nuevo evento.</p>
+            </div>
+
+            <button type="button" class="boton-cerrar"
+                (click)="volverEventos()">×</button>
+        </div>
+
+        <form (ngSubmit)="crearEvento()">
+
+            <div class="campo">
+                <label>Nombre del evento</label>
+                <input type="text" name="nombreEvento"
+                    [(ngModel)]="nombreEvento" required>
+            </div>
+
+            <div class="campo">
+                <label>Localización</label>
+                <input type="text" name="localizacionEvento"
+                    [(ngModel)]="localizacionEvento" required>
+            </div>
+
+            <div class="campos-dobles">
+                <div class="campo">
+                    <label>Fecha y hora</label>
+                    <input type="datetime-local" name="fechaEvento"
+                        [(ngModel)]="fechaEvento" required>
+                </div>
+
+                <div class="campo">
+                    <label>Capacidad</label>
+                    <input type="number" name="capacidadEvento"
+                        [(ngModel)]="capacidadEvento" min="1" required>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label>Organizador</label>
+                <input type="text" name="organizadorEvento"
+                    [(ngModel)]="organizadorEvento" required>
+            </div>
+
+            <div class="campo">
+                <label>Coste</label>
+                <input type="text" name="costeEvento"
+                    [(ngModel)]="costeEvento" placeholder="Ej. Gratis o 5 €" required>
+            </div>
+
+            <label class="campo-checkbox">
+                <input type="checkbox" name="grupoEvento"
+                    [(ngModel)]="grupoEvento">
+                <span>Es un evento grupal</span>
+            </label>
+
+            <div class="formulario-botones">
+                <button type="button" class="boton-cancelar"
+                    (click)="volverEventos()">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="boton-guardar">
+                    Crear evento
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>

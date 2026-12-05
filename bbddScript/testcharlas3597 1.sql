@@ -253,6 +253,16 @@ VALUES
 ('ev-2', 'Torneo Intercursos Fútbol 7', '80', 'Pistas Deportivas', '20261210 16:30:00', 'Deportes Tajamar', 'Gratis', 1);
 GO
  
+ /* Insert de los coches de los usuarios */
+
+INSERT INTO [dbo].[COCHEUSUARIO]
+    ([idUsuario], [capacidad])
+VALUES
+    (193, '4'),
+    (194, '5'),
+    (198, '4'),
+    (218, '3');
+GO
 /*insert de los viajes*/
 
 INSERT INTO [dbo].[VIAJES]
