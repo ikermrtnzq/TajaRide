@@ -113,7 +113,7 @@
                 <span>DETALLES DEL EVENTO</span>
                 <button (click)="cerrarDetalles()">✕</button>
             </div>
-
+            
             <div class="panel-portada"
                 [class.portada-grupal]="eventoSeleccionado.grupoEvento">
                 <span class="portada-dia">{{ eventoSeleccionado.fechaEvento | date:'dd' }}</span>
@@ -160,9 +160,16 @@
                     </div>
                 </div>
 
-                <button class="boton-cerrar-panel" (click)="cerrarDetalles()">
-                    Cerrar detalles
-                </button>
+                <div class="panel-botones">
+                    <button class="boton-eliminar"
+                        (click)="borrarEvento(eventoSeleccionado)">
+                        Eliminar evento
+                    </button>
+
+                    <button class="boton-cerrar-panel" (click)="cerrarDetalles()">
+                        Cerrar detalles
+                    </button>
+                </div>
             </div>
         </aside>
     </div>

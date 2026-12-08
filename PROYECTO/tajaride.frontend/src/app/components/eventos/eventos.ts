@@ -142,4 +142,15 @@ export class Eventos implements OnInit {
         this.eventoSeleccionado = null;
     }
 
+    // Borramos un evento
+    public async borrarEvento(evento: Evento): Promise<void> {
+        await this._service.borrarEventoAsync(evento.idEvento);
+        this.eventos = await this._service.obtenerEventosAsync();
+
+        if (this.eventoSeleccionado?.idEvento == evento.idEvento) {
+            this.cerrarDetalles();
+        }
+        this._cdr.detectChanges();
+    }
+
 }
