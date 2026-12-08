@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-
+import { ServiceEventos } from '../../services/eventos.service';
+import { Evento } from '../../models/Evento';
 @Component({
     selector: 'app-crear-evento',
     standalone: false,
@@ -17,13 +18,28 @@ export class CrearEvento {
     public costeEvento: string = '';
     public grupoEvento: boolean = false;
 
-    constructor(private _router: Router) {}
+    constructor(
+        private _router: Router,
+        private _service: ServiceEventos
+    ) {}
 
     public volverEventos(): void {
         this._router.navigate(['/eventos']);
     }
 
-    public crearEvento(): void {
-        // Aquí conectaremos el servicio para guardar el evento.
+    public async crearEvento(): Promise<void> {
+        let evento = new Evento(
+            crypto.randomUUID(),
+            this.nombreEvento,
+            this.capacidadEvento.toString(),
+            this.localizacionEvento,
+            new Date(this.fechaEvento),
+            this.organizadorEvento,
+            this.costeEvento,
+            this.grupoEvento
+        );
+
+        await this._service.crearEventoAsync(evento);
+        this._router.navigate(['/eventos']);
     }
 }

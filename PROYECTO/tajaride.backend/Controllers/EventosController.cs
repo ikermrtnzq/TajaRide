@@ -19,6 +19,28 @@ namespace TajaRide.Api.Controllers{
             return Ok(eventos);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CrearEvento(EventoTajamar evento){
+            _context.Eventos.Add(evento);
+            await _context.SaveChangesAsync();
+
+            return Ok(evento);
+        }
+
+        [HttpDelete("{idEvento}")]
+        public async Task<IActionResult> BorrarEvento(string idEvento){
+            EventoTajamar? evento = await _context.Eventos.FindAsync(idEvento);
+
+            if(evento == null){
+                return NotFound();
+            }
+
+            _context.Eventos.Remove(evento);
+            await _context.SaveChangesAsync();
+            
+            return Ok();
+        }
+
         [HttpGet("prueba")]
         public IActionResult Prueba(){
             return Ok("El controlador de eventos funciona");

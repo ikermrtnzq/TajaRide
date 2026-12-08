@@ -18,4 +18,17 @@ export class ServiceEventos {
             this._http.get<Evento[]>(this.url + endpoint)
         );
     }
+    async crearEventoAsync(evento: Evento): Promise<void> {
+        let endpoint = "api/eventos";
+        return firstValueFrom(
+            this._http.post<void>(this.url + endpoint, evento)
+        );
+    }
+
+    async borrarEventoAsync(idEvento: string): Promise<void> {
+        let endpoint = "api/eventos/" + idEvento;
+        return firstValueFrom(
+            this._http.delete<void>(this.url + endpoint)
+        );
+    }
 }
