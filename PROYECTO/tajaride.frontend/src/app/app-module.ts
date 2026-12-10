@@ -9,10 +9,11 @@ import { Eventos } from './components/eventos/eventos';
 import { ServiceEventos } from './services/eventos.service';
 import { CrearEvento } from './components/crear-evento/crear-evento';
 import { FormsModule } from '@angular/forms';
+import { Login } from './components/login/login';
 
 @NgModule({
-  declarations: [App, Inicio, Footer, Menu, Eventos, CrearEvento],
-  imports: [BrowserModule, AppRoutingModule,FormsModule],
+  declarations: [App, Inicio, Footer, Menu, Eventos, CrearEvento, Login],
+  imports: [BrowserModule, AppRoutingModule, FormsModule],
   providers: [ServiceEventos],
   bootstrap: [App],
 })
