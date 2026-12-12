@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, Inject, inject } from '@angular/core';
+import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
+import { ServiceSignal } from '../../services/service.signal';
 
 @Component({
   selector: 'app-menu',
@@ -6,6 +9,37 @@ import { Component } from '@angular/core';
   styleUrl: './menu.css',
   templateUrl: './menu.html',
 })
-export class Menu {
+export class Menu implements OnInit {
   menuAbierto = false;
+
+  constructor(
+    private _service: AuthService,
+    private _router: Router,
+    private _cdr: ChangeDetectorRef
+  ) {}
+  private _serviceSignal = inject(ServiceSignal);
+  public usuario = this._serviceSignal.usuario;
+
+  public cerrarSesion(): void {
+    sessionStorage.clear();
+    this.usuario.set('');
+    this._cdr.detectChanges();
+    this._router.navigate(['/']);
+  }
+  public async obtenerPerfil(): Promise<void>{
+    if (sessionStorage.getItem('token')) {
+            let perfil = await this._service.obtenerPerfilAsync();
+            this.usuario.set(perfil.usuario.nombre + ' ' + perfil.usuario.apellidos);
+    }
+  }
+  public irPerfil(): void {
+    this._router.navigate(['/perfil']);
+  }
+  async ngOnInit(): Promise<void> {
+    if (sessionStorage.getItem('token')) {
+            await this.obtenerPerfil();
+    }
+  }
+
+
 }

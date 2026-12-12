@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ServiceEventos } from '../../services/eventos.service';
 import { Evento } from '../../models/Evento';
+
 @Component({
     selector: 'app-crear-evento',
     standalone: false,
@@ -10,17 +12,17 @@ import { Evento } from '../../models/Evento';
 })
 export class CrearEvento {
 
-    public nombreEvento: string = '';
-    public localizacionEvento: string = '';
-    public fechaEvento: string = '';
-    public capacidadEvento: number = 1;
-    public organizadorEvento: string = '';
-    public costeEvento: string = '';
-    public grupoEvento: boolean = false;
+    @ViewChild("cajanombre") cajanombre!: ElementRef;
+    @ViewChild("cajalocalizacion") cajalocalizacion!: ElementRef;
+    @ViewChild("cajafecha") cajafecha!: ElementRef;
+    @ViewChild("cajacapacidad") cajacapacidad!: ElementRef;
+    @ViewChild("cajaorganizador") cajaorganizador!: ElementRef;
+    @ViewChild("cajacoste") cajacoste!: ElementRef;
+    @ViewChild("cajagrupo") cajagrupo!: ElementRef;
 
     constructor(
-        private _router: Router,
-        private _service: ServiceEventos
+        private _service: ServiceEventos,
+        private _router: Router
     ) {}
 
     public volverEventos(): void {
@@ -28,15 +30,23 @@ export class CrearEvento {
     }
 
     public async crearEvento(): Promise<void> {
+        let nombre = this.cajanombre.nativeElement.value;
+        let localizacion = this.cajalocalizacion.nativeElement.value;
+        let fecha = this.cajafecha.nativeElement.value;
+        let capacidad = this.cajacapacidad.nativeElement.value;
+        let organizador = this.cajaorganizador.nativeElement.value;
+        let coste = this.cajacoste.nativeElement.value;
+        let grupo = this.cajagrupo.nativeElement.checked;
+
         let evento = new Evento(
-            crypto.randomUUID(),
-            this.nombreEvento,
-            this.capacidadEvento.toString(),
-            this.localizacionEvento,
-            new Date(this.fechaEvento),
-            this.organizadorEvento,
-            this.costeEvento,
-            this.grupoEvento
+            '',
+            nombre,
+            capacidad.toString(),
+            localizacion,
+            new Date(fecha),
+            organizador,
+            coste,
+            grupo
         );
 
         await this._service.crearEventoAsync(evento);

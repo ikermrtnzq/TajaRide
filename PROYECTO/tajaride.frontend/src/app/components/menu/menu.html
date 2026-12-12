@@ -14,9 +14,19 @@
         <li class="nav-item"><a class="nav-link" href="#como-funciona">Cómo funciona</a></li>
       </ul>
       <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3 mt-3 mt-lg-0">
-        <a href="#" class="btn-login">Iniciar sesión</a>
-        <a href="#" class="btn-registrarse">Unirme a TajaRide</a>
-      </div>
+        @if (usuario()) {
+          <button class="nombre-usuario" (click)="irPerfil()">
+              {{ usuario() }}
+          </button>
+            <button class="btn-cerrar-sesion" (click)="cerrarSesion()">
+                Cerrar sesión
+            </button>
+        }
+        @else {
+            <a routerLink="/" class="btn-login">Iniciar sesión</a>
+            <a href="#" class="btn-registrarse">Unirme a TajaRide</a>
+        }
+    </div>
     </div>
   </div>
 </nav>

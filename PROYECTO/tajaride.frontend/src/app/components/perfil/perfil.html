@@ -1,0 +1,33 @@
+@if (perfil) {
+    <div class="contenedor-perfil">
+    <div class="tarjeta-perfil">
+        <div class="cabecera-perfil">
+            <img [src]="perfil.imagen" alt="Foto de perfil">
+            <h2>{{ perfil.nombre }} {{ perfil.apellidos }}</h2>
+            <span class="rol">{{ perfil.role }}</span>
+        </div>
+
+        <div class="datos-perfil">
+                <div class="dato">
+                    <label>Correo electrónico</label>
+                    <p>{{ perfil.email }}</p>
+                </div>
+
+                <div class="dato">
+                    <label>Curso</label>
+                    <p>{{ perfil.curso }}</p>
+                </div>
+
+                <div class="dato">
+                    <label>Estado</label>
+                    <p>{{ perfil.estadoUsuario ? 'Activo' : 'Inactivo' }}</p>
+                </div>
+
+                <div class="dato">
+                    <label>ID de usuario</label>
+                    <p>{{ perfil.idUsuario }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
