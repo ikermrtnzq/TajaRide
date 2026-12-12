@@ -1,6 +1,5 @@
 
 <div class="formulario-container">
-
     <div class="formulario-evento">
 
         <div class="formulario-cabecera">
@@ -14,49 +13,43 @@
                 (click)="volverEventos()">×</button>
         </div>
 
-        <form (ngSubmit)="crearEvento()">
+        <form #formEvento="ngForm">
 
             <div class="campo">
                 <label>Nombre del evento</label>
-                <input type="text" name="nombreEvento"
-                    [(ngModel)]="nombreEvento" required>
+                <input name="cajanombre" #cajanombre type="text" required>
             </div>
 
             <div class="campo">
                 <label>Localización</label>
-                <input type="text" name="localizacionEvento"
-                    [(ngModel)]="localizacionEvento" required>
+                <input name="cajalocalizacion" #cajalocalizacion type="text" required>
             </div>
 
             <div class="campos-dobles">
                 <div class="campo">
                     <label>Fecha y hora</label>
-                    <input type="datetime-local" name="fechaEvento"
-                        [(ngModel)]="fechaEvento" required>
+                    <input name="cajafecha" #cajafecha type="datetime-local" required>
                 </div>
 
                 <div class="campo">
                     <label>Capacidad</label>
-                    <input type="number" name="capacidadEvento"
-                        [(ngModel)]="capacidadEvento" min="1" required>
+                    <input name="cajacapacidad" #cajacapacidad type="number" min="1" required>
                 </div>
             </div>
 
             <div class="campo">
                 <label>Organizador</label>
-                <input type="text" name="organizadorEvento"
-                    [(ngModel)]="organizadorEvento" required>
+                <input name="cajaorganizador" #cajaorganizador type="text" required>
             </div>
 
             <div class="campo">
                 <label>Coste</label>
-                <input type="text" name="costeEvento"
-                    [(ngModel)]="costeEvento" placeholder="Ej. Gratis o 5 €" required>
+                <input name="cajacoste" #cajacoste type="text"
+                    placeholder="Ej. Gratis o 5 €" required>
             </div>
 
             <label class="campo-checkbox">
-                <input type="checkbox" name="grupoEvento"
-                    [(ngModel)]="grupoEvento">
+                <input name="cajagrupo" #cajagrupo type="checkbox">
                 <span>Es un evento grupal</span>
             </label>
 
@@ -66,7 +59,7 @@
                     Cancelar
                 </button>
 
-                <button type="submit" class="boton-guardar">
+                <button type="button" class="boton-guardar" (click)="crearEvento()">
                     Crear evento
                 </button>
             </div>

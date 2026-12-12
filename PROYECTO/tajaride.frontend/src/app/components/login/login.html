@@ -1,0 +1,37 @@
+
+<div class="formulario-container">
+    <div class="formulario-login">
+
+        <div class="login-cabecera">
+            <span class="subtitulo">COMUNIDAD TAJAMAR</span>
+            <h2>Iniciar sesión</h2>
+            <p>Introduce tus credenciales para acceder a TajaRide.</p>
+        </div>
+
+        <form #formLogin="ngForm" class="formulario-campos">
+
+            <div class="campo">
+                <label>Correo electrónico</label>
+                <input name="cajaemail" #cajaemail type="email"
+                    placeholder="nombre@tajamar365.com" required>
+            </div>
+
+            <div class="campo">
+                <label>Contraseña</label>
+                <input name="cajapwd" #cajapwd type="password"
+                    placeholder="Introduce tu contraseña" required>
+            </div>
+
+            @if (error) {
+                <p class="mensaje-error">{{ error }}</p>
+            }
+
+            <div class="formulario-botones">
+                <button type="button" class="boton-guardar" (click)="iniciarSesion()">
+                    Iniciar sesión
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
