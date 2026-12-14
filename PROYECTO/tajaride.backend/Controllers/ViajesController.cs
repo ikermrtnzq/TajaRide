@@ -16,7 +16,6 @@ namespace TajaRide.Api.Controllers
             _context = context;
         }
 
-        // Obtener todos los viajes
         [HttpGet]
         public async Task<IActionResult> GetViajes()
         {
@@ -25,7 +24,6 @@ namespace TajaRide.Api.Controllers
             return Ok(viajes);
         }
 
-        // Obtener un viaje concreto
         [HttpGet("{id:int}")]
         public async Task<IActionResult> FindViaje(int id)
         {
@@ -42,10 +40,11 @@ namespace TajaRide.Api.Controllers
             return Ok(viaje);
         }
 
-        // Buscar viajes
         [HttpGet("buscar")]
         public async Task<IActionResult> BuscarViajes(
-            string? inicio, string? destino, DateTime? fecha)
+            string? inicio,
+            string? destino,
+            DateTime? fecha)
         {
             var consulta = _context.Viajes.AsQueryable();
 
@@ -73,9 +72,9 @@ namespace TajaRide.Api.Controllers
             return Ok(await ObtenerViajes(consulta));
         }
 
-        // Consultar los viajes publicados por un conductor
         [HttpGet("usuario/{idUsuario}")]
-        public async Task<IActionResult> GetMisViajes(int idUsuario)
+        public async Task<IActionResult> GetMisViajes(
+            int idUsuario)
         {
             var consulta = _context.Viajes.Where(v =>
                 _context.Coches.Any(c =>
@@ -85,9 +84,9 @@ namespace TajaRide.Api.Controllers
             return Ok(await ObtenerViajes(consulta));
         }
 
-        // Consultar los viajes reservados por un pasajero
         [HttpGet("reservas/{idUsuario}")]
-        public async Task<IActionResult> GetMisReservas(int idUsuario)
+        public async Task<IActionResult> GetMisReservas(
+            int idUsuario)
         {
             var consulta = _context.Viajes.Where(v =>
                 _context.Pasajeros.Any(p =>
@@ -97,69 +96,164 @@ namespace TajaRide.Api.Controllers
             return Ok(await ObtenerViajes(consulta));
         }
 
-        // Publicar un viaje
         [HttpPost]
         public async Task<IActionResult> CrearViaje(
-            ViajeTajamar viaje, [FromQuery] int idUsuario)
+            ViajeTajamar viaje,
+            [FromQuery] int idUsuario,
+            [FromQuery] int? plazas = null)
         {
-            var coche = await _context.Coches
-                .FindAsync(viaje.IdCoche);
-
-            if (coche == null)
-                return BadRequest("El coche no existe");
-
-            if (coche.IdUsuario != idUsuario)
-                return BadRequest("El coche no pertenece al usuario");
-
-            if (!int.TryParse(coche.Capacidad, out int capacidad)
-                || capacidad < 2 || capacidad > 5)
+            if (idUsuario <= 0)
             {
-                return BadRequest("El coche no tiene una capacidad válida");
+                return BadRequest("Usuario no válido");
+            }
+
+            bool existeUsuario = await _context.Usuarios
+                .AnyAsync(u => u.IdUsuario == idUsuario);
+
+            if (!existeUsuario)
+            {
+                return BadRequest("El usuario no existe");
             }
 
             if (string.IsNullOrWhiteSpace(viaje.Inicio) ||
                 string.IsNullOrWhiteSpace(viaje.Destino))
             {
-                return BadRequest("Debes indicar el origen y el destino");
+                return BadRequest(
+                    "Debes indicar el origen y el destino");
+            }
+
+            viaje.Inicio = viaje.Inicio.Trim();
+            viaje.Destino = viaje.Destino.Trim();
+
+            if (string.Equals(
+                viaje.Inicio,
+                viaje.Destino,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(
+                    "El origen y el destino deben ser diferentes");
             }
 
             if (!viaje.FechaViaje.HasValue ||
                 !viaje.HoraSalida.HasValue)
             {
-                return BadRequest("Debes indicar la fecha y la hora");
+                return BadRequest(
+                    "Debes indicar la fecha y la hora");
             }
 
             if (viaje.HoraSalida.Value < TimeSpan.Zero ||
                 viaje.HoraSalida.Value >= TimeSpan.FromDays(1))
             {
-                return BadRequest("La hora de salida no es válida");
+                return BadRequest(
+                    "La hora de salida no es válida");
+            }
+
+            DateTime salida = viaje.FechaViaje.Value.Date
+                .Add(viaje.HoraSalida.Value);
+
+            if (salida <= DateTime.Now)
+            {
+                return BadRequest(
+                    "La fecha y la hora deben ser futuras");
             }
 
             if (viaje.TipoViaje != "IDA" &&
                 viaje.TipoViaje != "VUELTA")
             {
-                return BadRequest("El tipo debe ser IDA o VUELTA");
+                return BadRequest(
+                    "El tipo de viaje debe ser IDA o VUELTA");
+            }
+
+            if (plazas.HasValue &&
+                (plazas.Value < 2 || plazas.Value > 4))
+            {
+                return BadRequest(
+                    "La capacidad debe estar entre 2 y 4 plazas");
+            }
+
+            using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            CocheTajamar? coche;
+
+            if (plazas.HasValue)
+            {
+                string capacidad = plazas.Value.ToString();
+
+                coche = await _context.Coches
+                    .Where(c =>
+                        c.IdUsuario == idUsuario &&
+                        c.Capacidad == capacidad)
+                    .OrderBy(c => c.IdCoche)
+                    .FirstOrDefaultAsync();
+
+                if (coche == null)
+                {
+                    coche = new CocheTajamar
+                    {
+                        IdUsuario = idUsuario,
+                        Capacidad = capacidad
+                    };
+
+                    _context.Coches.Add(coche);
+
+                    await _context.SaveChangesAsync();
+                }
+
+                viaje.IdCoche = coche.IdCoche;
+            }
+            else
+            {
+                coche = await _context.Coches
+                    .FindAsync(viaje.IdCoche);
+
+                if (coche == null)
+                {
+                    return BadRequest("El coche no existe");
+                }
+
+                if (coche.IdUsuario != idUsuario)
+                {
+                    return BadRequest(
+                        "El coche no pertenece al usuario");
+                }
+
+                if (!int.TryParse(
+                        coche.Capacidad, out int capacidad) ||
+                    capacidad < 2 || capacidad > 4)
+                {
+                    return BadRequest(
+                        "La capacidad debe estar entre 2 y 4 plazas");
+                }
             }
 
             viaje.IdViaje = 0;
-            viaje.Inicio = viaje.Inicio.Trim();
-            viaje.Destino = viaje.Destino.Trim();
+            viaje.FechaViaje = viaje.FechaViaje.Value.Date;
+
+            viaje.ObservacionesViaje =
+                viaje.ObservacionesViaje?.Trim();
 
             _context.Viajes.Add(viaje);
+
             await _context.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
 
             return Ok(viaje);
         }
 
-        // Consultar los pasajeros de un viaje
         [HttpGet("{idViaje:int}/pasajeros")]
-        public async Task<IActionResult> GetPasajeros(int idViaje)
+        public async Task<IActionResult> GetPasajeros(
+            int idViaje)
         {
             bool existeViaje = await _context.Viajes
                 .AnyAsync(v => v.IdViaje == idViaje);
 
             if (!existeViaje)
+            {
                 return NotFound("El viaje no existe");
+            }
 
             var pasajeros = await (
                 from p in _context.Pasajeros
@@ -171,7 +265,7 @@ namespace TajaRide.Api.Controllers
                     p.IdPasajero,
                     p.IdUsuario,
                     p.IdViaje,
-                    Nombre = (u.Nombre ?? "") + " " 
+                    Nombre = (u.Nombre ?? "") + " "
                         + (u.Apellidos ?? ""),
                     u.Imagen
                 }
@@ -180,7 +274,6 @@ namespace TajaRide.Api.Controllers
             return Ok(pasajeros);
         }
 
-        // Obtener información completa de los viajes
         private async Task<List<ViajeDetalle>> ObtenerViajes(
             IQueryable<ViajeTajamar> consulta)
         {
@@ -194,21 +287,28 @@ namespace TajaRide.Api.Controllers
                 {
                     Viaje = v,
                     Coche = c,
+
                     NombreConductor = (u.Nombre ?? "") + " "
                         + (u.Apellidos ?? ""),
+
                     ImagenConductor = u.Imagen,
+
                     Pasajeros = _context.Pasajeros.Count(p =>
                         p.IdViaje == v.IdViaje)
                 }
             ).ToListAsync();
 
-            List<ViajeDetalle> viajes = new List<ViajeDetalle>();
+            List<ViajeDetalle> viajes =
+                new List<ViajeDetalle>();
 
             foreach (var dato in datos)
             {
                 bool capacidadValida =
-                    int.TryParse(dato.Coche.Capacidad, out int capacidad)
-                    && capacidad >= 2 && capacidad <= 5;
+                    int.TryParse(
+                        dato.Coche.Capacidad,
+                        out int capacidad)
+                    && capacidad >= 2
+                    && capacidad <= 5;
 
                 if (!capacidadValida)
                 {
@@ -218,27 +318,44 @@ namespace TajaRide.Api.Controllers
                 ViajeDetalle viaje = new ViajeDetalle
                 {
                     IdViaje = dato.Viaje.IdViaje,
+
                     IdCoche = dato.Viaje.IdCoche,
+
                     IdConductor = dato.Coche.IdUsuario,
+
                     NombreConductor = dato.NombreConductor,
+
                     ImagenConductor = dato.ImagenConductor,
+
                     Inicio = dato.Viaje.Inicio,
+
                     Destino = dato.Viaje.Destino,
+
                     FechaViaje = dato.Viaje.FechaViaje,
+
                     HoraSalida = dato.Viaje.HoraSalida,
+
                     TipoViaje = dato.Viaje.TipoViaje,
+
                     ObservacionesViaje =
                         dato.Viaje.ObservacionesViaje,
+
                     Capacidad = capacidad,
+
                     PasajerosConfirmados = dato.Pasajeros,
-                    PlazasDisponibles =
-                        Math.Max(0, capacidad - 1 - dato.Pasajeros)
+
+                    PlazasDisponibles = Math.Max(
+                        0,
+                        capacidad - 1 - dato.Pasajeros)
                 };
 
                 viajes.Add(viaje);
             }
 
-            return viajes;
+            return viajes
+                .OrderBy(v => v.FechaViaje)
+                .ThenBy(v => v.HoraSalida)
+                .ToList();
         }
 
         [HttpGet("prueba")]

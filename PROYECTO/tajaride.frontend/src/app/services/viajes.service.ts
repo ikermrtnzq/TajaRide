@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-
 import { environment } from '../../environments/environment.development';
 
 import {
@@ -17,7 +16,6 @@ export class ServiceViajes {
 
   constructor(private _http: HttpClient) {}
 
-  // Obtener todos los viajes
   getViajes(): Promise<Viaje[]> {
 
     let request = 'api/viajes';
@@ -27,7 +25,6 @@ export class ServiceViajes {
     );
   }
 
-  // Obtener un viaje por su ID
   findViaje(idViaje: number): Promise<Viaje> {
 
     let request = 'api/viajes/' + idViaje;
@@ -37,7 +34,6 @@ export class ServiceViajes {
     );
   }
 
-  // Buscar viajes por origen, destino y fecha
   buscarViajes(
     inicio: string,
     destino: string,
@@ -48,12 +44,12 @@ export class ServiceViajes {
 
     let params = new HttpParams();
 
-    if (inicio) {
-      params = params.set('inicio', inicio);
+    if (inicio.trim()) {
+      params = params.set('inicio', inicio.trim());
     }
 
-    if (destino) {
-      params = params.set('destino', destino);
+    if (destino.trim()) {
+      params = params.set('destino', destino.trim());
     }
 
     if (fecha) {
@@ -67,7 +63,6 @@ export class ServiceViajes {
     );
   }
 
-  // Viajes publicados por un usuario
   getMisViajes(idUsuario: number): Promise<Viaje[]> {
 
     let request = 'api/viajes/usuario/' + idUsuario;
@@ -77,7 +72,6 @@ export class ServiceViajes {
     );
   }
 
-  // Reservas confirmadas de un usuario
   getMisReservas(idUsuario: number): Promise<Viaje[]> {
 
     let request = 'api/viajes/reservas/' + idUsuario;
@@ -87,7 +81,6 @@ export class ServiceViajes {
     );
   }
 
-  // Obtener los coches de un usuario
   getCoches(idUsuario: number): Promise<Coche[]> {
 
     let request = 'api/coches/usuario/' + idUsuario;
@@ -97,7 +90,6 @@ export class ServiceViajes {
     );
   }
 
-  // Registrar un coche
   crearCoche(
     idUsuario: number,
     capacidad: number
@@ -118,20 +110,30 @@ export class ServiceViajes {
     );
   }
 
-  // Publicar un viaje
   crearViaje(
     viaje: NuevoViaje,
-    idUsuario: number
+    idUsuario: number,
+    capacidad?: number
   ) {
 
-    let request = 'api/viajes?idUsuario=' + idUsuario;
+    let request = 'api/viajes';
+
+    let params = new HttpParams()
+      .set('idUsuario', idUsuario);
+
+    if (capacidad !== undefined) {
+      params = params.set('plazas', capacidad);
+    }
 
     return firstValueFrom(
-      this._http.post(environment.url + request, viaje)
+      this._http.post(
+        environment.url + request,
+        viaje,
+        { params: params }
+      )
     );
   }
 
-  // Obtener los pasajeros confirmados
   getPasajeros(idViaje: number): Promise<Pasajero[]> {
 
     let request = 'api/viajes/' + idViaje + '/pasajeros';
@@ -141,21 +143,24 @@ export class ServiceViajes {
     );
   }
 
-  // Consultar solicitudes e invitaciones
   getSolicitudes(
     idViaje: number,
     idUsuario: number
   ): Promise<Solicitud[]> {
 
-    let request = 'api/solicitudes/viaje/' + idViaje
-      + '?idUsuario=' + idUsuario;
+    let request = 'api/solicitudes/viaje/' + idViaje;
+
+    let params = new HttpParams()
+      .set('idUsuario', idUsuario);
 
     return firstValueFrom(
-      this._http.get<Solicitud[]>(environment.url + request)
+      this._http.get<Solicitud[]>(
+        environment.url + request,
+        { params: params }
+      )
     );
   }
 
-  // Solicitar una plaza
   solicitarPlaza(
     idViaje: number,
     idUsuario: number,
@@ -167,7 +172,7 @@ export class ServiceViajes {
     let params = new HttpParams()
       .set('idViaje', idViaje)
       .set('idUsuario', idUsuario)
-      .set('mensaje', mensaje);
+      .set('mensaje', mensaje.trim());
 
     return firstValueFrom(
       this._http.post(
@@ -178,7 +183,27 @@ export class ServiceViajes {
     );
   }
 
-  // Invitar a un compañero
+  aprobarSolicitud(
+    idViaje: number,
+    idConductor: number,
+    idPasajero: number
+  ) {
+
+    let request = 'api/solicitudes/aprobar/' + idViaje;
+
+    let params = new HttpParams()
+      .set('idConductor', idConductor)
+      .set('idPasajero', idPasajero);
+
+    return firstValueFrom(
+      this._http.put(
+        environment.url + request,
+        null,
+        { params: params }
+      )
+    );
+  }
+
   invitarUsuario(
     idViaje: number,
     idConductor: number,
@@ -201,21 +226,25 @@ export class ServiceViajes {
     );
   }
 
-  // Aceptar una invitación
   aceptarInvitacion(
     idViaje: number,
     idUsuario: number
   ) {
 
-    let request = 'api/solicitudes/aceptar/' + idViaje
-      + '?idUsuario=' + idUsuario;
+    let request = 'api/solicitudes/aceptar/' + idViaje;
+
+    let params = new HttpParams()
+      .set('idUsuario', idUsuario);
 
     return firstValueFrom(
-      this._http.put(environment.url + request, null)
+      this._http.put(
+        environment.url + request,
+        null,
+        { params: params }
+      )
     );
   }
 
-  // Cancelar una reserva o solicitud
   cancelarReserva(
     idViaje: number,
     idUsuario: number,
