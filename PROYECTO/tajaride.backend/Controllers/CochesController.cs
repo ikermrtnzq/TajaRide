@@ -1,4 +1,4 @@
-    using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TajaRide.Api.Data;
 using TajaRide.Api.Models;
@@ -19,22 +19,36 @@ namespace TajaRide.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetCoches()
         {
-            return Ok(await _context.Coches.ToListAsync());
+            var coches = await _context.Coches
+                .AsNoTracking()
+                .OrderBy(c => c.IdCoche)
+                .ToListAsync();
+
+            return Ok(coches);
         }
 
         [HttpGet("usuario/{idUsuario}")]
-        public async Task<IActionResult> GetCochesUsuario(int idUsuario)
+        public async Task<IActionResult> GetCochesUsuario(
+            int idUsuario)
         {
             var coches = await _context.Coches
+                .AsNoTracking()
                 .Where(c => c.IdUsuario == idUsuario)
+                .OrderBy(c => c.IdCoche)
                 .ToListAsync();
 
             return Ok(coches);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CrearCoche(CocheTajamar coche)
+        public async Task<IActionResult> CrearCoche(
+            CocheTajamar coche)
         {
+            if (coche.IdUsuario <= 0)
+            {
+                return BadRequest("Usuario no válido");
+            }
+
             bool existeUsuario = await _context.Usuarios
                 .AnyAsync(u => u.IdUsuario == coche.IdUsuario);
 
@@ -44,16 +58,40 @@ namespace TajaRide.Api.Controllers
             }
 
             if (!int.TryParse(coche.Capacidad, out int capacidad)
-                || capacidad < 2 || capacidad > 5)
+                || capacidad < 2 || capacidad > 4)
             {
-                return BadRequest("La capacidad debe estar entre 2 y 5 plazas");
+                return BadRequest(
+                    "La capacidad debe estar entre 2 y 4 plazas");
+            }
+
+            string capacidadCoche = capacidad.ToString();
+
+            using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            var cocheExistente = await _context.Coches
+                .Where(c =>
+                    c.IdUsuario == coche.IdUsuario &&
+                    c.Capacidad == capacidadCoche)
+                .OrderBy(c => c.IdCoche)
+                .FirstOrDefaultAsync();
+
+            if (cocheExistente != null)
+            {
+                await transaccion.CommitAsync();
+
+                return Ok(cocheExistente);
             }
 
             coche.IdCoche = 0;
-            coche.Capacidad = capacidad.ToString();
+            coche.Capacidad = capacidadCoche;
 
             _context.Coches.Add(coche);
+
             await _context.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
 
             return Ok(coche);
         }

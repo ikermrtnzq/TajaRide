@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { Login } from './components/login/login';
 import { AuthService } from './services/auth.service';
 import { Perfil } from './components/perfil/perfil';
+import { Viajes } from './components/viajes/viajes';
 
 @NgModule({
   declarations: [
@@ -24,7 +25,8 @@ import { Perfil } from './components/perfil/perfil';
     Eventos,
     CrearEvento,
     Login,
-    Perfil
+    Perfil,
+    Viajes
   ],
   imports: [
     BrowserModule,
