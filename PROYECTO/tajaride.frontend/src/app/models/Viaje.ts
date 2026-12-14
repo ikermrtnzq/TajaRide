@@ -1,0 +1,51 @@
+export interface Viaje {
+  idViaje: number;
+  idCoche: number;
+  idConductor: number;
+  nombreConductor: string;
+  imagenConductor: string | null;
+  inicio: string;
+  destino: string;
+  fechaViaje: string | null;
+  horaSalida: string | null;
+  tipoViaje: string;
+  observacionesViaje: string | null;
+  capacidad: number;
+  pasajerosConfirmados: number;
+  plazasDisponibles: number;
+}
+
+export interface Coche {
+  idCoche: number;
+  idUsuario: number;
+  capacidad: string;
+}
+
+export interface Pasajero {
+  idPasajero: number;
+  idUsuario: number;
+  idViaje: number;
+  nombre: string;
+  imagen: string | null;
+}
+
+export interface Solicitud {
+  idSolicitud: number;
+  idUsuario: number;
+  idViaje: number;
+  nombre: string;
+  imagen: string | null;
+  estadoSolicitud: string;
+  tipoSolicitud: string;
+  mensajeSolicitud: string | null;
+}
+
+export interface NuevoViaje {
+  idCoche: number;
+  inicio: string;
+  destino: string;
+  fechaViaje: string;
+  horaSalida: string;
+  tipoViaje: string;
+  observacionesViaje: string;
+}

@@ -8,15 +8,35 @@ import { Menu } from './components/menu/menu';
 import { Eventos } from './components/eventos/eventos';
 import { ServiceEventos } from './services/eventos.service';
 import { CrearEvento } from './components/crear-evento/crear-evento';
+import { ServiceViajes } from './services/viajes.service';
+import { provideHttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Login } from './components/login/login';
 import { AuthService } from './services/auth.service';
 import { Perfil } from './components/perfil/perfil';
 
 @NgModule({
-  declarations: [App, Inicio, Footer, Menu, Eventos, CrearEvento, Login, Perfil],
-  imports: [BrowserModule, AppRoutingModule, FormsModule],
-  providers: [ServiceEventos, AuthService],
-  bootstrap: [App],
+  declarations: [
+    App,
+    Inicio,
+    Footer,
+    Menu,
+    Eventos,
+    CrearEvento,
+    Login,
+    Perfil
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    FormsModule
+  ],
+  providers: [
+    ServiceEventos,
+    AuthService,
+    ServiceViajes,
+    provideHttpClient()
+  ],
+  bootstrap: [App]
 })
 export class AppModule {}
