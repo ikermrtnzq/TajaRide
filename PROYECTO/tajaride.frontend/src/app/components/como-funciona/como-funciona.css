@@ -1,0 +1,205 @@
+
+.pagina-como-funciona {
+    color: #263d30;
+    background: #ffffff;
+}
+
+/* HERO */
+
+.hero {
+    background: #eaf1ec;
+    padding: 100px 20px;
+    text-align: center;
+}
+
+.etiqueta {
+    color: #668a72;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: 13px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    font-weight: 800;
+    color: #244b38;
+    margin: 20px 0;
+}
+
+.hero p {
+    max-width: 600px;
+    margin: 0 auto 30px;
+    color: #637368;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.boton-principal {
+    display: inline-block;
+    background: #244b38;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.boton-principal:hover {
+    background: #37694f;
+    transform: translateY(-2px);
+}
+
+/* INTRODUCCION */
+
+.introduccion {
+    text-align: center;
+    padding: 75px 20px 40px;
+}
+
+.introduccion h2,
+.ventajas h2 {
+    color: #244b38;
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.introduccion p {
+    max-width: 650px;
+    margin: 15px auto;
+    color: #718078;
+    line-height: 1.7;
+}
+
+/* PASOS */
+
+.pasos {
+    max-width: 1150px;
+    margin: 30px auto 90px;
+    padding: 0 25px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.paso {
+    position: relative;
+    background: #f7f9f7;
+    border: 1px solid #e8eee9;
+    border-radius: 18px;
+    padding: 35px 28px;
+    transition: 0.3s;
+}
+
+.paso:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(36, 75, 56, 0.08);
+}
+
+.numero {
+    color: #b7c9bc;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.icono {
+    font-size: 38px;
+    margin: 25px 0 15px;
+}
+
+.paso h3 {
+    color: #244b38;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.paso p {
+    color: #718078;
+    line-height: 1.7;
+    min-height: 110px;
+}
+
+.paso a {
+    display: inline-block;
+    color: #37694f;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 15px;
+}
+
+.paso a:hover {
+    color: #244b38;
+}
+
+/* VENTAJAS */
+
+.ventajas {
+    background: #f3f6f3;
+    text-align: center;
+    padding: 75px 25px;
+}
+
+.ventajas-grid {
+    max-width: 1000px;
+    margin: 45px auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 35px;
+}
+
+.ventajas-grid span {
+    font-size: 35px;
+}
+
+.ventajas-grid h3 {
+    color: #244b38;
+    margin: 15px 0 10px;
+    font-size: 20px;
+}
+
+.ventajas-grid p {
+    color: #718078;
+    line-height: 1.6;
+}
+
+/* FINAL */
+
+.final {
+    text-align: center;
+    padding: 85px 20px;
+}
+
+.final h2 {
+    color: #244b38;
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.final p {
+    color: #718078;
+    margin: 15px 0 25px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .hero {
+        padding: 75px 20px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .pasos {
+        grid-template-columns: 1fr;
+    }
+
+    .paso p {
+        min-height: auto;
+    }
+
+    .ventajas-grid {
+        grid-template-columns: 1fr;
+    }
+}

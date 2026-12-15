@@ -40,6 +40,16 @@ export interface Solicitud {
   mensajeSolicitud: string | null;
 }
 
+export interface PersonaListaEspera {
+  idListaEspera: number;
+  idUsuario: number;
+  idViaje: number;
+  nombre: string;
+  imagen: string | null;
+  fechaAlta: string;
+  estado: string;
+}
+
 export interface NuevoViaje {
   idCoche: number;
   inicio: string;

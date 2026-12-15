@@ -16,6 +16,91 @@ namespace TajaRide.Api.Controllers
             _context = context;
         }
 
+        [HttpGet("viaje/{idViaje}")]
+        public async Task<IActionResult> GetListaEspera(
+            int idViaje,
+            CancellationToken cancellationToken)
+        {
+            bool existeViaje = await _context.Viajes
+                .AnyAsync(v => v.IdViaje == idViaje, cancellationToken);
+
+            if (!existeViaje)
+                return NotFound("El viaje no existe");
+
+            var listaEspera = await (
+                from l in _context.ListasEspera
+                join u in _context.Usuarios
+                    on l.IdUsuario equals u.IdUsuario
+                where l.IdViaje == idViaje &&
+                      l.Estado == "EN_ESPERA"
+                orderby l.FechaAlta, l.IdListaEspera
+                select new
+                {
+                    l.IdListaEspera,
+                    l.IdUsuario,
+                    l.IdViaje,
+                    Nombre = (u.Nombre ?? "") + " "
+                        + (u.Apellidos ?? ""),
+                    u.Imagen,
+                    l.FechaAlta,
+                    l.Estado
+                }
+            ).ToListAsync(cancellationToken);
+
+            return Ok(listaEspera);
+        }
+
+        [HttpDelete("viaje/{idViaje}/usuario/{idUsuario}")]
+        public async Task<IActionResult> QuitarUsuario(
+            int idViaje,
+            int idUsuario,
+            int idConductor,
+            CancellationToken cancellationToken)
+        {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(cancellationToken);
+
+            var viaje = await BloquearViaje(idViaje, cancellationToken);
+
+            if (viaje == null)
+                return NotFound("El viaje no existe");
+
+            var coche = await _context.Coches
+                .FirstOrDefaultAsync(
+                    c => c.IdCoche == viaje.IdCoche,
+                    cancellationToken);
+
+            if (coche == null)
+                return NotFound("El coche no existe");
+
+            if (coche.IdUsuario != idConductor)
+            {
+                return StatusCode(
+                    403,
+                    "Solo el dueño del viaje puede modificar la lista de espera");
+            }
+
+            var entrada = await _context.ListasEspera
+                .FirstOrDefaultAsync(
+                    l => l.IdViaje == idViaje &&
+                         l.IdUsuario == idUsuario &&
+                         l.Estado == "EN_ESPERA",
+                    cancellationToken);
+
+            if (entrada == null)
+                return NotFound("El usuario no está en la lista de espera");
+
+            entrada.Estado = "CANCELADA";
+
+            await _context.SaveChangesAsync(cancellationToken);
+            await transaccion.CommitAsync(cancellationToken);
+
+            return Ok(new
+            {
+                mensaje = "Usuario eliminado de la lista de espera"
+            });
+        }
+
         [HttpPost("alta")]
         public async Task<IActionResult> Alta(
             int idViaje,

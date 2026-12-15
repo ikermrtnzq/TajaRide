@@ -14,5 +14,6 @@ namespace TajaRide.Api.Data{
         public DbSet<CocheTajamar> Coches { get; set; }
         public DbSet<SolicitudTajamar> Solicitudes { get; set; }
         public DbSet<PasajeroTajamar> Pasajeros { get; set; }
+        public DbSet<ListaEsperaTajamar> ListasEspera { get; set; }
     }
 }
