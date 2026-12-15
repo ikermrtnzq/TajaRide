@@ -11,7 +11,7 @@
         <li class="nav-item"><a class="nav-link" routerLink="/eventos">Eventos</a></li>
         <li class="nav-item"><a class="nav-link" href="#grupos">Grupos</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/viajes">Viajes</a></li>
-        <li class="nav-item"><a class="nav-link" href="#como-funciona">Cómo funciona</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/como-funciona">Cómo funciona</a></li>
       </ul>
       <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3 mt-3 mt-lg-0">
         @if (usuario()) {
@@ -24,7 +24,7 @@
         }
         @else {
             <a routerLink="/" class="btn-login">Iniciar sesión</a>
-            <a href="#" class="btn-registrarse">Unirme a TajaRide</a>
+            <a routerLink="/" class="btn-registrarse">Unirme a TajaRide</a>
         }
     </div>
     </div>
