@@ -1,3 +1,7 @@
-<app-menu></app-menu>
+@if (!enLogin()) {
+  <app-menu></app-menu>
+}
 <router-outlet></router-outlet>
-<app-footer></app-footer>
+@if (!enLogin()) {
+  <app-footer></app-footer>
+}
