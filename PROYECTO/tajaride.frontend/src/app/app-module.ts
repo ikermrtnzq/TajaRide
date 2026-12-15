@@ -9,11 +9,16 @@ import { Eventos } from './components/eventos/eventos';
 import { ServiceEventos } from './services/eventos.service';
 import { CrearEvento } from './components/crear-evento/crear-evento';
 import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { ListaGrupos } from './components/lista-grupos/lista-grupos';
+import { DetalleGrupo } from './components/detalle-grupo/detalle-grupo';
+import { GruposService } from './services/grupos.service';
+import { SesionUsuarioService } from './services/sesion-usuario.service';
 
 @NgModule({
-  declarations: [App, Inicio, Footer, Menu, Eventos, CrearEvento],
-  imports: [BrowserModule, AppRoutingModule,FormsModule],
-  providers: [ServiceEventos],
+  declarations: [App, Inicio, Footer, Menu, Eventos, CrearEvento, ListaGrupos, DetalleGrupo],
+  imports: [BrowserModule, AppRoutingModule, FormsModule, HttpClientModule],
+  providers: [ServiceEventos, GruposService, SesionUsuarioService],
   bootstrap: [App],
 })
 export class AppModule {}
