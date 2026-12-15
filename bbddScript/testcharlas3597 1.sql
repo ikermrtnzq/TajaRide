@@ -95,12 +95,36 @@ CREATE TABLE [dbo].[COCHEUSUARIO] (
 );
 GO
 
+
+CREATE TABLE [dbo].[LISTA_ESPERA] (
+    [idListaEspera] INT IDENTITY(1,1) NOT NULL,
+    [idViaje] INT NOT NULL,
+    [idUsuario] INT NOT NULL,
+    [fechaAlta] DATETIME NOT NULL
+        CONSTRAINT [DF_LISTA_ESPERA_fechaAlta] DEFAULT (GETDATE()),
+    [estado] VARCHAR(20) NOT NULL
+        CONSTRAINT [DF_LISTA_ESPERA_estado] DEFAULT ('EN_ESPERA'),
+
+    CONSTRAINT [PK_LISTA_ESPERA]
+        PRIMARY KEY CLUSTERED ([idListaEspera] ASC),
+
+    CONSTRAINT [UQ_LISTA_ESPERA_VIAJE_USUARIO]
+        UNIQUE ([idViaje], [idUsuario]),
+
+    CONSTRAINT [CK_LISTA_ESPERA_estado]
+        CHECK ([estado] IN ('EN_ESPERA', 'ASIGNADA', 'CANCELADA'))
+);
+GO
+
+
 CREATE TABLE [dbo].[VIAJES] (
     [idViaje] INT IDENTITY(1,1) NOT NULL,
     [idCoche] INT NOT NULL,
     [inicio] VARCHAR(255) NULL,
     [destino] VARCHAR(255) NULL,
+    [fechaViaje] DATE NULL,
     [horaSalida] TIME NULL,
+    [tipoViaje] VARCHAR(10) NOT NULL,
     [observacionesViaje] VARCHAR(255) NULL,
     CONSTRAINT [PK_VIAJES] PRIMARY KEY ([idViaje])
 );
@@ -190,6 +214,21 @@ GO
 ALTER TABLE [dbo].[UBICACIONESUSUARIO] WITH CHECK ADD CONSTRAINT [FK_UBICACIONESUSUARIO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 
+
+-- Lista de espera
+ALTER TABLE [dbo].[LISTA_ESPERA] WITH CHECK
+ADD CONSTRAINT [FK_LISTA_ESPERA_VIAJES]
+FOREIGN KEY ([idViaje])
+REFERENCES [dbo].[VIAJES] ([idViaje]);
+GO
+
+ALTER TABLE [dbo].[LISTA_ESPERA] WITH CHECK
+ADD CONSTRAINT [FK_LISTA_ESPERA_USUARIOSTAJAMAR]
+FOREIGN KEY ([idUsuario])
+REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
+GO
+
+
 /********************************************************************
  4. INSERCIÓN DE DATOS INICIALES
 ********************************************************************/
@@ -256,7 +295,7 @@ GO
  /* Insert de los coches de los usuarios */
 
 INSERT INTO [dbo].[COCHEUSUARIO]
-    ([idUsuario], [capacidad])
+    ([idUsuario], [capacidad])f
 VALUES
     (193, '4'),
     (194, '5'),
