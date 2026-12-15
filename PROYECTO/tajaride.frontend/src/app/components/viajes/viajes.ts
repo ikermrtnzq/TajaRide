@@ -210,12 +210,10 @@ export class Viajes implements OnInit {
 
   }
 
-  async cambiarFiltro(filtro: string) {
+  cambiarFiltro(filtro: string) {
 
     this.filtro = filtro;
     this.paginaActual = 1;
-
-    await this.actualizar();
 
   }
 
@@ -777,4 +775,4 @@ export class Viajes implements OnInit {
 
   }
 
-}
+} 

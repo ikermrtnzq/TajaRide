@@ -1,114 +1,293 @@
-
-.formulario-container {
-    min-height: 100vh;
-    box-sizing: border-box;
-    background: #f5f7f5;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 30px 20px;
+:host {
+  --lima: #d4fa91;
+  --verde: #0e3f32;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(18px, 20vh - 118px, 35px) 6%;
+  color: white;
+  font: 500 14px/1.5 'DM Sans Variable', sans-serif;
+  background:
+    radial-gradient(ellipse 52% 62% at 19% 7%, #082720e8, #12291fa1 47%, transparent 92%),
+    linear-gradient(0deg, #0b241e9c, transparent 36%),
+    linear-gradient(90deg, #0a241d55, transparent 45%, #051c16bf 100%),
+    #102e25 url('/images/inicio/campus.webp') 36% 50% / cover;
 }
 
-.formulario-login {
-    width: 100%;
-    max-width: 430px;
-    background: white;
-    border-radius: 16px;
-    padding: 35px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-weight: 600;
 }
 
-.login-cabecera {
-    text-align: center;
-    margin-bottom: 30px;
+button:focus-visible {
+  outline: 3px solid #399e77;
+  outline-offset: 3px;
 }
 
-.subtitulo {
-    color: #548064;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
+.marca {
+  gap: 11px;
+  font-size: 33px;
+  letter-spacing: -.06em;
+  line-height: 1;
+  font-weight: 750;
 }
 
-.login-cabecera h2 {
-    color: #244b38;
-    margin: 10px 0;
-    font-size: 26px;
+.ayuda {
+  height: 44px;
+  padding: 0 17px;
+  border: 1px solid #ffffff73;
+  border-radius: 30px;
+  background: #04261d59;
+  backdrop-filter: blur(3px);
 }
 
-.login-cabecera p {
-    color: #78847b;
-    margin: 0;
-    font-size: 14px;
+.ayuda i {
+  margin-right: 7px;
+  font-size: 15px;
 }
 
-.formulario-campos {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.ayuda:hover {
+  background: var(--verde);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr min(464px, 48%);
+  gap: 24px;
+  margin: auto 0;
+  padding: 26px 0 12px;
+}
+
+.presentacion {
+  margin-top: clamp(-100px, 384px - 50vh, 0px);
+  padding-top: 24px;
+}
+
+h1 {
+  font-size: clamp(44px, 5.42vw, 88px);
+  letter-spacing: -.05em;
+  line-height: 1;
+  font-weight: 735;
+  margin-bottom: 27px;
+}
+
+h1 span {
+  position: relative;
+  color: var(--lima);
+}
+
+h1 span::after {
+  content: '';
+  position: absolute;
+  inset: auto 5% -.06em 1%;
+  height: .19em;
+  border-top: .06em solid;
+  border-radius: 50%;
+  transform: rotate(-1.5deg);
+}
+
+.presentacion p {
+  margin: 0;
+  font-size: clamp(16px, 1.32vw, 20px);
+  font-weight: 430;
+  text-wrap: balance;
+}
+
+.acceso {
+  background: white url('/images/inicio/mapa.svg') top center / 100% auto no-repeat;
+  color: #102f26;
+  border-radius: 30px;
+  padding: 29px clamp(24px, 3vw, 41px) 40px;
+  box-shadow: 0 24px 60px #031e1c33;
+  min-width: 0;
+}
+
+.insignia {
+  padding: 15px;
+  border: 5px solid white;
+  border-radius: 27px;
+  background: linear-gradient(140deg, #1a6146, #07382d 85%);
+  box-shadow: 0 6px 16px #103e3026;
+}
+
+h2 {
+  margin: 10px 0 6px;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+
+.acceso h2 + p {
+  color: #52685e;
+  letter-spacing: -.01em;
+  margin-bottom: 29px;
+  font-size: 16px;
+}
+
+form > label {
+  font-weight: 660;
+  margin-bottom: 8px;
 }
 
 .campo {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 15px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 8px 0 15px;
+  color: #5b776a;
+  border: 1px solid #cbdcd4;
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #15392808;
 }
 
-.campo label {
-    color: #34443a;
-    font-size: 13px;
-    font-weight: 600;
+.campo + label {
+  margin-top: 17px;
+}
+
+.campo:focus-within {
+  border-color: #207d59;
+  box-shadow: 0 0 0 3px #207d591c;
+}
+
+.campo i, footer i {
+  font-size: 17px;
 }
 
 .campo input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border: 1px solid #dce5de;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-    transition: 0.2s;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+  color: #102f26;
+  font-size: 15px;
 }
 
-.campo input:focus {
-    border-color: #548064;
-    box-shadow: 0 0 0 3px rgba(84, 128, 100, 0.12);
+.campo input::placeholder {
+  color: #61776b;
 }
 
-.formulario-botones {
-    margin-top: 15px;
+.dominio {
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-weight: 600;
+  color: #236449;
+  background: #ebf4ef;
 }
 
-.boton-guardar {
-    width: 100%;
-    padding: 13px;
-    border-radius: 8px;
-    background: #244b38;
-    border: 1px solid #244b38;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
+.ver-clave {
+  width: 38px;
+  height: 42px;
+  border-radius: 10px;
 }
 
-.boton-guardar:hover {
-    background: #356348;
+.ver-clave:hover {
+  color: var(--verde);
+  background: #ebf4ef;
 }
 
-.boton-guardar:active {
-    transform: scale(0.98);
+.opciones {
+  gap: 8px;
+  margin: 22px 0 28px;
+  line-height: 20px;
+  color: #405f51;
+}
+
+.opciones label {
+  cursor: pointer;
+}
+
+.opciones input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--verde);
+}
+
+.olvido {
+  color: #006948;
+}
+
+.olvido:hover {
+  text-decoration: underline;
 }
 
 .mensaje-error {
-    color: #d9534f;
-    font-size: 13px;
-    margin: 0 0 10px;
+  margin-top: -12px;
+  color: #b3261e;
 }
 
-@media (max-width: 576px) {
-    .formulario-login {
-        padding: 25px 22px;
-    }
+.entrar {
+  position: relative;
+  width: 100%;
+  height: 55px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 650;
+  background: var(--verde);
+  color: white;
+  box-shadow: 0 5px 12px #0e3f3221;
+}
+
+.entrar:hover {
+  background: #185740;
+}
+
+.entrar:disabled {
+  cursor: progress;
+  opacity: .8;
+}
+
+.entrar i {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  width: 37px;
+  line-height: 37px;
+  border-radius: 10px;
+  color: var(--verde);
+  background: var(--lima);
+  font-size: 20px;
+}
+
+footer {
+  gap: 9px;
+  line-height: 22px;
+  font-weight: 450;
+}
+
+footer i {
+  color: var(--lima);
+}
+
+dialog {
+  width: min(90%, 420px);
+  border: 0;
+  border-radius: 24px;
+  color: #103c2f;
+  padding: 30px;
+  font-size: 16px;
+}
+
+dialog::backdrop {
+  background: #021b17aa;
+  backdrop-filter: blur(4px);
+}
+
+dialog h2 {
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 0 0 20px;
+}
+
+dialog li {
+  margin-bottom: 10px;
 }

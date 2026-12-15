@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, signal, ViewChild } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
@@ -8,30 +8,56 @@ import { Router } from '@angular/router';
     selector: 'app-login',
     standalone: false,
     templateUrl: './login.html',
-    styleUrl: './login.css'
+    styleUrls: ['./login.css', './login-responsive.css']
 })
 export class Login {
 
-    @ViewChild("cajaemail") cajaemail!: ElementRef;
-    @ViewChild("cajapwd") cajapwd!: ElementRef;
-
+    private readonly claveCorreo = 'tajaride.correo';
+    readonly dominio = '@tajamar365.com';
     readonly error = signal('');
     readonly cargando = signal(false);
+    correo = '';
+    recordar = false;
+    mostrarClave = false;
 
     constructor(
         private _service: AuthService,
         private _router: Router
-    ) {}
+    ) {
+        try {
+            this.correo = localStorage.getItem(this.claveCorreo) ?? '';
+            this.recordar = !!this.correo;
+        } catch {
+            // Se puede iniciar sesión aunque el navegador bloquee el almacenamiento local.
+        }
+    }
 
-    public async iniciarSesion(): Promise<void> {
+    guardarCorreo(correo: string): void {
+        try {
+            if (correo) {
+                localStorage.setItem(this.claveCorreo, correo);
+            } else {
+                localStorage.removeItem(this.claveCorreo);
+            }
+        } catch {
+            this.recordar = false;
+        }
+    }
+
+    public async iniciarSesion(password: string): Promise<void> {
         if (this.cargando()) return;
+        const usuario = this.correo.trim().replace(/@tajamar365\.com$/i, '');
+        if (!/^[^\s@]+$/.test(usuario)) {
+            this.error.set('Escribe tu usuario o un correo que termine en ' + this.dominio + '.');
+            return;
+        }
+
         this.cargando.set(true);
         this.error.set('');
-        const email = this.cajaemail.nativeElement.value.trim();
-        const password = this.cajapwd.nativeElement.value;
 
         try {
-            await this._service.iniciarSesionAsync(email, password);
+            await this._service.iniciarSesionAsync(usuario + this.dominio, password);
+            if (this.recordar) this.guardarCorreo(usuario);
             if (!await this._router.navigate(['/inicio'])) {
                 this.error.set('No se pudo abrir la página de inicio.');
             }

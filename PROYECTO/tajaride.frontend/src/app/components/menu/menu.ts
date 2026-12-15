@@ -36,7 +36,7 @@ export class Menu implements OnInit {
     this._router.navigate(['/perfil']);
   }
   async ngOnInit(): Promise<void> {
-    if (sessionStorage.getItem('token')) {
+    if (!this.usuario() && sessionStorage.getItem('token')) {
             await this.obtenerPerfil();
     }
   }
