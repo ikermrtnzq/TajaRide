@@ -6,6 +6,7 @@ import { CrearEvento } from './components/crear-evento/crear-evento';
 import { Login } from './components/login/login';
 import { Perfil } from './components/perfil/perfil';
 import { Viajes } from './components/viajes/viajes';
+import { ComoFunciona } from './components/como-funciona/como-funciona';
 
 const routes: Routes = [
   { path: '', component: Login },
@@ -14,6 +15,7 @@ const routes: Routes = [
   { path: 'viajes', component: Viajes },
   {path: 'crear-evento',component: CrearEvento},
   {path: 'perfil',component: Perfil},
+  {path: 'como-funciona',component: ComoFunciona}
 
 ];
 

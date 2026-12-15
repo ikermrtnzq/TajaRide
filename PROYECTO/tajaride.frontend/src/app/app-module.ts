@@ -15,6 +15,7 @@ import { Login } from './components/login/login';
 import { AuthService } from './services/auth.service';
 import { Perfil } from './components/perfil/perfil';
 import { Viajes } from './components/viajes/viajes';
+import { ComoFunciona } from './components/como-funciona/como-funciona';
 
 @NgModule({
   declarations: [
@@ -26,19 +27,11 @@ import { Viajes } from './components/viajes/viajes';
     CrearEvento,
     Login,
     Perfil,
-    Viajes
+    Viajes,
+    ComoFunciona,
   ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    FormsModule
-  ],
-  providers: [
-    ServiceEventos,
-    AuthService,
-    ServiceViajes,
-    provideHttpClient()
-  ],
-  bootstrap: [App]
+  imports: [BrowserModule, AppRoutingModule, FormsModule],
+  providers: [ServiceEventos, AuthService, ServiceViajes, provideHttpClient()],
+  bootstrap: [App],
 })
 export class AppModule {}
