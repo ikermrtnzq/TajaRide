@@ -52,19 +52,21 @@
   color: white;
 }
 .nombre-usuario {
-    color: #244b38;
+    color: #000000;
     font-size: 14px;
     font-weight: 600;
-    background: #eaf1ec;
+    background: #ffffff;
     padding: 9px 16px;
     border-radius: 20px;
-    white-space: nowrap;
+}
+.nombre-usuario:hover {
+    color: #46735e;
 }
 
 .btn-cerrar-sesion {
     background: transparent;
-    border: 1px solid #244b38;
-    color: #244b38;
+    border: 1px solid #e81c11;
+    color: #e81c11;
     padding: 9px 16px;
     border-radius: 20px;
     font-size: 14px;
@@ -74,7 +76,7 @@
 }
 
 .btn-cerrar-sesion:hover {
-    background: #244b38;
+    background: #d3180e;
     color: white;
 }
 
