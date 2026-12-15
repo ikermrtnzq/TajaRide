@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using TajaRide.Api.Models;
 
@@ -9,7 +8,38 @@ namespace TajaRide.Api.Data{
 
         public DbSet<UsuarioTajamar> Usuarios { get; set; }
         public DbSet<GrupoTajamar> Grupos { get; set; }
+        public DbSet<MiembroGrupo> MiembrosGrupo { get; set; }
         public DbSet<ViajeTajamar> Viajes { get; set; }
         public DbSet<EventoTajamar> Eventos { get; set; }
+
+        /// <summary>
+        /// Configura las relaciones (FK) explícitamente para que EF Core
+        /// conozca la dependencia entre tablas y emita los borrados en el
+        /// orden correcto: primero MIEMBROSGRUPO y después GRUPOS.
+        /// Sin estas relaciones, EF no sabe quién depende de quién y el
+        /// DELETE contra GRUPOS viola FK_MIEMBROSGRUPO_GRUPOS.
+        /// </summary>
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // MIEMBROSGRUPO.idGrupo -> GRUPOS.idGrupo
+            modelBuilder.Entity<MiembroGrupo>()
+                .HasOne<GrupoTajamar>()
+                .WithMany()
+                .HasForeignKey(m => m.IdGrupo);
+
+            // MIEMBROSGRUPO.idUsuario -> USUARIOSTAJAMAR.IDUSUARIO
+            modelBuilder.Entity<MiembroGrupo>()
+                .HasOne<UsuarioTajamar>()
+                .WithMany()
+                .HasForeignKey(m => m.IdUsuario);
+
+            // GRUPOS.idUsuario -> USUARIOSTAJAMAR.IDUSUARIO
+            modelBuilder.Entity<GrupoTajamar>()
+                .HasOne<UsuarioTajamar>()
+                .WithMany()
+                .HasForeignKey(g => g.IdUsuario);
+        }
     }
 }

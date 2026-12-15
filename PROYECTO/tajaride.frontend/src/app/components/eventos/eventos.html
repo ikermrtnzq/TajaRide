@@ -161,6 +161,13 @@
                 </div>
 
                 <div class="panel-botones">
+                    @if (eventoSeleccionado.grupoEvento) {
+                        <button class="boton-grupos"
+                            (click)="verGruposEvento()">
+                            <i class="bi bi-people me-1"></i>Ver grupos
+                        </button>
+                    }
+
                     <button class="boton-eliminar"
                         (click)="borrarEvento(eventoSeleccionado)">
                         Eliminar evento
