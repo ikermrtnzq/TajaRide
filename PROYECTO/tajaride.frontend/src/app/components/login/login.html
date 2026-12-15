@@ -8,7 +8,7 @@
             <p>Introduce tus credenciales para acceder a TajaRide.</p>
         </div>
 
-        <form #formLogin="ngForm" class="formulario-campos">
+        <form ngNativeValidate (ngSubmit)="iniciarSesion()" class="formulario-campos">
 
             <div class="campo">
                 <label>Correo electrónico</label>
@@ -22,13 +22,13 @@
                     placeholder="Introduce tu contraseña" required>
             </div>
 
-            @if (error) {
-                <p class="mensaje-error">{{ error }}</p>
+            @if (error()) {
+                <p role="alert" class="mensaje-error">{{ error() }}</p>
             }
 
             <div class="formulario-botones">
-                <button type="button" class="boton-guardar" (click)="iniciarSesion()">
-                    Iniciar sesión
+                <button type="submit" class="boton-guardar" [disabled]="cargando()">
+                    {{ cargando() ? 'Iniciando sesión…' : 'Iniciar sesión' }}
                 </button>
             </div>
 

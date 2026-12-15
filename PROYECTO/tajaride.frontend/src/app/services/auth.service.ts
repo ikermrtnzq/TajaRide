@@ -25,27 +25,30 @@ export class AuthService {
       password: password,
     };
 
-    let respuesta = await firstValueFrom(this._http.post<any>(this.url + endpoint, credenciales));
+    let respuesta = await firstValueFrom(this._http.post<any>(this.url + endpoint, credenciales, { timeout: 15000 }));
+
+    if (!respuesta?.response) throw new Error('Falta el token de sesión');
+
+    const perfil = await this.obtenerPerfilAsync(respuesta.response).catch(() => null);
+    if (!perfil?.usuario) throw new Error('Perfil no disponible');
 
     sessionStorage.setItem('token', respuesta.response);
-    sessionStorage.setItem('role', respuesta.role);
-    sessionStorage.setItem('idrole', respuesta.idrole.toString());
-
-    let perfil = await this.obtenerPerfilAsync();
+    sessionStorage.setItem('role', respuesta.role ?? '');
+    sessionStorage.setItem('idrole', String(respuesta.idrole ?? respuesta.idRole ?? ''));
     this._signal.usuario.set(perfil.usuario.nombre + ' ' + perfil.usuario.apellidos);
 
     return respuesta;
   }
 
-  async obtenerPerfilAsync(): Promise<any> {
+  async obtenerPerfilAsync(token = sessionStorage.getItem('token')): Promise<any> {
     let endpoint = 'api/Usuarios/Perfil';
 
-    let token = sessionStorage.getItem('token');
+
 
     let cabeceras = new HttpHeaders({
       Authorization: 'Bearer ' + token,
     });
 
-    return firstValueFrom(this._http.get<any>(this.url + endpoint, { headers: cabeceras }));
+    return firstValueFrom(this._http.get<any>(this.url + endpoint, { headers: cabeceras, timeout: 15000 }));
   }
 }
