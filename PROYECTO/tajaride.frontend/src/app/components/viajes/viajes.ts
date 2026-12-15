@@ -593,6 +593,12 @@ export class Viajes implements OnInit {
 
     this.listaEsperaViaje = listaEsperaViaje;
 
+    if (listaEsperaViaje.some(p => p.idUsuario === this.idUsuario)) {
+      this.listaEspera.add(id);
+    } else {
+      this.listaEspera.delete(id);
+    }
+
     this.viajes = this.viajes.map(v =>
       v.idViaje === id ? viaje : v
     );
@@ -699,8 +705,9 @@ export class Viajes implements OnInit {
         this.idUsuario
       );
 
-      this.listaEspera.add(id);
       this.aviso = 'Te has apuntado a la lista de espera.';
+
+      await this.cargarDetalle(id);
 
     });
 
@@ -722,6 +729,27 @@ export class Viajes implements OnInit {
 
       this.aviso =
         'Persona eliminada de la lista de espera.';
+
+      await this.cargarDetalle(idViaje);
+
+    });
+
+  }
+
+  salirListaEspera(idViaje: number) {
+
+    if (!confirm('¿Quieres salir de la lista de espera de este viaje?')) {
+      return;
+    }
+
+    return this.ejecutar(async () => {
+
+      await this.api.salirListaEspera(
+        idViaje,
+        this.idUsuario
+      );
+
+      this.aviso = 'Has salido de la lista de espera.';
 
       await this.cargarDetalle(idViaje);
 

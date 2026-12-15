@@ -234,6 +234,18 @@ export class ServiceViajes {
     );
   }
 
+  salirListaEspera(idViaje: number, idUsuario: number) {
+
+    let request =
+      'api/ListaEspera/viaje/' + idViaje +
+      '/usuario/' + idUsuario +
+      '/salir';
+
+    return firstValueFrom(
+      this._http.delete(environment.url + request)
+    );
+  }
+
   aprobarSolicitud(
     idViaje: number,
     idConductor: number,

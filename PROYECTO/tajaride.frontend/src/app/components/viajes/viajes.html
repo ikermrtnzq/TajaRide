@@ -844,7 +844,18 @@
 
         </div>
 
-        @if (esConductor && !pasado(v)) {
+        @if (p.idUsuario === idUsuario && !pasado(v)) {
+
+          <button
+            class="btn btn-outline-danger btn-sm"
+            [disabled]="cargando"
+            (click)="salirListaEspera(v.idViaje)">
+
+            Salirme
+
+          </button>
+
+        } @else if (esConductor && !pasado(v)) {
 
           <button
             class="btn btn-outline-danger btn-sm"

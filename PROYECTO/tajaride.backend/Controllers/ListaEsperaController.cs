@@ -101,6 +101,44 @@ namespace TajaRide.Api.Controllers
             });
         }
 
+        [HttpDelete("viaje/{idViaje}/usuario/{idUsuario}/salir")]
+        public async Task<IActionResult> SalirListaEspera(
+            int idViaje,
+            int idUsuario,
+            CancellationToken cancellationToken)
+        {
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(cancellationToken);
+
+            var viaje = await BloquearViaje(idViaje, cancellationToken);
+
+            if (viaje == null)
+                return NotFound("El viaje no existe");
+
+            if (ViajePasado(viaje))
+                return BadRequest("El viaje ya ha salido");
+
+            var entrada = await _context.ListasEspera
+                .FirstOrDefaultAsync(
+                    l => l.IdViaje == idViaje &&
+                         l.IdUsuario == idUsuario &&
+                         l.Estado == "EN_ESPERA",
+                    cancellationToken);
+
+            if (entrada == null)
+                return NotFound("El usuario no está en la lista de espera");
+
+            entrada.Estado = "CANCELADA";
+
+            await _context.SaveChangesAsync(cancellationToken);
+            await transaccion.CommitAsync(cancellationToken);
+
+            return Ok(new
+            {
+                mensaje = "Has salido de la lista de espera"
+            });
+        }
+
         [HttpPost("alta")]
         public async Task<IActionResult> Alta(
             int idViaje,
@@ -184,25 +222,34 @@ namespace TajaRide.Api.Controllers
                     "Ya existe una solicitud o invitación activa");
             }
 
-            bool yaEstuvoEnLista = await _context.ListasEspera
-                .AnyAsync(
+            var entradaExistente = await _context.ListasEspera
+                .FirstOrDefaultAsync(
                     l => l.IdViaje == idViaje &&
                          l.IdUsuario == idUsuario,
                     cancellationToken);
 
-            if (yaEstuvoEnLista)
+            if (entradaExistente != null &&
+                entradaExistente.Estado != "CANCELADA")
             {
                 return Conflict(
                     "El usuario ya tiene una entrada en la lista de espera");
             }
 
-            var entrada = new ListaEsperaTajamar
+            var entrada = entradaExistente ?? new ListaEsperaTajamar
             {
                 IdViaje = idViaje,
                 IdUsuario = idUsuario
             };
 
-            _context.ListasEspera.Add(entrada);
+            if (entradaExistente == null)
+            {
+                _context.ListasEspera.Add(entrada);
+            }
+            else
+            {
+                entrada.Estado = "EN_ESPERA";
+                entrada.FechaAlta = DateTime.Now;
+            }
 
             await _context.SaveChangesAsync(cancellationToken);
             await transaccion.CommitAsync(cancellationToken);
