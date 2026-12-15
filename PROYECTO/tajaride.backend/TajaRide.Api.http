@@ -4,3 +4,9 @@ GET {{TajaRide.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+### Alta en la lista de espera
+POST {{TajaRide.Api_HostAddress}}/api/ListaEspera/alta?idViaje=1&idUsuario=2
+Accept: application/json
+
+###
