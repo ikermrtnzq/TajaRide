@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { isActive, Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -6,4 +7,6 @@ import { Component } from '@angular/core';
   standalone: false,
   styleUrl: './app.css'
 })
-export class App {}
+export class App {
+  readonly enLogin = isActive('/', inject(Router), { paths: 'exact' });
+}
