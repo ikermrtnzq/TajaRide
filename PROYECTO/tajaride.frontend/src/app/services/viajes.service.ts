@@ -151,6 +151,20 @@ export class ServiceViajes {
     );
   }
 
+  accionViaje(id: number, accion: string, mensaje?: string) {
+    return firstValueFrom(this._http.post(
+      environment.url + 'api/solicitudes/viaje/' + id + '/' + accion,
+      mensaje ? JSON.stringify(mensaje) : null,
+      { ...this.sesion, headers: { ...this.sesion.headers, 'Content-Type': 'application/json' } }
+    ));
+  }
+
+  cancelarViaje(id: number) {
+    return firstValueFrom(this._http.put(
+      environment.url + 'api/solicitudes/viaje/' + id + '/cancelar', null, this.sesion
+    ));
+  }
+
   getSolicitudes(idViaje: number): Promise<Solicitud[]> {
     return firstValueFrom(this._http.get<Solicitud[]>(
       environment.url + 'api/solicitudes/viaje/' + idViaje, this.sesion
@@ -195,8 +209,8 @@ export class ServiceViajes {
     ));
   }
 
-  aceptarInvitacion(idViaje: number) {
-    return this.responder('aceptar', idViaje, {});
+  aceptarInvitacion(idViaje: number, idSolicitud: number) {
+    return this.responder('aceptar', idViaje, { idSolicitud });
   }
 
   cancelarReserva(idViaje: number, idPasajero: number, solicitud?: Solicitud) {

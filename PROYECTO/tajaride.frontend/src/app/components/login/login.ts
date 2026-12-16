@@ -58,7 +58,12 @@ export class Login {
         try {
             await this._service.iniciarSesionAsync(usuario + this.dominio, password);
             if (this.recordar) this.guardarCorreo(usuario);
-            if (!await this._router.navigate(['/inicio'])) {
+            const viaje = Number(sessionStorage.getItem('viajePendiente'));
+            sessionStorage.removeItem('viajePendiente');
+            const navegacion = viaje > 0 && Number.isSafeInteger(viaje)
+              ? this._router.navigate(['/viajes'], { queryParams: { viaje } })
+              : this._router.navigate(['/inicio']);
+            if (!await navegacion) {
                 this.error.set('No se pudo abrir la página de inicio.');
             }
         } catch (e) {

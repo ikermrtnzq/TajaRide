@@ -208,7 +208,7 @@
 
               @if (pasado(v)) {
 
-                Finalizado
+                {{ v.tipoViaje === 'CANCELADO' ? 'Cancelado' : 'Finalizado' }}
 
               } @else if (!v.capacidad) {
 
@@ -254,7 +254,7 @@
 
               <i class="bi bi-signpost-2 me-1"></i>
 
-              {{ v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
+              {{ v.tipoViaje === 'CANCELADO' ? 'Cancelado' : v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
 
             </span>
 
@@ -703,7 +703,7 @@
 
         <i class="bi bi-signpost-2 me-2"></i>
 
-        {{ v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
+        {{ v.tipoViaje === 'CANCELADO' ? 'Cancelado' : v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
 
       </div>
 
@@ -778,7 +778,10 @@
     </ng-template>
 
     @if (esConductor) {
-    @if (v.destino) {
+    @if (!pasado(v)) {
+      <button class="btn btn-outline-danger me-2" [disabled]="cargando" (click)="cancelarViaje(v.idViaje)">Cancelar viaje</button>
+    }
+    @if (v.destino && v.tipoViaje !== 'CANCELADO') {
       <a class="btn principal" [href]="ruta(v)" target="_blank" rel="noopener noreferrer">
         <i class="bi bi-signpost-split me-2"></i>Iniciar ruta
       </a>
@@ -818,6 +821,7 @@
         </div>
 
         @if (esConductor && !pasado(v)) {
+          <button class="btn secundario" [disabled]="cargando" (click)="enviarMensaje(v.idViaje, p.idUsuario)">Mensaje</button>
 
           <button
             class="btn btn-outline-danger btn-sm"
@@ -854,7 +858,7 @@
 
         <i class="bi bi-clock-history me-2"></i>
 
-        Este viaje ha finalizado.
+        {{ v.tipoViaje === 'CANCELADO' ? 'Este viaje se ha cancelado.' : 'Este viaje ha finalizado.' }}
 
       </div>
 
@@ -980,6 +984,7 @@
       }
 
     } @else if (confirmado) {
+      <button class="btn secundario mb-2" [disabled]="cargando" (click)="enviarMensaje(v.idViaje, v.idConductor)">Mensaje al conductor</button>
 
       <div class="estado-confirmado">
 
@@ -1009,7 +1014,9 @@
             (click)="cancelar(v.idViaje, idUsuario, true)">Rechazar propuesta</button>
         </div>
       } @else if (s.tipoSolicitud === 'INVITACION') {
-
+        @if (s.venceUtc) {
+          <p>Plaza reservada para ti hasta {{ s.venceUtc | date:'dd/MM HH:mm:ss' }} o la salida del viaje.</p>
+        } @else {
         <p>
 
           {{ disponible
@@ -1017,13 +1024,14 @@
             : 'Has recibido una invitación, pero ya no quedan plazas.' }}
 
         </p>
+        }
 
         <div class="acciones-solicitud">
 
           <button
             class="btn principal"
-            [disabled]="cargando || !disponible"
-            (click)="aceptar(v.idViaje)">
+            [disabled]="cargando || (s.venceUtc ? !turnoVigente(s) : !disponible)"
+            (click)="aceptar(s)">
 
             Aceptar invitación
 
@@ -1071,6 +1079,7 @@
         <i class="bi bi-people-fill me-2"></i>
 
         No quedan plazas disponibles.
+        <button class="btn secundario ms-2" [disabled]="cargando" (click)="esperar(v.idViaje)">Unirme a la lista de espera</button>
 
       </div>
 

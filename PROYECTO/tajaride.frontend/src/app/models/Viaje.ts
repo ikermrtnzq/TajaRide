@@ -42,6 +42,7 @@ export interface Punto extends Coordenadas {
 }
 
 export interface Solicitud {
+  venceUtc?: string | null;
   punto: (Punto & { propuestoPor: 'PASAJERO' | 'CONDUCTOR' }) | null;
   idSolicitud: number;
   idUsuario: number;

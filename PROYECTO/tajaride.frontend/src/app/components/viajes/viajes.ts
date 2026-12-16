@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ViewChild, ElementRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Viaje, Pasajero, Solicitud, NuevoViaje, Punto } from '../../models/Viaje';
 import { AuthService } from '../../services/auth.service';
@@ -62,9 +63,16 @@ export class Viajes implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
+  @ViewChild('ficha', { static: true }) ficha!: ElementRef<HTMLDialogElement>;
+
   async ngOnInit(): Promise<void> {
+    const destino = Number(new URLSearchParams(location.search).get('viaje'));
 
     if (!sessionStorage.getItem('token')) {
+      if (destino > 0 && Number.isSafeInteger(destino)) {
+        sessionStorage.setItem('viajePendiente', String(destino));
+        location.replace('/');
+      }
       return;
     }
 
@@ -90,6 +98,9 @@ export class Viajes implements OnInit, OnDestroy {
     });
     if (this.idUsuario && !this.destruido) {
       this.intervalo = window.setInterval(() => this.refrescar(), 30000);
+      if (destino > 0 && Number.isSafeInteger(destino)) {
+        await this.verDetalle(destino, this.ficha.nativeElement);
+      }
     }
   }
 
@@ -373,6 +384,7 @@ export class Viajes implements OnInit, OnDestroy {
   }
 
   pasado(v: Viaje): boolean {
+    if (v.tipoViaje === 'CANCELADO') return true;
 
     if (!v.fechaViaje || !v.horaSalida) {
       return true;
@@ -686,6 +698,22 @@ export class Viajes implements OnInit, OnDestroy {
     );
   }
 
+  cancelarViaje(id: number) {
+    if (!confirm('¿Cancelar el viaje completo y avisar a los pasajeros confirmados?')) return;
+    return this.cambiarReserva(() => this.api.cancelarViaje(id), 'Viaje cancelado.');
+  }
+
+  esperar(id: number) {
+    return this.cambiarReserva(() => this.api.accionViaje(id, 'espera'), 'Estás en la lista de espera.');
+  }
+
+  enviarMensaje(id: number, destino: number) {
+    const texto = prompt('Mensaje privado del viaje (máximo 450 caracteres)')?.trim();
+    if (!texto) return;
+    if (texto.length > 450) { this.error = 'El mensaje supera los 450 caracteres.'; return; }
+    return this.cambiarReserva(() => this.api.accionViaje(id, 'mensaje/' + destino, texto), 'Mensaje enviado.');
+  }
+
   aprobar(s: Solicitud) {
     return this.cambiarReserva(() => this.api.aprobarSolicitud(s), 'Plaza confirmada.');
   }
@@ -703,8 +731,12 @@ export class Viajes implements OnInit, OnDestroy {
     return this.cambiarReserva(() => this.api.invitarUsuario(id, idInvitado), 'Invitación enviada.');
   }
 
-  aceptar(id: number) {
-    return this.cambiarReserva(() => this.api.aceptarInvitacion(id), 'Reserva confirmada.');
+  turnoVigente(s: Solicitud) {
+    return !!s.venceUtc && Date.parse(s.venceUtc) > Date.now();
+  }
+
+  aceptar(s: Solicitud) {
+    return this.cambiarReserva(() => this.api.aceptarInvitacion(s.idViaje, s.idSolicitud), 'Reserva confirmada.');
   }
 
   cancelar(id: number, idPasajero: number, rechazo = false) {

@@ -1,3 +1,4 @@
+import { Notificaciones } from './components/notificaciones/notificaciones';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing-module';
@@ -30,6 +31,7 @@ import { ComoFunciona } from './components/como-funciona/como-funciona';
     Inicio,
     Footer,
     Menu,
+    Notificaciones,
     Eventos,
     CrearEvento,
     Login,

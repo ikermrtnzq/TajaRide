@@ -1,3 +1,4 @@
+using TajaRide.Api.Notificaciones;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
@@ -13,8 +14,10 @@ namespace TajaRide.Api.Controllers
     {
         private readonly TajaRideContext _context;
 
-        public ViajesController(TajaRideContext context)
+        private readonly TurnosEspera _turnos;
+        public ViajesController(TajaRideContext context, TurnosEspera turnos)
         {
+            _turnos = turnos;
             _context = context;
         }
 
@@ -332,6 +335,7 @@ namespace TajaRide.Api.Controllers
             List<ViajeDetalle> viajes =
                 new List<ViajeDetalle>();
 
+            var reservadas = await _turnos.Cupos();
             foreach (var dato in datos)
             {
                 bool capacidadValida =
@@ -375,9 +379,9 @@ namespace TajaRide.Api.Controllers
 
                     PasajerosConfirmados = dato.Pasajeros,
 
-                    PlazasDisponibles = Math.Max(
+                    PlazasDisponibles = dato.Viaje.TipoViaje == "CANCELADO" ? 0 : Math.Max(
                         0,
-                        capacidad - 1 - dato.Pasajeros)
+                        capacidad - 1 - dato.Pasajeros - reservadas.GetValueOrDefault(dato.Viaje.IdViaje))
                 };
 
                 viajes.Add(viaje);

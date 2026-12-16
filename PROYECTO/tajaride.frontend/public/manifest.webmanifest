@@ -1,0 +1,9 @@
+{
+  "name": "TajaRide",
+  "short_name": "TajaRide",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8faf8",
+  "theme_color": "#214b36",
+  "icons": [{ "src": "/tajaride.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
