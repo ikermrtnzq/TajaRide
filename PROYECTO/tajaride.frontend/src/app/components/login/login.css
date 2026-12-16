@@ -37,6 +37,19 @@ button:focus-visible {
   font-weight: 750;
 }
 
+header .marca {
+    display: flex;
+    align-items: center;
+}
+
+.img {
+    display: block;
+    width: 550px;
+    height: 265px;
+    object-fit: contain;
+    object-position: left center;
+}
+
 .ayuda {
   height: 44px;
   padding: 0 17px;
