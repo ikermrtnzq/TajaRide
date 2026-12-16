@@ -189,7 +189,7 @@ export class DetalleGrupo implements OnInit {
         if (this.grupo) {
             // Volver a la lista del evento si hay uno, si no a la lista global
             if (this.grupo.idEvento) {
-                this._router.navigate(['/grupos-evento', this.grupo.idEvento]);
+                this._router.navigate(['/grupos']);
             } else {
                 this._router.navigate(['/grupos']);
             }

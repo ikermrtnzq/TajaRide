@@ -12,10 +12,17 @@
 .menu-tajaride .navbar-brand i {
   font-size: 1.1rem;
 }
+.menu-tajaride .navbar-brand img {
+    display: block;
+    width: 145px;
+    height: 75px;
+    object-fit: contain;
+    object-position: left center;
+}
 
 .menu-tajaride .nav-link {
   color: #24352f;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 500;
   transition: color 0.2s ease;
 }
@@ -27,7 +34,7 @@
 .btn-login {
   text-decoration: none;
   color: #19332d;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 500;
   transition: color 0.2s ease;
 }
@@ -40,7 +47,7 @@
   background-color: #19332d;
   color: white;
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 500;
   padding: 0.75rem 1.2rem;
   border-radius: 0.5rem;
@@ -54,7 +61,7 @@
 .nombre-usuario {
     color: #344b3b;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 800;
     background: #f3f7f3;
     padding: 9px 16px;
     border: 1px solid #e1e9e3;
@@ -71,7 +78,7 @@
     padding: 9px 16px;
     border-radius: 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 800;
     cursor: pointer;
     transition: 0.2s;
 }
