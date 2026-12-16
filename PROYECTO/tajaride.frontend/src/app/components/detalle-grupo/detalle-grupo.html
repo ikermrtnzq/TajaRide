@@ -1,0 +1,196 @@
+<div class="detalle-grupo-container">
+
+    <!-- BOTÓN VOLVER -->
+    <button class="btn btn-outline-secondary mb-3" (click)="volver()">
+        <i class="bi bi-arrow-left me-1"></i>Volver
+    </button>
+
+    <!-- ERROR -->
+    @if (error) {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+        </div>
+    }
+
+    <!-- ÉXITO -->
+    @if (mensajeExito) {
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>{{ mensajeExito }}
+        </div>
+    }
+
+    <!-- CARGANDO -->
+    @if (cargando) {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+        </div>
+    }
+
+    <!-- DETALLE DEL GRUPO -->
+    @if (!cargando && grupo) {
+        <div class="card taja-card">
+            <div class="card-header bg-white py-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold">Grupo</span>
+                        <h2 class="mb-0 mt-1">{{ grupo.nombreGrupo }}</h2>
+
+                        <!-- INFO DEL EVENTO -->
+                        @if (grupo.nombreEvento) {
+                            <p class="text-muted mb-0 mt-2">
+                                <i class="bi bi-calendar-event me-1"></i>
+                                <strong>Evento:</strong> {{ grupo.nombreEvento }}
+                                @if (grupo.fechaEvento) {
+                                    &nbsp;·&nbsp;{{ grupo.fechaEvento | date: 'dd/MM/yyyy' }}
+                                }
+                                @if (grupo.localizacionEvento) {
+                                    &nbsp;·&nbsp;<i class="bi bi-geo-alt me-1"></i>{{ grupo.localizacionEvento }}
+                                }
+                            </p>
+                        }
+
+                        <p class="text-muted mb-0 mt-1">
+                            <i class="bi bi-person-circle me-1"></i>
+                            Creado por <strong>{{ grupo.creador?.nombre }} {{ grupo.creador?.apellidos }}</strong>
+                        </p>
+                    </div>
+
+                    <!-- INDICADOR DE PLAZAS -->
+                    <div class="text-end">
+                        <div class="fs-3 fw-bold"
+                            [class.text-success]="grupo.plazasLibres > 0"
+                            [class.text-danger]="grupo.plazasLibres <= 0">
+                            {{ grupo.integrantes.length }}/{{ grupo.tamanoGrupo }}
+                        </div>
+                        <small class="text-muted">
+                            {{ grupo.plazasLibres > 0
+                                ? grupo.plazasLibres + ' plaza(s) libre(s)'
+                                : 'Grupo completo' }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body py-4">
+
+                <!-- LISTA DE INTEGRANTES ACEPTADOS -->
+                <h5 class="mb-3">
+                    <i class="bi bi-people me-2"></i>Compañeros del grupo
+                </h5>
+
+                <div class="lista-integrantes">
+                    @for (miembro of grupo.integrantes; track miembro.idUsuario) {
+                        <div class="integrante-item">
+                            <!-- Avatar -->
+                            <div class="avatar">
+                                @if (miembro.imagen) {
+                                    <img [src]="miembro.imagen"
+                                        alt="avatar de {{ miembro.nombre }}"
+                                        class="rounded-circle">
+                                }
+                                @else {
+                                    <i class="bi bi-person-fill"></i>
+                                }
+                            </div>
+
+                            <!-- NOMBRE -->
+                            <div class="info">
+                                <span class="nombre">{{ miembro.nombre }} {{ miembro.apellidos }}</span>
+                                @if (miembro.idUsuario === grupo.creador?.idUsuario) {
+                                    <span class="badge bg-primary ms-2">Creador</span>
+                                }
+                            </div>
+
+                            <!-- MARCADOR "TÚ" -->
+                            @if (miembro.idUsuario === idUsuarioActual) {
+                                <span class="badge bg-success">Tú</span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- SECCIÓN DE SOLICITUDES PENDIENTES (solo visible para el creador) -->
+                @if (esCreador() && tieneSolicitudesPendientes()) {
+                    <hr class="my-4">
+                    <h5 class="mb-3">
+                        <i class="bi bi-hourglass-split me-2"></i>Solicitudes pendientes
+                    </h5>
+
+                    <div class="lista-solicitudes">
+                        @for (solicitud of grupo.solicitudesPendientes; track solicitud.idUsuario) {
+                            <div class="integrante-item d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        @if (solicitud.imagen) {
+                                            <img [src]="solicitud.imagen"
+                                                alt="avatar de {{ solicitud.nombre }}"
+                                                class="rounded-circle">
+                                        }
+                                        @else {
+                                            <i class="bi bi-person-fill"></i>
+                                        }
+                                    </div>
+                                    <div class="info">
+                                        <span class="nombre">{{ solicitud.nombre }} {{ solicitud.apellidos }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-success"
+                                        (click)="aceptarSolicitud(solicitud.idUsuario)">
+                                        <i class="bi bi-check-lg me-1"></i>Aceptar
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                        (click)="rechazarSolicitud(solicitud.idUsuario)">
+                                        <i class="bi bi-x-lg me-1"></i>Rechazar
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- BOTONES DE ACCIÓN -->
+                <hr class="my-4">
+
+                @if (idUsuarioActual === null) {
+                    <div class="alert alert-info py-2 mb-3">
+                        <i class="bi bi-person-lock me-2"></i>
+                        Inicia sesión para poder unirte al grupo o gestionar solicitudes.
+                    </div>
+                }
+
+                <div class="d-flex gap-3">
+                    @if (estaDentro()) {
+                        <button class="btn btn-outline-danger" (click)="abandonar()">
+                            <i class="bi bi-person-x me-2"></i>
+                            @if (esCreador()) {
+                                Eliminar grupo (eres el creador)
+                            } @else {
+                                Abandonar grupo
+                            }
+                        </button>
+                    }
+
+                    @else if (esSolicitudPendiente()) {
+                        <button class="btn btn-warning" disabled>
+                            <i class="bi bi-hourglass-split me-2"></i>Solicitud pendiente
+                        </button>
+                    }
+
+                    @else {
+                        <button class="btn btn-success"
+                            [disabled]="grupo.plazasLibres <= 0 || idUsuarioActual === null"
+                            (click)="solicitarUnirse()">
+                            <i class="bi bi-person-plus me-2"></i>
+                            {{ grupo.plazasLibres > 0 ? 'Solicitar unirse al grupo' : 'Grupo lleno' }}
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
