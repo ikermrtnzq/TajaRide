@@ -41,5 +41,8 @@ namespace TajaRide.Api.Data{
                 .WithMany()
                 .HasForeignKey(g => g.IdUsuario);
         }
+        public DbSet<CocheTajamar> Coches { get; set; }
+        public DbSet<SolicitudTajamar> Solicitudes { get; set; }
+        public DbSet<PasajeroTajamar> Pasajeros { get; set; }
     }
 }

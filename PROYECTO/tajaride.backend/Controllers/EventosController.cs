@@ -21,6 +21,20 @@ namespace TajaRide.Api.Controllers{
 
         [HttpPost]
         public async Task<IActionResult> CrearEvento(EventoTajamar evento){
+            //con esto obtengo los IDs de la bbdd
+            List<string> ids = await _context.Eventos
+                                .Select(e => e.IdEvento)
+                                .ToListAsync();
+            
+            //obtengo el ultimo
+            int ultimoId = ids
+                .Select(id => int.Parse(id.Substring(3)))
+                .DefaultIfEmpty(0)
+                .Max();
+                
+            //incremento 1 el ID
+            evento.IdEvento = "ev-" + (ultimoId + 1);
+
             _context.Eventos.Add(evento);
             await _context.SaveChangesAsync();
 

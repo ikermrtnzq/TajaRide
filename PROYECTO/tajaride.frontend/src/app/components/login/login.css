@@ -1,0 +1,292 @@
+:host {
+  --lima: #d4fa91;
+  --verde: #0e3f32;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(18px, 20vh - 118px, 35px) 6%;
+  color: white;
+  font: 500 14px/1.5 'DM Sans Variable', sans-serif;
+  background:
+    radial-gradient(ellipse 52% 62% at 19% 7%, #082720e8, #12291fa1 47%, transparent 92%),
+    linear-gradient(0deg, #0b241e9c, transparent 36%),
+    linear-gradient(90deg, #0a241d55, transparent 45%, #051c16bf 100%);
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-weight: 600;
+}
+
+button:focus-visible {
+  outline: 3px solid #399e77;
+  outline-offset: 3px;
+}
+
+.marca {
+  gap: 11px;
+  font-size: 33px;
+  letter-spacing: -.06em;
+  line-height: 1;
+  font-weight: 750;
+}
+
+.ayuda {
+  height: 44px;
+  padding: 0 17px;
+  border: 1px solid #ffffff73;
+  border-radius: 30px;
+  background: #04261d59;
+  backdrop-filter: blur(3px);
+}
+
+.ayuda i {
+  margin-right: 7px;
+  font-size: 15px;
+}
+
+.ayuda:hover {
+  background: var(--verde);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr min(464px, 48%);  gap: 24px;
+  margin: auto 0;
+  padding: 26px 0 12px;
+}
+
+.presentacion {
+  margin-top: clamp(-100px, 384px - 50vh, 0px);
+  padding-top: 24px;
+}
+
+h1 {
+  font-size: clamp(44px, 5.42vw, 88px);
+  letter-spacing: -.05em;
+  line-height: 1;
+  font-weight: 735;
+  margin-bottom: 27px;
+}
+
+h1 span {
+  position: relative;
+  color: var(--lima);
+}
+
+h1 span::after {
+  content: '';
+  position: absolute;
+  inset: auto 5% -.06em 1%;
+  height: .19em;
+  border-top: .06em solid;
+  border-radius: 50%;
+  transform: rotate(-1.5deg);
+}
+
+.presentacion p {
+  margin: 0;
+  font-size: clamp(16px, 1.32vw, 20px);
+  font-weight: 430;
+  text-wrap: balance;
+}
+
+.acceso {
+  transform: translateX(-270px);
+  background: white url('/images/inicio/mapa.svg') top center / 100% auto no-repeat;
+  color: #102f26;
+  border-radius: 30px;
+  padding: 29px clamp(24px, 3vw, 41px) 40px;
+  box-shadow: 0 24px 60px #031e1c33;
+  min-width: 0;
+}
+
+.insignia {
+  padding: 15px;
+  border: 5px solid white;
+  border-radius: 27px;
+  background: linear-gradient(140deg, #1a6146, #07382d 85%);
+  box-shadow: 0 6px 16px #103e3026;
+}
+
+h2 {
+  margin: 10px 0 6px;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+
+.acceso h2 + p {
+  color: #52685e;
+  letter-spacing: -.01em;
+  margin-bottom: 29px;
+  font-size: 16px;
+}
+
+form > label {
+  font-weight: 660;
+  margin-bottom: 8px;
+}
+
+.campo {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 8px 0 15px;
+  color: #5b776a;
+  border: 1px solid #cbdcd4;
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #15392808;
+}
+
+.campo + label {
+  margin-top: 17px;
+}
+
+.campo:focus-within {
+  border-color: #207d59;
+  box-shadow: 0 0 0 3px #207d591c;
+}
+
+.campo i, footer i {
+  font-size: 17px;
+}
+
+.campo input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+  color: #102f26;
+  font-size: 15px;
+}
+
+.campo input::placeholder {
+  color: #61776b;
+}
+
+.dominio {
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-weight: 600;
+  color: #236449;
+  background: #ebf4ef;
+}
+
+.ver-clave {
+  width: 38px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.ver-clave:hover {
+  color: var(--verde);
+  background: #ebf4ef;
+}
+
+.opciones {
+  gap: 8px;
+  margin: 22px 0 28px;
+  line-height: 20px;
+  color: #405f51;
+}
+
+.opciones label {
+  cursor: pointer;
+}
+
+.opciones input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--verde);
+}
+
+.olvido {
+  color: #006948;
+}
+
+.olvido:hover {
+  text-decoration: underline;
+}
+
+.mensaje-error {
+  margin-top: -12px;
+  color: #b3261e;
+}
+
+.entrar {
+  position: relative;
+  width: 100%;
+  height: 55px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 650;
+  background: var(--verde);
+  color: white;
+  box-shadow: 0 5px 12px #0e3f3221;
+}
+
+.entrar:hover {
+  background: #185740;
+}
+
+.entrar:disabled {
+  cursor: progress;
+  opacity: .8;
+}
+
+.entrar i {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  width: 37px;
+  line-height: 37px;
+  border-radius: 10px;
+  color: var(--verde);
+  background: var(--lima);
+  font-size: 20px;
+}
+
+footer {
+  gap: 9px;
+  line-height: 22px;
+  font-weight: 450;
+}
+
+footer i {
+  color: var(--lima);
+}
+
+dialog {
+  width: min(90%, 420px);
+  border: 0;
+  border-radius: 24px;
+  color: #103c2f;
+  padding: 30px;
+  font-size: 16px;
+}
+
+dialog::backdrop {
+  background: #021b17aa;
+  backdrop-filter: blur(4px);
+}
+
+dialog h2 {
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 0 0 20px;
+}
+
+dialog li {
+  margin-bottom: 10px;
+}

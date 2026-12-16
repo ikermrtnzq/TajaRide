@@ -1,0 +1,1054 @@
+<ng-template #avisos>
+  @if (error) {
+    <div class="alert alert-danger mt-3" role="alert">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ error }}
+    </div>
+  }
+
+  @if (aviso) {
+    <div class="alert alert-success mt-3" role="status">
+      <i class="bi bi-check-circle me-2"></i>
+      {{ aviso }}
+    </div>
+  }
+</ng-template>
+
+<main>
+
+  <header class="fila cabecera mb-4">
+
+    <div>
+      <h1>Viajes compartidos</h1>
+      <p class="subtitulo">
+        Encuentra compañeros de viaje o comparte las plazas de tu coche.
+      </p>
+    </div>
+
+    @if (idUsuario) {
+      <button
+        class="btn principal"
+        [disabled]="cargando"
+        (click)="abrirPublicacion(publicacion)">
+
+        <i class="bi bi-plus-lg me-2"></i>
+        Publicar viaje
+
+      </button>
+    }
+
+  </header>
+
+  @if (!publicacion.open && !ficha.open) {
+    <ng-container *ngTemplateOutlet="avisos"></ng-container>
+  }
+
+  @if (cargando) {
+    <div class="cargando" role="status">
+      <div class="spinner-border spinner-border-sm me-2"></div>
+      Cargando...
+    </div>
+  }
+
+  @if (!idUsuario && !cargando) {
+
+    <div class="panel vacio">
+
+      <i class="bi bi-person-lock icono-vacio"></i>
+
+      <h2>Inicia sesión</h2>
+
+      <p>Accede a tu cuenta para consultar y publicar viajes.</p>
+
+      <a class="btn principal" routerLink="/">
+        Iniciar sesión
+      </a>
+
+    </div>
+
+  }
+
+  @if (idUsuario) {
+
+    <section class="panel mb-4">
+
+      <div class="busqueda">
+
+        <label>
+          <i class="bi bi-geo-alt me-1"></i>
+          Origen
+
+          <input
+            class="form-control"
+            type="search"
+            placeholder="¿Desde dónde?"
+            [(ngModel)]="origen"
+            (ngModelChange)="buscar()">
+
+        </label>
+
+        <label>
+          <i class="bi bi-geo-alt-fill me-1"></i>
+          Destino
+
+          <input
+            class="form-control"
+            type="search"
+            placeholder="¿A dónde?"
+            [(ngModel)]="destino"
+            (ngModelChange)="buscar()">
+
+        </label>
+
+        <label>
+          <i class="bi bi-calendar3 me-1"></i>
+          Fecha
+
+          <input
+            class="form-control"
+            type="date"
+            [(ngModel)]="fecha"
+            (ngModelChange)="buscar()">
+
+        </label>
+
+        <button
+          class="btn secundario"
+          (click)="limpiar()">
+
+          <i class="bi bi-x-circle me-1"></i>
+          Limpiar filtros
+
+        </button>
+
+      </div>
+
+      <div class="filtros d-flex flex-wrap gap-2 mt-4">
+
+        @for (f of filtros; track f) {
+
+          <button
+            class="btn filtro"
+            [attr.aria-pressed]="filtro === f"
+            (click)="cambiarFiltro(f)">
+
+            @switch (f) {
+
+              @case ('Todos') {
+                <i class="bi bi-grid me-1"></i>
+              }
+
+              @case ('Con plazas') {
+                <i class="bi bi-check-circle me-1"></i>
+              }
+
+              @case ('Completos') {
+                <i class="bi bi-people-fill me-1"></i>
+              }
+
+              @case ('Mis viajes') {
+                <i class="bi bi-car-front me-1"></i>
+              }
+
+              @case ('Mis reservas') {
+                <i class="bi bi-bookmark-check me-1"></i>
+              }
+
+              @case ('Finalizados') {
+                <i class="bi bi-clock-history me-1"></i>
+              }
+
+            }
+
+            {{ f }}
+
+          </button>
+
+        }
+
+      </div>
+
+    </section>
+
+    <div class="fila mb-3">
+
+      <h2 aria-live="polite">
+        {{ resultados.length }}
+        {{ resultados.length === 1 ? 'viaje' : 'viajes' }}
+      </h2>
+
+      <button
+        class="btn secundario"
+        [disabled]="cargando"
+        (click)="actualizar()">
+
+        <i class="bi bi-arrow-clockwise me-1"></i>
+        Actualizar
+
+      </button>
+
+    </div>
+
+    <div class="tarjetas">
+
+      @for (v of viajesPaginados; track v.idViaje) {
+
+        <article class="panel tarjeta-viaje">
+
+          <div class="fila">
+
+            <span class="fecha">
+              <i class="bi bi-calendar3 me-1"></i>
+              {{ fechaTexto(v) }}
+            </span>
+
+            <span
+              class="plazas"
+              [class.agotado]="pasado(v) || !v.plazasDisponibles">
+
+              @if (pasado(v)) {
+
+                Finalizado
+
+              } @else if (!v.capacidad) {
+
+                Vehículo no válido
+
+              } @else if (!v.plazasDisponibles) {
+
+                Completo
+
+              } @else {
+
+                {{ v.plazasDisponibles }}
+                {{ v.plazasDisponibles === 1
+                  ? 'plaza libre'
+                  : 'plazas libres' }}
+
+              }
+
+            </span>
+
+          </div>
+
+          <div class="hora-viaje">
+
+            <i class="bi bi-clock me-1"></i>
+            {{ v.horaSalida?.slice(0, 5) || 'Sin hora' }}
+
+          </div>
+
+          <h3 class="ruta-viaje">
+
+            {{ formatearTexto(v.inicio) }}
+
+            <i class="bi bi-arrow-right mx-2"></i>
+
+            {{ formatearTexto(v.destino) }}
+
+          </h3>
+
+          <div class="informacion-viaje">
+
+            <span class="tipo-viaje">
+
+              <i class="bi bi-signpost-2 me-1"></i>
+
+              {{ v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
+
+            </span>
+
+            <span>
+
+              <i class="bi bi-people me-1"></i>
+
+              {{ v.pasajerosConfirmados }}
+
+              {{ v.pasajerosConfirmados === 1
+                ? 'pasajero confirmado'
+                : 'pasajeros confirmados' }}
+
+            </span>
+
+          </div>
+
+          @if (esMiViaje(v)) {
+
+            <div class="estado-personal">
+              <i class="bi bi-car-front-fill me-1"></i>
+              Eres el conductor
+            </div>
+
+          } @else if (tieneReserva(v)) {
+
+            <div class="estado-personal">
+              <i class="bi bi-check-circle-fill me-1"></i>
+              Reserva confirmada
+            </div>
+
+          }
+
+          <div class="fila pie">
+
+            <div class="conductor">
+
+              @if (v.imagenConductor) {
+
+                <img
+                  class="avatar"
+                  [src]="v.imagenConductor"
+                  [alt]="v.nombreConductor">
+
+              } @else {
+
+                <div class="avatar-inicial">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+
+              }
+
+              <span>{{ v.nombreConductor }}</span>
+
+            </div>
+
+            <button
+              class="btn secundario"
+              [disabled]="cargando"
+              (click)="verDetalle(v.idViaje, ficha)">
+
+              {{ esMiViaje(v)
+                ? 'Gestionar viaje'
+                : 'Ver detalles' }}
+
+              <i class="bi bi-arrow-right ms-1"></i>
+
+            </button>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        @if (!cargando && !error) {
+
+          <div class="panel vacio ancho">
+
+            <i class="bi bi-car-front icono-vacio"></i>
+
+            @if (filtro === 'Mis viajes') {
+
+              <h2>Todavía no has publicado ningún viaje</h2>
+
+              <p>Comparte tu coche con otros compañeros.</p>
+
+              <button
+                class="btn principal"
+                (click)="abrirPublicacion(publicacion)">
+
+                Publicar viaje
+
+              </button>
+
+            } @else if (filtro === 'Mis reservas') {
+
+              <h2>No tienes reservas confirmadas</h2>
+
+              <p>Busca un viaje disponible y solicita una plaza.</p>
+
+              <button
+                class="btn secundario"
+                (click)="limpiar()">
+
+                Buscar viajes
+
+              </button>
+
+            } @else {
+
+              <h2>No se han encontrado viajes</h2>
+
+              <p>Prueba con otro origen, destino o fecha.</p>
+
+              <button
+                class="btn secundario"
+                (click)="limpiar()">
+
+                Limpiar filtros
+
+              </button>
+
+            }
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+    @if (totalPaginas > 1) {
+
+      <nav class="paginacion" aria-label="Páginas de viajes">
+
+        <button
+          class="btn pagina"
+          [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+
+          <i class="bi bi-chevron-left"></i>
+          Anterior
+
+        </button>
+
+        @for (pagina of paginas; track pagina) {
+
+          <button
+            class="btn pagina"
+            [class.pagina-activa]="paginaActual === pagina"
+            [attr.aria-current]="paginaActual === pagina ? 'page' : null"
+            (click)="cambiarPagina(pagina)">
+
+            {{ pagina }}
+
+          </button>
+
+        }
+
+        <button
+          class="btn pagina"
+          [disabled]="paginaActual === totalPaginas"
+          (click)="cambiarPagina(paginaActual + 1)">
+
+          Siguiente
+          <i class="bi bi-chevron-right"></i>
+
+        </button>
+
+      </nav>
+
+    }
+
+  }
+
+</main>
+
+<dialog
+  #publicacion
+  aria-labelledby="publicar"
+  (cancel)="cargando && $event.preventDefault()">
+
+  <div class="fila mb-3">
+
+    <h2 id="publicar">
+      <i class="bi bi-car-front me-2"></i>
+      Publicar viaje
+    </h2>
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Cerrar"
+      [disabled]="cargando"
+      (click)="cerrarVentana(publicacion)">
+    </button>
+
+  </div>
+
+  <ng-container *ngTemplateOutlet="avisos"></ng-container>
+
+  <div class="datos-conductor">
+
+    <div class="avatar-inicial">
+      <i class="bi bi-person-fill"></i>
+    </div>
+
+    <div>
+      <small>Conductor</small>
+      <strong>{{ conductor }}</strong>
+    </div>
+
+  </div>
+
+  <form
+    #alta="ngForm"
+    (ngSubmit)="publicar(publicacion)">
+
+    <fieldset
+      [disabled]="cargando"
+      class="campos">
+
+      <label>
+
+        <i class="bi bi-car-front me-1"></i>
+        Capacidad del coche
+
+        <select
+          class="form-select"
+          name="capacidad"
+          [(ngModel)]="capacidad"
+          required>
+
+          @for (n of capacidades; track n) {
+
+            <option [ngValue]="n">
+              {{ n }} personas
+            </option>
+
+          }
+
+        </select>
+
+        <small class="ayuda">
+          Incluido el conductor
+        </small>
+
+      </label>
+
+      <label>
+
+        <i class="bi bi-signpost-2 me-1"></i>
+        Trayecto
+
+        <select
+          class="form-select"
+          name="tipo"
+          [(ngModel)]="nuevo.tipoViaje"
+          required>
+
+          <option value="IDA">Ida</option>
+
+          <option value="VUELTA">Vuelta</option>
+
+        </select>
+
+      </label>
+
+      <div class="resumen-plazas ancho">
+
+        <i class="bi bi-people-fill me-2"></i>
+
+        {{ plazasPasajeros }}
+
+        {{ plazasPasajeros === 1
+          ? 'plaza disponible para pasajeros'
+          : 'plazas disponibles para pasajeros' }}
+
+      </div>
+
+      <label>
+
+        <i class="bi bi-geo-alt me-1"></i>
+        Origen
+
+        <input
+          class="form-control"
+          name="inicio"
+          placeholder="Ej. Galapagar"
+          maxlength="255"
+          required
+          [(ngModel)]="nuevo.inicio">
+
+      </label>
+
+      <label>
+
+        <i class="bi bi-geo-alt-fill me-1"></i>
+        Destino
+
+        <input
+          class="form-control"
+          name="destino"
+          placeholder="Ej. Tajamar"
+          maxlength="255"
+          required
+          [(ngModel)]="nuevo.destino">
+
+      </label>
+
+      <label>
+
+        <i class="bi bi-calendar3 me-1"></i>
+        Fecha
+
+        <input
+          class="form-control"
+          type="date"
+          name="fecha"
+          [min]="fechaMinima"
+          required
+          [(ngModel)]="nuevo.fechaViaje">
+
+      </label>
+
+      <label>
+
+        <i class="bi bi-clock me-1"></i>
+        Hora de salida
+
+        <input
+          class="form-control"
+          type="time"
+          name="hora"
+          required
+          [(ngModel)]="nuevo.horaSalida">
+
+      </label>
+
+      <label class="ancho">
+
+        <i class="bi bi-chat-left-text me-1"></i>
+        Observaciones (opcional)
+
+        <textarea
+          class="form-control"
+          name="observaciones"
+          rows="3"
+          placeholder="Punto de encuentro, parada o información adicional..."
+          maxlength="255"
+          [(ngModel)]="nuevo.observacionesViaje">
+        </textarea>
+
+        <small class="contador">
+          {{ nuevo.observacionesViaje.length }}/255
+        </small>
+
+      </label>
+
+      <div class="acciones-formulario ancho">
+
+        <button
+          type="button"
+          class="btn secundario"
+          [disabled]="cargando"
+          (click)="cerrarVentana(publicacion)">
+
+          Cancelar
+
+        </button>
+
+        <button
+          type="submit"
+          class="btn principal"
+          [disabled]="alta.invalid || cargando">
+
+          <i class="bi bi-plus-lg me-1"></i>
+
+          {{ cargando ? 'Publicando...' : 'Publicar viaje' }}
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </form>
+
+</dialog>
+
+<dialog
+  #ficha
+  aria-labelledby="ruta"
+  (cancel)="cargando && $event.preventDefault()">
+
+  @if (detalle; as v) {
+
+    @let esConductor = esMiViaje(v);
+
+    @let disponible = v.plazasDisponibles > 0 && !pasado(v);
+
+    <div class="fila mb-3">
+
+      <h2 id="ruta">
+
+        {{ formatearTexto(v.inicio) }}
+
+        <i class="bi bi-arrow-right mx-2"></i>
+
+        {{ formatearTexto(v.destino) }}
+
+      </h2>
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        [disabled]="cargando"
+        (click)="cerrarVentana(ficha)">
+      </button>
+
+    </div>
+
+    <div class="datos-viaje">
+
+      <div>
+
+        <i class="bi bi-calendar3 me-2"></i>
+
+        {{ fechaTexto(v) }}
+
+      </div>
+
+      <div>
+
+        <i class="bi bi-clock me-2"></i>
+
+        {{ v.horaSalida?.slice(0, 5) || 'Sin hora' }}
+
+      </div>
+
+      <div>
+
+        <i class="bi bi-signpost-2 me-2"></i>
+
+        {{ v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
+
+      </div>
+
+      <div>
+
+        <i class="bi bi-people me-2"></i>
+
+        Plazas libres: {{ v.plazasDisponibles }}
+
+      </div>
+
+    </div>
+
+    <div class="datos-conductor mt-3">
+
+      @if (v.imagenConductor) {
+
+        <img
+          class="avatar"
+          [src]="v.imagenConductor"
+          [alt]="v.nombreConductor">
+
+      } @else {
+
+        <div class="avatar-inicial">
+          <i class="bi bi-person-fill"></i>
+        </div>
+
+      }
+
+      <div>
+
+        <small>Conductor</small>
+
+        <strong>{{ v.nombreConductor }}</strong>
+
+      </div>
+
+    </div>
+
+    @if (v.observacionesViaje) {
+
+      <div class="observaciones">
+
+        <i class="bi bi-chat-left-text me-2"></i>
+
+        {{ v.observacionesViaje }}
+
+      </div>
+
+    }
+
+    <ng-container *ngTemplateOutlet="avisos"></ng-container>
+
+    <h3 class="mt-4 mb-2">
+
+      <i class="bi bi-people me-2"></i>
+
+      Pasajeros confirmados ({{ pasajeros.length }})
+
+    </h3>
+
+    @for (p of pasajeros; track p.idPasajero) {
+
+      <div class="fila persona">
+
+        <div class="conductor">
+
+          @if (p.imagen) {
+
+            <img
+              class="avatar"
+              [src]="p.imagen"
+              [alt]="p.nombre">
+
+          } @else {
+
+            <div class="avatar-inicial">
+              <i class="bi bi-person-fill"></i>
+            </div>
+
+          }
+
+          <span>{{ p.nombre }}</span>
+
+        </div>
+
+        @if (esConductor && !pasado(v)) {
+
+          <button
+            class="btn btn-outline-danger btn-sm"
+            [disabled]="cargando"
+            (click)="cancelar(v.idViaje, p.idUsuario)">
+
+            Cancelar plaza
+
+          </button>
+
+        }
+
+      </div>
+
+    } @empty {
+
+      <p>Todavía no hay pasajeros confirmados.</p>
+
+    }
+
+    <hr>
+
+    @if (pasado(v)) {
+
+      <div class="estado-finalizado">
+
+        <i class="bi bi-clock-history me-2"></i>
+
+        Este viaje ha finalizado.
+
+      </div>
+
+    } @else if (esConductor) {
+
+      <h3 class="mb-3">
+
+        <i class="bi bi-inbox me-2"></i>
+
+        Solicitudes pendientes
+        ({{ solicitudesPendientes.length }})
+
+      </h3>
+
+      @for (s of solicitudesPendientes; track s.idSolicitud) {
+
+        <div class="solicitud">
+
+          <div class="conductor">
+
+            @if (s.imagen) {
+
+              <img
+                class="avatar"
+                [src]="s.imagen"
+                [alt]="s.nombre">
+
+            } @else {
+
+              <div class="avatar-inicial">
+                <i class="bi bi-person-fill"></i>
+              </div>
+
+            }
+
+            <strong>{{ s.nombre }}</strong>
+
+          </div>
+
+          @if (s.mensajeSolicitud) {
+
+            <p class="mensaje-solicitud">
+
+              {{ s.mensajeSolicitud }}
+
+            </p>
+
+          }
+
+          <div class="acciones-solicitud">
+
+            <button
+              class="btn principal"
+              [disabled]="cargando || !disponible"
+              (click)="aprobar(v.idViaje, s.idUsuario)">
+
+              <i class="bi bi-check-lg me-1"></i>
+              Aceptar
+
+            </button>
+
+            <button
+              class="btn btn-outline-danger"
+              [disabled]="cargando"
+              (click)="rechazar(v.idViaje, s.idUsuario)">
+
+              <i class="bi bi-x-lg me-1"></i>
+              Rechazar
+
+            </button>
+
+          </div>
+
+        </div>
+
+      } @empty {
+
+        <p>No hay solicitudes pendientes.</p>
+
+      }
+
+      @if (invitacionesPendientes.length > 0) {
+
+        <h3 class="mt-4 mb-3">
+
+          <i class="bi bi-envelope me-2"></i>
+
+          Invitaciones enviadas
+
+        </h3>
+
+        @for (s of invitacionesPendientes; track s.idSolicitud) {
+
+          <div class="fila persona">
+
+            <span>{{ s.nombre }}</span>
+
+            <button
+              class="btn btn-outline-danger btn-sm"
+              [disabled]="cargando"
+              (click)="cancelar(v.idViaje, s.idUsuario)">
+
+              Retirar invitación
+
+            </button>
+
+          </div>
+
+        }
+
+      }
+
+    } @else if (confirmado) {
+
+      <div class="estado-confirmado">
+
+        <i class="bi bi-check-circle-fill me-2"></i>
+
+        Tu plaza está confirmada.
+
+      </div>
+
+      <button
+        class="btn btn-outline-danger mt-3"
+        [disabled]="cargando"
+        (click)="cancelar(v.idViaje, idUsuario)">
+
+        Cancelar reserva
+
+      </button>
+
+    } @else if (miSolicitud; as s) {
+
+      @if (s.tipoSolicitud === 'INVITACION') {
+
+        <p>
+
+          {{ disponible
+            ? 'El conductor te ha invitado a este viaje.'
+            : 'Has recibido una invitación, pero ya no quedan plazas.' }}
+
+        </p>
+
+        <div class="acciones-solicitud">
+
+          <button
+            class="btn principal"
+            [disabled]="cargando || !disponible"
+            (click)="aceptar(v.idViaje)">
+
+            Aceptar invitación
+
+          </button>
+
+          <button
+            class="btn btn-outline-danger"
+            [disabled]="cargando"
+            (click)="cancelar(v.idViaje, idUsuario)">
+
+            Rechazar invitación
+
+          </button>
+
+        </div>
+
+      } @else {
+
+        <div class="estado-pendiente">
+
+          <i class="bi bi-hourglass-split me-2"></i>
+
+          Tu solicitud está pendiente de respuesta.
+
+        </div>
+
+        <button
+          class="btn btn-outline-danger mt-3"
+          [disabled]="cargando"
+          (click)="cancelar(v.idViaje, idUsuario)">
+
+          Cancelar solicitud
+
+        </button>
+
+      }
+
+    } @else if (disponible) {
+
+      <label class="w-100 mb-3">
+
+        Mensaje al conductor (opcional)
+
+        <textarea
+          class="form-control"
+          rows="3"
+          maxlength="255"
+          placeholder="Escribe un mensaje al conductor..."
+          [(ngModel)]="mensaje">
+        </textarea>
+
+        <small class="contador">
+          {{ mensaje.length }}/255
+        </small>
+
+      </label>
+
+      <button
+        class="btn principal w-100"
+        [disabled]="cargando"
+        (click)="solicitar(v.idViaje)">
+
+        <i class="bi bi-send me-2"></i>
+
+        Solicitar plaza
+
+      </button>
+
+    } @else {
+
+      <div class="estado-finalizado">
+
+        <i class="bi bi-people-fill me-2"></i>
+
+        No quedan plazas disponibles.
+
+      </div>
+
+    }
+
+  }
+
+</dialog>
