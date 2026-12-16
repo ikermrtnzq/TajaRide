@@ -360,12 +360,70 @@ namespace TajaRide.Api.Controllers
 
             await _context.SaveChangesAsync();
 
+            await PromoverListaEspera(viaje, coche.IdUsuario);
+
+            await _context.SaveChangesAsync();
+
             await transaccion.CommitAsync();
 
             return Ok(new
             {
                 mensaje = "Cancelación realizada correctamente"
             });
+        }
+
+        private async Task PromoverListaEspera(
+            ViajeTajamar viaje,
+            int idConductor)
+        {
+            if (ViajePasado(viaje))
+            {
+                return;
+            }
+
+            int solicitudesPendientes = await _context.Solicitudes
+                .CountAsync(s =>
+                    s.IdViaje == viaje.IdViaje &&
+                    s.EstadoSolicitud == "PENDIENTE");
+
+            int plazasDisponibles = Math.Max(
+                0,
+                await PlazasLibres(viaje) - solicitudesPendientes);
+
+            if (plazasDisponibles == 0)
+            {
+                return;
+            }
+
+            var entradas = await _context.ListasEspera
+                .Where(l =>
+                    l.IdViaje == viaje.IdViaje &&
+                    l.Estado == "EN_ESPERA" &&
+                    l.IdUsuario != idConductor &&
+                    !_context.Pasajeros.Any(p =>
+                        p.IdViaje == viaje.IdViaje &&
+                        p.IdUsuario == l.IdUsuario) &&
+                    !_context.Solicitudes.Any(s =>
+                        s.IdViaje == viaje.IdViaje &&
+                        s.IdUsuario == l.IdUsuario &&
+                        s.EstadoSolicitud != "CANCELADA"))
+                .OrderBy(l => l.FechaAlta)
+                .ThenBy(l => l.IdListaEspera)
+                .Take(plazasDisponibles)
+                .ToListAsync();
+
+            foreach (var entrada in entradas)
+            {
+                _context.Solicitudes.Add(new SolicitudTajamar
+                {
+                    IdUsuario = entrada.IdUsuario,
+                    IdViaje = viaje.IdViaje,
+                    EstadoSolicitud = "PENDIENTE",
+                    TipoSolicitud = "SOLICITUD"
+                });
+
+                entrada.Estado = "ASIGNADA";
+            }
         }
 
         private bool ViajePasado(ViajeTajamar viaje)
