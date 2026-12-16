@@ -123,7 +123,7 @@
 
       </div>
 
-      <div class="filtros d-flex flex-wrap gap-2 mt-4">
+      <div class="filtros mt-4">
 
         @for (f of filtros; track f) {
 
@@ -136,6 +136,10 @@
 
               @case ('Todos') {
                 <i class="bi bi-grid me-1"></i>
+              }
+
+              @case ('Trayectos recurrentes') {
+                <i class="bi bi-arrow-repeat me-1"></i>
               }
 
               @case ('Con plazas') {
@@ -177,6 +181,12 @@
         {{ resultados.length === 1 ? 'viaje' : 'viajes' }}
       </h2>
 
+      @if (filtro === 'Trayectos recurrentes') {
+        <p class="subtitulo">
+          Ordenados según los conductores con los que más viajes completados has compartido.
+        </p>
+      }
+
       <button
         class="btn secundario"
         [disabled]="cargando"
@@ -208,7 +218,7 @@
 
               @if (pasado(v)) {
 
-                Finalizado
+                {{ v.tipoViaje === 'CANCELADO' ? 'Cancelado' : 'Finalizado' }}
 
               } @else if (!v.capacidad) {
 
@@ -254,7 +264,7 @@
 
               <i class="bi bi-signpost-2 me-1"></i>
 
-              {{ v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
+              {{ v.tipoViaje === 'CANCELADO' ? 'Cancelado' : v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
 
             </span>
 
@@ -283,7 +293,7 @@
 
             <div class="estado-personal">
               <i class="bi bi-check-circle-fill me-1"></i>
-              Reserva confirmada
+              {{ estado(v) }}
             </div>
 
           }
@@ -318,7 +328,7 @@
 
               {{ esMiViaje(v)
                 ? 'Gestionar viaje'
-                : 'Ver detalles' }}
+                : !tieneReserva(v) && !pasado(v) && v.plazasDisponibles ? 'Solicitar plaza' : 'Ver detalles' }}
 
               <i class="bi bi-arrow-right ms-1"></i>
 
@@ -649,6 +659,7 @@
 
 <dialog
   #ficha
+  (close)="cerrarDetalle()"
   aria-labelledby="ruta"
   (cancel)="cargando && $event.preventDefault()">
 
@@ -702,7 +713,7 @@
 
         <i class="bi bi-signpost-2 me-2"></i>
 
-        {{ v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
+        {{ v.tipoViaje === 'CANCELADO' ? 'Cancelado' : v.tipoViaje === 'VUELTA' ? 'Vuelta' : 'Ida' }}
 
       </div>
 
@@ -757,6 +768,35 @@
 
     <ng-container *ngTemplateOutlet="avisos"></ng-container>
 
+    @if (cargando) {
+      <div role="status" class="my-2"><span class="spinner-border spinner-border-sm"></span> Actualizando…</div>
+    }
+    @if (hayPuntos) {
+      <app-mapa-recogidas [solicitudes]="solicitudes"></app-mapa-recogidas>
+    }
+
+    <ng-template #recogida let-s>
+      @if (s?.punto; as punto) {
+        <div class="my-2 text-break rounded-3 bg-light p-3">
+          <strong><i class="bi bi-geo-alt me-1"></i>{{ punto.puntoEncuentro || 'Punto en el mapa' }}</strong>
+          <div><i class="bi bi-clock me-1"></i>{{ punto.horaRecogida?.slice(0, 5) || 'Hora por acordar' }}</div>
+          @if (punto.observacionesRecogida) { <div>{{ punto.observacionesRecogida }}</div> }
+          <a class="btn btn-outline-success btn-sm mt-2" [href]="comoLlegar(punto)"
+            target="_blank" rel="noopener noreferrer"><i class="bi bi-sign-turn-right"></i> Cómo llegar</a>
+        </div>
+      }
+    </ng-template>
+
+    @if (esConductor) {
+    @if (!pasado(v)) {
+      <button class="btn btn-outline-danger me-2" [disabled]="cargando" (click)="cancelarViaje(v.idViaje)">Cancelar viaje</button>
+    }
+    @if (v.destino && v.tipoViaje !== 'CANCELADO') {
+      <a class="btn principal" [href]="ruta(v)" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-signpost-split me-2"></i>Iniciar ruta
+      </a>
+      <small class="d-block mt-1">Solo incluye las recogidas confirmadas con punto, por orden de hora.</small>
+    }
     <h3 class="mt-4 mb-2">
 
       <i class="bi bi-people me-2"></i>
@@ -791,6 +831,10 @@
         </div>
 
         @if (esConductor && !pasado(v)) {
+          <button type="button" class="btn secundario" data-chat [disabled]="cargando"
+            routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: p.idUsuario}">
+            <i class="bi bi-chat-dots me-1"></i>Mensaje
+          </button>
 
           <button
             class="btn btn-outline-danger btn-sm"
@@ -805,6 +849,10 @@
 
       </div>
 
+      @if (solicitudDe(p.idUsuario); as s) {
+        @if (s.mensajeSolicitud) { <p class="mensaje-solicitud">{{ s.mensajeSolicitud }}</p> }
+        <ng-container *ngTemplateOutlet="recogida; context: { $implicit: s }"></ng-container>
+      }
     } @empty {
 
       <p>Todavía no hay pasajeros confirmados.</p>
@@ -862,7 +910,9 @@
     } @empty {
 
       <p>Todavía no hay personas en la lista de espera.</p>
-
+    }
+    } @else if (miSolicitud; as s) {
+      <ng-container *ngTemplateOutlet="recogida; context: { $implicit: s }"></ng-container>
     }
 
     <hr>
@@ -873,7 +923,7 @@
 
         <i class="bi bi-clock-history me-2"></i>
 
-        Este viaje ha finalizado.
+        {{ v.tipoViaje === 'CANCELADO' ? 'Este viaje se ha cancelado.' : 'Este viaje ha finalizado.' }}
 
       </div>
 
@@ -913,6 +963,10 @@
 
           </div>
 
+          <button type="button" class="btn secundario mb-2" data-chat [disabled]="cargando"
+            routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: s.idUsuario}">
+            <i class="bi bi-chat-dots me-1"></i>Mensaje al pasajero
+          </button>
           @if (s.mensajeSolicitud) {
 
             <p class="mensaje-solicitud">
@@ -923,12 +977,26 @@
 
           }
 
-          <div class="acciones-solicitud">
+          <ng-container *ngTemplateOutlet="recogida; context: { $implicit: s }"></ng-container>
+          @if (s.faltaRecogida) {
+            <p class="estado-pendiente">Esperando el punto de recogida del pasajero.</p>
+            <button class="btn btn-outline-danger" [disabled]="cargando"
+              (click)="cancelar(v.idViaje, s.idUsuario, true)">Rechazar</button>
+          } @else if (s.punto?.propuestoPor === 'CONDUCTOR') {
+            <p class="text-primary">Propuesta enviada. Pendiente de respuesta del pasajero.</p>
+            <button class="btn btn-outline-danger" [disabled]="cargando"
+              (click)="cancelar(v.idViaje, s.idUsuario)">Retirar propuesta y cancelar solicitud</button>
+          } @else if (editando === s.idSolicitud) {
+            <app-editor-recogida [alternativa]="true" [inicial]="s.punto" [cargando]="cargando"
+              (guardar)="proponer(s, $event.punto)"></app-editor-recogida>
+            <button class="btn secundario mt-2" [disabled]="cargando" (click)="editando = null">Volver</button>
+          } @else {
+          <div class="acciones-solicitud flex-wrap">
 
             <button
               class="btn principal"
               [disabled]="cargando || !disponible"
-              (click)="aprobar(v.idViaje, s.idUsuario)">
+              (click)="aprobar(s)">
 
               <i class="bi bi-check-lg me-1"></i>
               Aceptar
@@ -938,14 +1006,16 @@
             <button
               class="btn btn-outline-danger"
               [disabled]="cargando"
-              (click)="rechazar(v.idViaje, s.idUsuario)">
+              (click)="cancelar(v.idViaje, s.idUsuario, true)">
 
               <i class="bi bi-x-lg me-1"></i>
               Rechazar
 
             </button>
-
+            <button class="btn secundario" [disabled]="cargando || !disponible"
+              (click)="editando = s.idSolicitud">Proponer otro punto</button>
           </div>
+          }
 
         </div>
 
@@ -987,6 +1057,10 @@
       }
 
     } @else if (confirmado) {
+      <button type="button" class="btn secundario mb-2" data-chat [disabled]="cargando"
+        routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: v.idConductor}">
+        <i class="bi bi-chat-dots me-1"></i>Mensaje al conductor
+      </button>
 
       <div class="estado-confirmado">
 
@@ -1006,9 +1080,34 @@
       </button>
 
     } @else if (miSolicitud; as s) {
+      @if (s.tipoSolicitud === 'SOLICITUD') {
+        <button type="button" class="btn secundario mb-2" data-chat [disabled]="cargando"
+          routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: v.idConductor}">
+          <i class="bi bi-chat-dots me-1"></i>Mensaje al conductor
+        </button>
+      }
 
-      @if (s.tipoSolicitud === 'INVITACION') {
-
+      @if (s.faltaRecogida) {
+        <p class="estado-pendiente">Se ha liberado una plaza. Indica dónde quieres que te recojan.</p>
+        @if (s.venceUtc) {
+          <p>Guarda el punto y acepta la invitación antes de las {{ s.venceUtc | date:'HH:mm:ss' }}.</p>
+        }
+        <app-editor-recogida [desdeEspera]="true" [cargando]="cargando"
+          (guardar)="indicarRecogida(s, $event)"></app-editor-recogida>
+        <button class="btn btn-outline-danger mt-2" [disabled]="cargando"
+          (click)="cancelar(v.idViaje, idUsuario)">Renunciar a la plaza</button>
+      } @else if (s.punto?.propuestoPor === 'CONDUCTOR') {
+        <p class="text-primary">El conductor propone un cambio. Tu plaza sigue pendiente.</p>
+        <div class="acciones-solicitud">
+          <button class="btn principal" [disabled]="cargando || !disponible"
+            (click)="aceptarAlternativa(s)">Aceptar propuesta</button>
+          <button class="btn btn-outline-danger" [disabled]="cargando"
+            (click)="cancelar(v.idViaje, idUsuario, true)">Rechazar propuesta</button>
+        </div>
+      } @else if (s.tipoSolicitud === 'INVITACION') {
+        @if (s.venceUtc) {
+          <p>Plaza reservada para ti hasta {{ s.venceUtc | date:'dd/MM HH:mm:ss' }} o la salida del viaje.</p>
+        } @else {
         <p>
 
           {{ disponible
@@ -1016,13 +1115,14 @@
             : 'Has recibido una invitación, pero ya no quedan plazas.' }}
 
         </p>
+        }
 
         <div class="acciones-solicitud">
 
           <button
             class="btn principal"
-            [disabled]="cargando || !disponible"
-            (click)="aceptar(v.idViaje)">
+            [disabled]="cargando || (s.venceUtc ? !turnoVigente(s) : !disponible)"
+            (click)="aceptar(s)">
 
             Aceptar invitación
 
@@ -1061,35 +1161,8 @@
       }
 
     } @else if (disponible) {
-
-      <label class="w-100 mb-3">
-
-        Mensaje al conductor (opcional)
-
-        <textarea
-          class="form-control"
-          rows="3"
-          maxlength="255"
-          placeholder="Escribe un mensaje al conductor..."
-          [(ngModel)]="mensaje">
-        </textarea>
-
-        <small class="contador">
-          {{ mensaje.length }}/255
-        </small>
-
-      </label>
-
-      <button
-        class="btn principal w-100"
-        [disabled]="cargando"
-        (click)="solicitar(v.idViaje)">
-
-        <i class="bi bi-send me-2"></i>
-
-        Solicitar plaza
-
-      </button>
+      <app-editor-recogida [cargando]="cargando"
+        (guardar)="solicitar(v.idViaje, $event)"></app-editor-recogida>
 
     } @else if (listaEspera.has(v.idViaje)) {
 
@@ -1129,7 +1202,6 @@
           : 'Apuntarme a la lista de espera' }}
 
       </button>
-
     } @else {
 
       <div class="estado-finalizado">
@@ -1137,6 +1209,7 @@
         <i class="bi bi-people-fill me-2"></i>
 
         No quedan plazas disponibles.
+        <button class="btn secundario ms-2" [disabled]="cargando" (click)="esperar(v.idViaje)">Unirme a la lista de espera</button>
 
       </div>
 

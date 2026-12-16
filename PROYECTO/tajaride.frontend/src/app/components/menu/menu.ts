@@ -1,4 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit, Inject, inject } from '@angular/core';
+import { ChatService } from '../../services/chat.service';
+import { ViewChild } from '@angular/core';
+import { Notificaciones } from '../notificaciones/notificaciones';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { ServiceSignal } from '../../services/service.signal';
@@ -10,6 +13,7 @@ import { ServiceSignal } from '../../services/service.signal';
   templateUrl: './menu.html',
 })
 export class Menu implements OnInit {
+  readonly chat = inject(ChatService);
   menuAbierto = false;
 
   constructor(
@@ -20,7 +24,10 @@ export class Menu implements OnInit {
   private _serviceSignal = inject(ServiceSignal);
   public usuario = this._serviceSignal.usuario;
 
-  public cerrarSesion(): void {
+  @ViewChild(Notificaciones) avisos?: Notificaciones;
+
+  public async cerrarSesion(): Promise<void> {
+    await this.avisos?.desactivar().catch(() => undefined);
     sessionStorage.clear();
     this.usuario.set('');
     this._cdr.detectChanges();

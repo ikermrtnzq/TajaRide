@@ -86,17 +86,6 @@ CREATE TABLE [dbo].[GRUPOS] (
     CONSTRAINT [PK_GRUPOS] PRIMARY KEY ([idGrupo])
 );
 GO
-
-CREATE TABLE [dbo].[MIEMBROSGRUPO] (
-    [idMiembro] INT IDENTITY(1,1) NOT NULL,
-    [idGrupo] INT NOT NULL,
-    [idUsuario] INT NOT NULL,
-    [estado] VARCHAR(20) NOT NULL DEFAULT 'ACEPTADO',
-    CONSTRAINT [PK_MIEMBROSGRUPO] PRIMARY KEY ([idMiembro]),
-    CONSTRAINT [UQ_MIEMBROSGRUPO_GRUPO_USUARIO] UNIQUE ([idGrupo], [idUsuario]),
-    CONSTRAINT [CK_MIEMBROSGRUPO_ESTADO] CHECK ([estado] IN ('PENDIENTE', 'ACEPTADO'))
-);
-GO
  
 CREATE TABLE [dbo].[COCHEUSUARIO] (
     [idCoche] INT IDENTITY(1,1) NOT NULL,
@@ -155,6 +144,24 @@ CREATE TABLE [dbo].[SOLICITUDES] (
 );
 GO
 
+CREATE TABLE [dbo].[PUNTOSRECOGIDA] (
+    [idSolicitud] INT NOT NULL,
+    [latitud] DECIMAL(9,6) NOT NULL,
+    [longitud] DECIMAL(9,6) NOT NULL,
+    [puntoEncuentro] NVARCHAR(255) NULL,
+    [horaRecogida] TIME(0) NULL,
+    [observacionesRecogida] NVARCHAR(500) NULL,
+    [propuestoPor] VARCHAR(10) NOT NULL
+        CONSTRAINT [DF_PUNTOSRECOGIDA_propuestoPor] DEFAULT ('PASAJERO'),
+    CONSTRAINT [PK_PUNTOSRECOGIDA] PRIMARY KEY ([idSolicitud]),
+    CONSTRAINT [FK_PUNTOSRECOGIDA_SOLICITUDES] FOREIGN KEY ([idSolicitud])
+        REFERENCES [dbo].[SOLICITUDES] ([idSolicitud]) ON DELETE CASCADE,
+    CONSTRAINT [CK_PUNTOSRECOGIDA_latitud] CHECK ([latitud] BETWEEN -90 AND 90),
+    CONSTRAINT [CK_PUNTOSRECOGIDA_longitud] CHECK ([longitud] BETWEEN -180 AND 180),
+    CONSTRAINT [CK_PUNTOSRECOGIDA_propuestoPor] CHECK ([propuestoPor] IN ('PASAJERO', 'CONDUCTOR'))
+);
+GO
+
 CREATE TABLE [dbo].[PASAJEROS] (
     [idPasajero] INT IDENTITY(1,1) NOT NULL,
     [idUsuario] INT NOT NULL,
@@ -201,9 +208,11 @@ GO
 ALTER TABLE [dbo].[GRUPOS] WITH CHECK ADD CONSTRAINT [FK_GRUPOS_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 
-ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_GRUPOS] FOREIGN KEY ([idGrupo]) REFERENCES [dbo].[GRUPOS] ([idGrupo]);
+IF OBJECT_ID(N'dbo.MIEMBROSGRUPO', N'U') IS NOT NULL
+    ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_GRUPOS] FOREIGN KEY ([idGrupo]) REFERENCES [dbo].[GRUPOS] ([idGrupo]);
 GO
-ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
+IF OBJECT_ID(N'dbo.MIEMBROSGRUPO', N'U') IS NOT NULL
+    ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 
 ALTER TABLE [dbo].[COCHEUSUARIO] WITH CHECK ADD CONSTRAINT [FK_COCHEUSUARIO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
@@ -300,34 +309,11 @@ GO
 INSERT INTO [dbo].[EVENTOS] ([idEvento], [NombreEvento], [CapacidadEvento], [LocalizacionEvento], [FechaEvento], [OrganizadorEvento], [CosteEvento], [GrupoEvento])
 VALUES
 ('ev-1', 'Hackathon Tajamar Invierno', '120', 'Aula Magna Tajamar', '20261204 09:30:00', 'Tajamar Tech', 'Gratis', 1),
-('ev-2', 'Torneo Intercursos Fútbol 7', '80', 'Pistas Deportivas', '20261210 16:30:00', 'Deportes Tajamar', 'Gratis', 1),
-('ev-3', 'Torneo de Pádel', '24', 'Club Deportivo Tajamar', '20270115 10:00:00', 'Departamento de Deportes', '5€', 0),
-('ev-4', 'Hackathon de Programación', '50', 'Aula de Informática', '20270120 09:00:00', 'Departamento de Tecnología', 'Gratis', 1),
-('ev-5', 'Jornada de Orientación Laboral', '100', 'Salón de Actos', '20270205 11:00:00', 'Bolsa de Empleo Tajamar', 'Gratis', 0),
-('ev-6', 'Torneo de Fútbol 7', '40', 'Campo de Fútbol Tajamar', '20270212 16:00:00', 'Departamento de Deportes', '3€', 1),
-('ev-7', 'Charla sobre Inteligencia Artificial', '80', 'Salón de Actos', '20270218 12:00:00', 'Departamento de Informática', 'Gratis', 0),
-('ev-8', 'Escape Room por Equipos', '30', 'Aulas Tajamar', '20270303 17:00:00', 'Asociación de Alumnos', '4€', 1),
-('ev-9', 'Concurso de Robótica', '35', 'Laboratorio de Tecnología', '20270310 10:30:00', 'Departamento de Tecnología', 'Gratis', 1),
-('ev-10', 'Torneo de Ajedrez', '32', 'Biblioteca Tajamar', '20270317 16:00:00', 'Club de Ajedrez', 'Gratis', 0),
-('ev-11', 'Jornada de Puertas Abiertas', '120', 'Salón de Actos', '20270408 10:00:00', 'Dirección Tajamar', 'Gratis', 0),
-('ev-12', 'Gymkhana por Equipos', '60', 'Patio Tajamar', '20270422 12:00:00', 'Asociación de Alumnos', '2€', 1);
-GO
-
-
-INSERT INTO [dbo].[GRUPOS] ([idEvento], [nombreGrupo], [tamanoGrupo], [idUsuario])
-VALUES 
-('ev-1', 'Los FullStack del Master', 4, 209),
-('ev-1', 'Team Cafetería', 3, 193);
-GO
-
-INSERT INTO [dbo].[MIEMBROSGRUPO] ([idGrupo], [idUsuario], [estado])
-VALUES 
-(1, 209, 'ACEPTADO'),
-(1, 194, 'ACEPTADO'),
-(2, 193, 'ACEPTADO');
+('ev-2', 'Torneo Intercursos Fútbol 7', '80', 'Pistas Deportivas', '20261210 16:30:00', 'Deportes Tajamar', 'Gratis', 1);
 GO
  
-/* Insert de los coches de los usuarios */
+ /* Insert de los coches de los usuarios */
+
 INSERT INTO [dbo].[COCHEUSUARIO]
     ([idUsuario], [capacidad])
 VALUES
@@ -336,8 +322,8 @@ VALUES
     (198, '4'),
     (218, '3');
 GO
+/*insert de los viajes*/
 
-/* Insert de los viajes */
 INSERT INTO [dbo].[VIAJES]
 ([idCoche], [inicio], [destino], [fechaViaje], [horaSalida], [tipoViaje], [observacionesViaje])
 VALUES
@@ -347,4 +333,20 @@ VALUES
 (2, 'Tajamar', 'Getafe', '2026-12-04', '15:00:00', 'VUELTA', N'Viaje de vuelta después de clase'),
 (3, 'Madrid', 'Tajamar', '2026-12-04', '09:00:00', 'IDA', N'Prueba del sistema de reservas'),
 (4, 'Galapagar', 'Tajamar', '2026-12-04', '03:25:00', 'IDA', N'Prueba de Zaryab');
+GO
+
+INSERT INTO [dbo].[EVENTOS]
+    ([idEvento], [NombreEvento], [CapacidadEvento], [LocalizacionEvento],
+     [FechaEvento], [OrganizadorEvento], [CosteEvento], [GrupoEvento])
+VALUES
+    ('ev-3', 'Torneo de Pádel', '24', 'Club Deportivo Tajamar', '20270115 10:00:00', 'Departamento de Deportes', '5€', 0),
+    ('ev-4', 'Hackathon de Programación', '50', 'Aula de Informática', '20270120 09:00:00', 'Departamento de Tecnología', 'Gratis', 1),
+    ('ev-5', 'Jornada de Orientación Laboral', '100', 'Salón de Actos', '20270205 11:00:00', 'Bolsa de Empleo Tajamar', 'Gratis', 0),
+    ('ev-6', 'Torneo de Fútbol 7', '40', 'Campo de Fútbol Tajamar', '20270212 16:00:00', 'Departamento de Deportes', '3€', 1),
+    ('ev-7', 'Charla sobre Inteligencia Artificial', '80', 'Salón de Actos', '20270218 12:00:00', 'Departamento de Informática', 'Gratis', 0),
+    ('ev-8', 'Escape Room por Equipos', '30', 'Aulas Tajamar', '20270303 17:00:00', 'Asociación de Alumnos', '4€', 1),
+    ('ev-9', 'Concurso de Robótica', '35', 'Laboratorio de Tecnología', '20270310 10:30:00', 'Departamento de Tecnología', 'Gratis', 1),
+    ('ev-10', 'Torneo de Ajedrez', '32', 'Biblioteca Tajamar', '20270317 16:00:00', 'Club de Ajedrez', 'Gratis', 0),
+    ('ev-11', 'Jornada de Puertas Abiertas', '120', 'Salón de Actos', '20270408 10:00:00', 'Dirección Tajamar', 'Gratis', 0),
+    ('ev-12', 'Gymkhana por Equipos', '60', 'Patio Tajamar', '20270422 12:00:00', 'Asociación de Alumnos', '2€', 1);
 GO

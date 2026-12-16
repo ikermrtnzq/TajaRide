@@ -1,0 +1,39 @@
+<button class="campana" aria-label="Notificaciones" [attr.aria-expanded]="abierto"
+  (click)="abierto = !abierto">
+  <i class="bi bi-bell"></i>
+  @if (pendientes()) { <span aria-live="polite">{{ pendientes() }}</span> }
+</button>
+@if (abierto) {
+  <button class="fondo" aria-label="Cerrar avisos" (click)="abierto=false"></button>
+  <section (keydown.escape)="abierto=false">
+    <header><strong>Notificaciones</strong>
+      <button (click)="abierto=false" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <button (click)="cambiar()" [disabled]="!pendientes()">Marcar todas como leídas</button>
+    @if (cargando()) { <p role="status">Cargando avisos…</p> }
+    @if (error()) { <p role="alert">{{ error() }} <button (click)="cargar()">Reintentar</button></p> }
+    @for (n of lista(); track n.idNotificacion) {
+      <article [class.nuevo]="!n.leida">
+        <button class="detalle" (click)="cambiar(n.idNotificacion,false,n.urlDestino)">
+          <strong><i [class]="'bi bi-' + (iconos[n.tipo] || 'bell')"></i> {{ n.titulo }}</strong>
+          <div>{{ n.mensaje }}</div>
+          <small>{{ (n.fechaCreacion + 'Z') | date:'dd/MM/yyyy HH:mm' }}</small>
+        </button>
+        @if (!n.leida) {
+          <button aria-label="Marcar como leída" (click)="cambiar(n.idNotificacion)"><i class="bi bi-check2"></i></button>
+        }
+        <button aria-label="Eliminar" (click)="cambiar(n.idNotificacion,true)"><i class="bi bi-trash"></i></button>
+      </article>
+    } @empty {
+      @if (!cargando() && !error()) { <p>Todavía no tienes avisos.</p> }
+    }
+    <footer>
+      @if (compatible) {
+        <button [disabled]="ocupado()" (click)="alternar()">
+          {{ activo() ? 'Desactivar' : 'Activar' }} avisos en este dispositivo
+        </button>
+      } @else { <small>Web Push requiere un navegador compatible y conexión segura.</small> }
+      @if (pushError()) { <p role="alert">{{ pushError() }}</p> }
+    </footer>
+  </section>
+}

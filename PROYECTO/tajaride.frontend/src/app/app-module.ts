@@ -1,4 +1,4 @@
-
+import { Notificaciones } from './components/notificaciones/notificaciones';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing-module';
@@ -13,6 +13,8 @@ import { Footer } from './components/footer/footer';
 import { Menu } from './components/menu/menu';
 import { Eventos } from './components/eventos/eventos';
 import { CrearEvento } from './components/crear-evento/crear-evento';
+import { MapaRecogidas } from './components/mapa-recogidas/mapa-recogidas';
+import { EditorRecogida } from './components/editor-recogida/editor-recogida';
 import { ListaGrupos } from './components/lista-grupos/lista-grupos';
 import { DetalleGrupo } from './components/detalle-grupo/detalle-grupo';
 import { Login } from './components/login/login';
@@ -33,6 +35,7 @@ import { AuthService } from './services/auth.service';
     Inicio,
     Footer,
     Menu,
+    Notificaciones,
     Eventos,
     CrearEvento,
     ListaGrupos,
@@ -40,6 +43,8 @@ import { AuthService } from './services/auth.service';
     Login,
     Perfil,
     Viajes,
+    MapaRecogidas,
+    EditorRecogida,
     ComoFunciona
   ],
   imports: [

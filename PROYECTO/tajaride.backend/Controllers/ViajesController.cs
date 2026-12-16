@@ -1,3 +1,6 @@
+using TajaRide.Api.Notificaciones;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TajaRide.Api.Data;
@@ -11,8 +14,10 @@ namespace TajaRide.Api.Controllers
     {
         private readonly TajaRideContext _context;
 
-        public ViajesController(TajaRideContext context)
+        private readonly TurnosEspera _turnos;
+        public ViajesController(TajaRideContext context, TurnosEspera turnos)
         {
+            _turnos = turnos;
             _context = context;
         }
 
@@ -72,10 +77,14 @@ namespace TajaRide.Api.Controllers
             return Ok(await ObtenerViajes(consulta));
         }
 
+        private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        [Authorize]
         [HttpGet("usuario/{idUsuario}")]
         public async Task<IActionResult> GetMisViajes(
             int idUsuario)
         {
+            if (Actor != idUsuario) return Forbid();
             var consulta = _context.Viajes.Where(v =>
                 _context.Coches.Any(c =>
                     c.IdCoche == v.IdCoche &&
@@ -84,24 +93,43 @@ namespace TajaRide.Api.Controllers
             return Ok(await ObtenerViajes(consulta));
         }
 
+        [Authorize]
+        [ResponseCache(NoStore = true)]
         [HttpGet("reservas/{idUsuario}")]
         public async Task<IActionResult> GetMisReservas(
-            int idUsuario)
+            int idUsuario, bool incluirPendientes = false)
         {
-            var consulta = _context.Viajes.Where(v =>
-                _context.Pasajeros.Any(p =>
-                    p.IdViaje == v.IdViaje &&
-                    p.IdUsuario == idUsuario));
+            if (Actor != idUsuario) return Forbid();
 
-            return Ok(await ObtenerViajes(consulta));
+            var pendientes = await _context.Solicitudes
+                .Where(s => incluirPendientes && s.IdUsuario == idUsuario &&
+                    s.EstadoSolicitud == "PENDIENTE")
+                .Select(s => new {
+                    s.IdViaje,
+                    Estado = s.Punto != null && s.Punto.PropuestoPor == "CONDUCTOR"
+                        ? "ALTERNATIVA" : s.TipoSolicitud
+                }).ToListAsync();
+
+            var ids = pendientes.Select(s => s.IdViaje).ToArray();
+            var viajes = await ObtenerViajes(_context.Viajes.Where(v =>
+                ids.Contains(v.IdViaje) || _context.Pasajeros.Any(p =>
+                    p.IdViaje == v.IdViaje && p.IdUsuario == idUsuario)));
+
+            foreach (var viaje in viajes)
+                viaje.EstadoReserva = pendientes.FirstOrDefault(s =>
+                    s.IdViaje == viaje.IdViaje)?.Estado ?? "ACEPTADA";
+
+            return Ok(viajes);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CrearViaje(
             ViajeTajamar viaje,
             [FromQuery] int idUsuario,
             [FromQuery] int? plazas = null)
         {
+            if (idUsuario != Actor) return Forbid();
             if (idUsuario <= 0)
             {
                 return BadRequest("Usuario no válido");
@@ -243,6 +271,8 @@ namespace TajaRide.Api.Controllers
             return Ok(viaje);
         }
 
+        [Authorize]
+        [ResponseCache(NoStore = true)]
         [HttpGet("{idViaje:int}/pasajeros")]
         public async Task<IActionResult> GetPasajeros(
             int idViaje)
@@ -255,11 +285,15 @@ namespace TajaRide.Api.Controllers
                 return NotFound("El viaje no existe");
             }
 
+            var actor = Actor;
+            var conductor = await _context.Viajes.AnyAsync(v => v.IdViaje == idViaje &&
+                _context.Coches.Any(c => c.IdCoche == v.IdCoche && c.IdUsuario == actor));
+
             var pasajeros = await (
                 from p in _context.Pasajeros
                 join u in _context.Usuarios
                     on p.IdUsuario equals u.IdUsuario
-                where p.IdViaje == idViaje
+                where p.IdViaje == idViaje && (conductor || p.IdUsuario == actor)
                 select new
                 {
                     p.IdPasajero,
@@ -301,6 +335,7 @@ namespace TajaRide.Api.Controllers
             List<ViajeDetalle> viajes =
                 new List<ViajeDetalle>();
 
+            var reservadas = await _turnos.Cupos();
             foreach (var dato in datos)
             {
                 bool capacidadValida =
@@ -344,9 +379,9 @@ namespace TajaRide.Api.Controllers
 
                     PasajerosConfirmados = dato.Pasajeros,
 
-                    PlazasDisponibles = Math.Max(
+                    PlazasDisponibles = dato.Viaje.TipoViaje == "CANCELADO" ? 0 : Math.Max(
                         0,
-                        capacidad - 1 - dato.Pasajeros)
+                        capacidad - 1 - dato.Pasajeros - reservadas.GetValueOrDefault(dato.Viaje.IdViaje))
                 };
 
                 viajes.Add(viaje);

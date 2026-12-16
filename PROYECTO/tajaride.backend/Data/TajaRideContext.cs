@@ -6,6 +6,8 @@ namespace TajaRide.Api.Data{
         public TajaRideContext(DbContextOptions<TajaRideContext> options) : base(options){
         }
 
+        public DbSet<Conversacion> Conversaciones => Set<Conversacion>();
+        public DbSet<Mensaje> Mensajes => Set<Mensaje>();
         public DbSet<UsuarioTajamar> Usuarios { get; set; }
         public DbSet<GrupoTajamar> Grupos { get; set; }
         public DbSet<MiembroGrupo> MiembrosGrupo { get; set; }
@@ -22,6 +24,12 @@ namespace TajaRide.Api.Data{
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<SolicitudTajamar>()
+                .HasOne(s => s.Punto)
+                .WithOne()
+                .HasForeignKey<PuntoRecogida>(p => p.IdSolicitud)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // MIEMBROSGRUPO.idGrupo -> GRUPOS.idGrupo
             modelBuilder.Entity<MiembroGrupo>()
@@ -43,6 +51,9 @@ namespace TajaRide.Api.Data{
         }
         public DbSet<CocheTajamar> Coches { get; set; }
         public DbSet<SolicitudTajamar> Solicitudes { get; set; }
+        public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
+        public DbSet<SuscripcionPush> Suscripciones => Set<SuscripcionPush>();
+        public DbSet<PuntoRecogida> PuntosRecogida { get; set; }
         public DbSet<PasajeroTajamar> Pasajeros { get; set; }
         public DbSet<ListaEsperaTajamar> ListasEspera { get; set; }
     }

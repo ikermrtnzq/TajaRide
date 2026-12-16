@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using TajaRide.Api.Notificaciones;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TajaRide.Api.Data;
@@ -5,14 +8,20 @@ using TajaRide.Api.Models;
 
 namespace TajaRide.Api.Controllers
 {
+    [Authorize]
+    [ResponseCache(NoStore = true)]
     [ApiController]
     [Route("api/[controller]")]
     public class ListaEsperaController : ControllerBase
     {
         private readonly TajaRideContext _context;
 
-        public ListaEsperaController(TajaRideContext context)
+        private readonly TurnosEspera _turnos;
+        private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        public ListaEsperaController(TajaRideContext context, TurnosEspera turnos)
         {
+            _turnos = turnos;
             _context = context;
         }
 
@@ -27,11 +36,15 @@ namespace TajaRide.Api.Controllers
             if (!existeViaje)
                 return NotFound("El viaje no existe");
 
+            var actor = Actor;
+            var conductor = await _context.Viajes.AnyAsync(v => v.IdViaje == idViaje &&
+                _context.Coches.Any(c => c.IdCoche == v.IdCoche && c.IdUsuario == actor), cancellationToken);
             var listaEspera = await (
                 from l in _context.ListasEspera
                 join u in _context.Usuarios
                     on l.IdUsuario equals u.IdUsuario
                 where l.IdViaje == idViaje &&
+                      (conductor || l.IdUsuario == actor) &&
                       l.Estado == "EN_ESPERA"
                 orderby l.FechaAlta, l.IdListaEspera
                 select new
@@ -73,7 +86,7 @@ namespace TajaRide.Api.Controllers
             if (coche == null)
                 return NotFound("El coche no existe");
 
-            if (coche.IdUsuario != idConductor)
+            if (coche.IdUsuario != Actor || idConductor != Actor)
             {
                 return StatusCode(
                     403,
@@ -107,6 +120,7 @@ namespace TajaRide.Api.Controllers
             int idUsuario,
             CancellationToken cancellationToken)
         {
+            if (idUsuario != Actor) return Forbid();
             await using var transaccion =
                 await _context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -151,7 +165,7 @@ namespace TajaRide.Api.Controllers
                     p => p.IdViaje == idViaje,
                     cancellationToken);
 
-            int plazasLibres = Math.Max(0, capacidad - 1 - pasajeros);
+            int plazasLibres = Math.Max(0, capacidad - 1 - pasajeros - await _turnos.Reservadas(idViaje));
 
             if (plazasLibres > 0)
             {
@@ -184,25 +198,30 @@ namespace TajaRide.Api.Controllers
                     "Ya existe una solicitud o invitación activa");
             }
 
-            bool yaEstuvoEnLista = await _context.ListasEspera
-                .AnyAsync(
+            var existente = await _context.ListasEspera
+                .SingleOrDefaultAsync(
                     l => l.IdViaje == idViaje &&
                          l.IdUsuario == idUsuario,
                     cancellationToken);
 
-            if (yaEstuvoEnLista)
+            if (existente?.Estado == "EN_ESPERA")
             {
                 return Conflict(
                     "El usuario ya tiene una entrada en la lista de espera");
             }
 
-            var entrada = new ListaEsperaTajamar
+            var entrada = existente ?? new ListaEsperaTajamar
             {
                 IdViaje = idViaje,
                 IdUsuario = idUsuario
             };
 
-            _context.ListasEspera.Add(entrada);
+            if (existente == null) _context.ListasEspera.Add(entrada);
+            else
+            {
+                entrada.Estado = "EN_ESPERA";
+                entrada.FechaAlta = DateTime.Now;
+            }
 
             await _context.SaveChangesAsync(cancellationToken);
             await transaccion.CommitAsync(cancellationToken);
@@ -212,10 +231,11 @@ namespace TajaRide.Api.Controllers
 
         private static bool ViajePasado(ViajeTajamar viaje)
         {
+            if (viaje.TipoViaje == "CANCELADO") return true;
             if (!viaje.FechaViaje.HasValue ||
                 !viaje.HoraSalida.HasValue)
             {
-                return false;
+                return true;
             }
 
             DateTime salida = viaje.FechaViaje.Value.Date

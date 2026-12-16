@@ -18,6 +18,7 @@ const routes: Routes = [
   { path: 'grupos', component: ListaGrupos },
   { path: 'grupos-evento/:idEvento', component: ListaGrupos },
   { path: 'detalle-grupo/:idGrupo', component: DetalleGrupo },
+  { path: 'chat', loadComponent: () => import('./components/chat/chat').then(m => m.Chat) },
   { path: 'viajes', component: Viajes },
   {path: 'crear-evento',component: CrearEvento},
   {path: 'perfil',component: Perfil},

@@ -217,11 +217,22 @@ textarea.form-control {
 }
 
 .filtros {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 8px;
   padding-top: 18px;
+  padding-bottom: 8px;
   border-top: 1px solid #edf1ee;
 }
 
+.filtros::-webkit-scrollbar {
+  display: none;
+}
+
 .filtro {
+  flex: 1 0 max-content;
   background: var(--verde-claro);
   color: #3e604b;
   border: 1px solid transparent;
@@ -410,6 +421,11 @@ dialog {
   border: 1px solid var(--borde);
   border-radius: 14px;
   box-shadow: 0 12px 35px rgba(15, 42, 27, 0.14);
+}
+
+dialog[aria-labelledby="ruta"] {
+  width: min(780px, calc(100% - 24px));
+  max-width: 780px;
 }
 
 dialog[open] {

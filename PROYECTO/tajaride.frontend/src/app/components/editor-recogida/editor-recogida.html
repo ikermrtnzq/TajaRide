@@ -1,0 +1,38 @@
+<h3 class="h5 mt-3">{{ alternativa ? 'Proponer otra ubicación u hora' : '¿Dónde te recogemos?' }}</h3>
+<app-mapa-recogidas [editable]="true" [inicial]="inicial"
+  (seleccion)="seleccionar($event)"></app-mapa-recogidas>
+<small class="d-block text-secondary">Al elegir un punto se consultan sus coordenadas en Nominatim ·
+  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+</small>
+@if (coordenadas) {
+  @if (esReferencia) {
+    <small class="d-block text-secondary">Punto predeterminado de Tajamar</small>
+  }
+  <small class="text-secondary">{{ coordenadas.latitud }}, {{ coordenadas.longitud }}</small>
+}
+<div class="row g-2 my-2">
+  <label class="col-sm-8">Punto de encuentro
+    <input class="form-control" maxlength="255" placeholder="Ej. Salida norte del metro"
+      [ngModel]="nombre" (ngModelChange)="editarNombre($event)">
+    <small role="status">
+      @if (buscando()) { <span class="spinner-border spinner-border-sm"></span> Buscando dirección… }
+      {{ aviso() }}
+    </small>
+  </label>
+  <label class="col-sm-4">Hora de recogida
+    <input type="time" class="form-control" [(ngModel)]="hora">
+  </label>
+  <label class="col-12">Observaciones (opcional)
+    <textarea rows="2" class="form-control" maxlength="500" [(ngModel)]="notas"></textarea>
+  </label>
+  @if (!alternativa) {
+    <label class="col-12">Mensaje al conductor (opcional)
+      <textarea class="form-control" maxlength="255" rows="2" [(ngModel)]="mensaje"></textarea>
+    </label>
+  }
+</div>
+<button type="button" class="btn btn-success w-100" style="background:var(--verde)"
+  [disabled]="cargando || !coordenadas" (click)="enviar()">
+  <i class="bi bi-send me-2"></i>
+  {{ alternativa ? 'Enviar propuesta' : desdeEspera ? 'Guardar punto de recogida' : 'Solicitar plaza' }}
+</button>
