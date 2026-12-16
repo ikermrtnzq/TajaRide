@@ -61,3 +61,18 @@ El diseño de la base de datos será proporcionado y coordinado con Paco.
 ## Sobre el proyecto
 
 TajaRide pretende facilitar la organización de eventos y desplazamientos dentro de Tajamar, haciendo que sea más sencillo conocer gente, participar en actividades y compartir coche.
+
+## Ejecución con Docker
+
+El frontend Angular y la API ASP.NET Core se ejecutan en contenedores separados. SQL Server debe estar disponible fuera de Docker.
+
+1. Copia `PROYECTO/.env.example` como `PROYECTO/.env` y configura el usuario, contraseña y dirección de SQL Server. En Windows, para un SQL Server instalado en el mismo ordenador, usa `host.docker.internal,1433` como servidor. El archivo `.env` está excluido de Git.
+2. Desde la carpeta `PROYECTO`, ejecuta:
+
+   ```sh
+   docker compose up --build
+   ```
+
+3. Abre el frontend en `http://localhost:4200`. La API queda disponible en `http://localhost:5163`.
+
+Para detener los contenedores, usa `docker compose down` desde `PROYECTO`.
