@@ -23,6 +23,12 @@ namespace TajaRide.Api.Data{
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<SolicitudTajamar>()
+                .HasOne(s => s.Punto)
+                .WithOne()
+                .HasForeignKey<PuntoRecogida>(p => p.IdSolicitud)
+                .OnDelete(DeleteBehavior.Cascade);
+
             // MIEMBROSGRUPO.idGrupo -> GRUPOS.idGrupo
             modelBuilder.Entity<MiembroGrupo>()
                 .HasOne<GrupoTajamar>()
@@ -43,6 +49,7 @@ namespace TajaRide.Api.Data{
         }
         public DbSet<CocheTajamar> Coches { get; set; }
         public DbSet<SolicitudTajamar> Solicitudes { get; set; }
+        public DbSet<PuntoRecogida> PuntosRecogida { get; set; }
         public DbSet<PasajeroTajamar> Pasajeros { get; set; }
     }
 }

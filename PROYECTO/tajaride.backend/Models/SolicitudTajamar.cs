@@ -27,5 +27,7 @@ namespace TajaRide.Api.Models
         [Column("mensajeSolicitud")]
         [StringLength(255)]
         public string? MensajeSolicitud { get; set; }
+
+        public PuntoRecogida? Punto { get; set; }
     }
 }

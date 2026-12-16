@@ -429,6 +429,11 @@ dialog {
   box-shadow: 0 20px 60px rgba(15, 42, 27, 0.2);
 }
 
+dialog[aria-labelledby="ruta"] {
+  width: min(780px, calc(100% - 24px));
+  max-width: 780px;
+}
+
 dialog[open] {
   animation: abrirVentana 0.2s ease-out;
 }

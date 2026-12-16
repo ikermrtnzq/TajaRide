@@ -1,4 +1,5 @@
 export interface Viaje {
+  estadoReserva?: string;
   idViaje: number;
   idCoche: number;
   idConductor: number;
@@ -29,7 +30,19 @@ export interface Pasajero {
   imagen: string | null;
 }
 
+export interface Coordenadas {
+  latitud: number;
+  longitud: number;
+}
+
+export interface Punto extends Coordenadas {
+  puntoEncuentro: string | null;
+  horaRecogida: string | null;
+  observacionesRecogida: string | null;
+}
+
 export interface Solicitud {
+  punto: (Punto & { propuestoPor: 'PASAJERO' | 'CONDUCTOR' }) | null;
   idSolicitud: number;
   idUsuario: number;
   idViaje: number;
