@@ -1,6 +1,12 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Viaje, Pasajero, Solicitud, NuevoViaje } from '../../models/Viaje';
+import {
+  Viaje,
+  Pasajero,
+  Solicitud,
+  PersonaListaEspera,
+  NuevoViaje
+} from '../../models/Viaje';
 import { AuthService } from '../../services/auth.service';
 import { ServiceViajes } from '../../services/viajes.service';
 
@@ -22,6 +28,7 @@ export class Viajes implements OnInit {
   viajes: Viaje[] = [];
   pasajeros: Pasajero[] = [];
   pendientes: Solicitud[] = [];
+  listaEsperaViaje: PersonaListaEspera[] = [];
 
   capacidad = 4;
   capacidades = [2, 3, 4];
@@ -51,6 +58,7 @@ export class Viajes implements OnInit {
   viajesPorPagina = 6;
 
   private reservas = new Set<number>();
+  listaEspera = new Set<number>();
 
   constructor(
     private api: ServiceViajes,
@@ -562,14 +570,16 @@ export class Viajes implements OnInit {
 
   private async cargarDetalle(id: number): Promise<void> {
 
-    const [viaje, pasajeros, solicitudes] =
+    const [viaje, pasajeros, solicitudes, listaEsperaViaje] =
       await Promise.all([
 
         this.api.findViaje(id),
 
         this.api.getPasajeros(id),
 
-        this.api.getSolicitudes(id, this.idUsuario)
+        this.api.getSolicitudes(id, this.idUsuario),
+
+        this.api.getListaEspera(id)
 
       ]);
 
@@ -580,6 +590,8 @@ export class Viajes implements OnInit {
     this.pendientes = solicitudes.filter(
       s => s.estadoSolicitud === 'PENDIENTE'
     );
+
+    this.listaEsperaViaje = listaEsperaViaje;
 
     this.viajes = this.viajes.map(v =>
       v.idViaje === id ? viaje : v
@@ -675,6 +687,45 @@ export class Viajes implements OnInit {
       'Solicitud enviada al conductor.'
 
     );
+
+  }
+
+  apuntarseListaEspera(id: number) {
+
+    return this.ejecutar(async () => {
+
+      await this.api.apuntarseListaEspera(
+        id,
+        this.idUsuario
+      );
+
+      this.listaEspera.add(id);
+      this.aviso = 'Te has apuntado a la lista de espera.';
+
+    });
+
+  }
+
+  sacarListaEspera(idViaje: number, idUsuario: number) {
+
+    if (!confirm('¿Quieres sacar a esta persona de la lista de espera?')) {
+      return;
+    }
+
+    return this.ejecutar(async () => {
+
+      await this.api.eliminarDeListaEspera(
+        idViaje,
+        this.idUsuario,
+        idUsuario
+      );
+
+      this.aviso =
+        'Persona eliminada de la lista de espera.';
+
+      await this.cargarDetalle(idViaje);
+
+    });
 
   }
 

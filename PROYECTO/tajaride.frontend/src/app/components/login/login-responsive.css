@@ -1,3 +1,4 @@
+
 @media (min-width: 801px) {
   :host::before {
     content: '';
@@ -25,7 +26,7 @@
     padding: 20px max(16px, (100% - 464px) / 2) 12px;
     background:
       linear-gradient(#06261ee6, #06261e99 40%, #06261e26 68%, #102e25) top / 100% var(--alto-foto) no-repeat,
-      #102e25 18% 0 / auto var(--alto-foto) no-repeat;
+      #102e25 url('/images/inicio/campus.webp') 18% 0 / auto var(--alto-foto) no-repeat;
   }
 
   .marca {
