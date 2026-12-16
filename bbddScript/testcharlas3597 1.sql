@@ -1,6 +1,3 @@
-CREATE DATABASE TajaRide;
-GO
-
 USE TajaRide;
 GO
 
@@ -84,6 +81,17 @@ CREATE TABLE [dbo].[GRUPOS] (
     [tamanoGrupo] INT NULL, -- Evitamos la 'ñ' para prevenir errores en código/ORM
     [idUsuario] INT NOT NULL,
     CONSTRAINT [PK_GRUPOS] PRIMARY KEY ([idGrupo])
+);
+GO
+
+CREATE TABLE [dbo].[MIEMBROSGRUPO] (
+    [idMiembro] INT IDENTITY(1,1) NOT NULL,
+    [idGrupo] INT NOT NULL,
+    [idUsuario] INT NOT NULL,
+    [estado] VARCHAR(20) NOT NULL DEFAULT 'ACEPTADO',
+    CONSTRAINT [PK_MIEMBROSGRUPO] PRIMARY KEY ([idMiembro]),
+    CONSTRAINT [UQ_MIEMBROSGRUPO_GRUPO_USUARIO] UNIQUE ([idGrupo], [idUsuario]),
+    CONSTRAINT [CK_MIEMBROSGRUPO_ESTADO] CHECK ([estado] IN ('PENDIENTE', 'ACEPTADO'))
 );
 GO
  
@@ -208,12 +216,11 @@ GO
 ALTER TABLE [dbo].[GRUPOS] WITH CHECK ADD CONSTRAINT [FK_GRUPOS_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
 
-IF OBJECT_ID(N'dbo.MIEMBROSGRUPO', N'U') IS NOT NULL
-    ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_GRUPOS] FOREIGN KEY ([idGrupo]) REFERENCES [dbo].[GRUPOS] ([idGrupo]);
+ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_GRUPOS] FOREIGN KEY ([idGrupo]) REFERENCES [dbo].[GRUPOS] ([idGrupo]);
 GO
-IF OBJECT_ID(N'dbo.MIEMBROSGRUPO', N'U') IS NOT NULL
-    ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
+ALTER TABLE [dbo].[MIEMBROSGRUPO] WITH CHECK ADD CONSTRAINT [FK_MIEMBROSGRUPO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
+
 
 ALTER TABLE [dbo].[COCHEUSUARIO] WITH CHECK ADD CONSTRAINT [FK_COCHEUSUARIO_USUARIOSTAJAMAR] FOREIGN KEY ([idUsuario]) REFERENCES [dbo].[USUARIOSTAJAMAR] ([IDUSUARIO]);
 GO
@@ -349,4 +356,103 @@ VALUES
     ('ev-10', 'Torneo de Ajedrez', '32', 'Biblioteca Tajamar', '20270317 16:00:00', 'Club de Ajedrez', 'Gratis', 0),
     ('ev-11', 'Jornada de Puertas Abiertas', '120', 'Salón de Actos', '20270408 10:00:00', 'Dirección Tajamar', 'Gratis', 0),
     ('ev-12', 'Gymkhana por Equipos', '60', 'Patio Tajamar', '20270422 12:00:00', 'Asociación de Alumnos', '2€', 1);
+GO
+
+INSERT INTO [dbo].[GRUPOS] ([idEvento], [nombreGrupo], [tamanoGrupo], [idUsuario])
+VALUES
+('ev-1', 'Los FullStack del Master', 4, 209),
+('ev-1', 'Team Cafetería', 3, 193);
+GO
+
+INSERT INTO [dbo].[MIEMBROSGRUPO] ([idGrupo], [idUsuario], [estado])
+VALUES
+(1, 209, 'ACEPTADO'),
+(1, 194, 'ACEPTADO'),
+(2, 193, 'ACEPTADO');
+GO
+
+USE [TajaRide];
+-- 004 - Notificaciones y Web Push
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF OBJECT_ID('dbo.NOTIFICACIONES','U') IS NULL
+BEGIN
+    CREATE TABLE dbo.NOTIFICACIONES (
+        IdNotificacion INT IDENTITY PRIMARY KEY,
+        IdUsuario INT NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
+        Titulo NVARCHAR(120) NOT NULL,
+        Mensaje NVARCHAR(500) NOT NULL,
+        Tipo VARCHAR(40) NOT NULL,
+        FechaCreacion DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        Leida BIT NOT NULL DEFAULT 0,
+        UrlDestino NVARCHAR(255) NOT NULL
+    );
+    CREATE INDEX IX_Avisos_Usuario ON dbo.NOTIFICACIONES(IdUsuario, IdNotificacion DESC);
+END;
+IF OBJECT_ID('dbo.SUSCRIPCIONESPUSH','U') IS NULL
+BEGIN
+    CREATE TABLE dbo.SUSCRIPCIONESPUSH (
+        IdSuscripcion INT IDENTITY PRIMARY KEY,
+        IdUsuario INT NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
+        Endpoint VARCHAR(1600) COLLATE Latin1_General_100_BIN2 NOT NULL UNIQUE,
+        P256dh VARCHAR(100) NOT NULL,
+        Auth VARCHAR(32) NOT NULL,
+        FechaRegistro DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        Activa BIT NOT NULL DEFAULT 1
+    );
+    CREATE INDEX IX_Push_Usuario ON dbo.SUSCRIPCIONESPUSH(IdUsuario, Activa);
+END;
+COMMIT;
+GO
+
+USE [TajaRide];
+-- 005 - Ofertas de lista de espera
+IF OBJECT_ID('dbo.OFERTASESPERA','U') IS NULL
+BEGIN
+    CREATE TABLE dbo.OFERTASESPERA (
+        IdSolicitud INT NOT NULL PRIMARY KEY REFERENCES dbo.SOLICITUDES(idSolicitud),
+        IdViaje INT NOT NULL REFERENCES dbo.VIAJES(idViaje),
+        IdUsuario INT NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
+        VenceUtc DATETIME2 NOT NULL,
+        Activa BIT NOT NULL DEFAULT 1
+    );
+    CREATE UNIQUE INDEX IX_Oferta_Activa ON dbo.OFERTASESPERA(IdViaje,IdUsuario) WHERE Activa=1;
+    CREATE INDEX IX_Oferta_Vence ON dbo.OFERTASESPERA(Activa,VenceUtc);
+END;
+GO
+
+USE [TajaRide];
+-- 006 - Chat privado
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF OBJECT_ID('dbo.CONVERSACIONES','U') IS NULL
+BEGIN
+    CREATE TABLE dbo.CONVERSACIONES (
+        IdConversacion int IDENTITY PRIMARY KEY,
+        IdViaje int NULL REFERENCES dbo.VIAJES(idViaje) ON DELETE SET NULL,
+        IdConductor int NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
+        IdPasajero int NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
+        Viaje nvarchar(540) NOT NULL,
+        FechaCreacion datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        CHECK (IdConductor <> IdPasajero)
+    );
+    CREATE UNIQUE INDEX UX_ChatViaje ON dbo.CONVERSACIONES(IdViaje,IdConductor,IdPasajero) WHERE IdViaje IS NOT NULL;
+    CREATE INDEX IX_ChatConductor ON dbo.CONVERSACIONES(IdConductor);
+    CREATE INDEX IX_ChatPasajero ON dbo.CONVERSACIONES(IdPasajero);
+END;
+IF OBJECT_ID('dbo.MENSAJES','U') IS NULL
+BEGIN
+    CREATE TABLE dbo.MENSAJES (
+        IdMensaje int IDENTITY PRIMARY KEY,
+        IdConversacion int NOT NULL REFERENCES dbo.CONVERSACIONES(IdConversacion),
+        IdEmisor int NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
+        Contenido nvarchar(1500) NOT NULL CHECK (LEN(TRIM(Contenido)) > 0),
+        FechaEnvio datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        FechaLectura datetime2 NULL,
+        CHECK (FechaLectura IS NULL OR FechaLectura >= FechaEnvio)
+    );
+    CREATE INDEX IX_ChatHistorial ON dbo.MENSAJES(IdConversacion,IdMensaje DESC) INCLUDE(IdEmisor,FechaLectura);
+    CREATE INDEX IX_ChatFrecuencia ON dbo.MENSAJES(IdEmisor,FechaEnvio);
+END;
+COMMIT;
 GO
