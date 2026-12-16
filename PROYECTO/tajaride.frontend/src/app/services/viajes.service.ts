@@ -243,6 +243,13 @@ export class ServiceViajes {
     ));
   }
 
+  indicarRecogida(s: Solicitud, datos: { punto: Punto; mensaje: string }) {
+    return firstValueFrom(this._http.put(
+      environment.url + 'api/solicitudes/viaje/' + s.idViaje + '/recogida/' + s.idSolicitud,
+      { ...datos.punto, mensaje: datos.mensaje }, this.sesion
+    ));
+  }
+
   aprobarSolicitud(s: Solicitud) {
     return this.responder('aprobar', s.idViaje, {
       idPasajero: s.idUsuario, idSolicitud: s.idSolicitud

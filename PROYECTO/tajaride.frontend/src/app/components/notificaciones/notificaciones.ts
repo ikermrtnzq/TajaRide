@@ -1,3 +1,4 @@
+import { ChatService } from '../../services/chat.service';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -21,6 +22,7 @@ interface Aviso {
   styleUrl: './notificaciones.css'
 })
 export class Notificaciones implements OnInit, OnDestroy {
+  readonly chat = inject(ChatService);
   private http = inject(HttpClient);
   private token = sessionStorage.getItem('token') ?? '';
   private url = environment.url + 'api/notificaciones';
@@ -61,13 +63,17 @@ export class Notificaciones implements OnInit, OnDestroy {
       .configureLogging(LogLevel.None)
       .withAutomaticReconnect().build();
     this.hub.on('Actualizar', () => this.cargar());
+    this.chat.vincular(this.hub);
     this.hub.onreconnected(() => this.cargar());
     this.hub.onclose(() => this.reintentar());
     void this.conectar();
   }
 
   private async conectar() {
-    try { await this.hub?.start(); }
+    try {
+      await this.hub?.start();
+      if (this.hub && !this.cerrado) void this.chat.conectado(this.hub);
+    }
     catch { this.reintentar(); }
     if (!this.cerrado) await this.cargar();
   }
@@ -102,7 +108,7 @@ export class Notificaciones implements OnInit, OnDestroy {
       await firstValueFrom(borrar
         ? this.http.delete(this.url + '/' + id, this.opciones)
         : this.http.put(this.url + '/leidas' + (id ? '/' + id : ''), null, this.opciones));
-      if (destino && /^\/viajes\?viaje=\d+$/.test(destino)) location.assign(destino);
+      if (destino && /^\/(viajes\?viaje|chat\?id)=\d+$/.test(destino)) location.assign(destino);
       else await this.cargar();
     } catch { this.error.set('No se pudo actualizar el aviso.'); }
   }
@@ -167,6 +173,7 @@ export class Notificaciones implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.cerrado = true;
+    this.chat.cerrar();
     if (this.compatible) navigator.serviceWorker.removeEventListener('message', this.renovacion);
     window.clearTimeout(this.reintento);
     void this.hub?.stop();

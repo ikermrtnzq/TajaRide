@@ -1,0 +1,43 @@
+:host{display:block;color:#19483e;background:#f6f9f8}
+main{max-width:1120px;margin:auto;padding:20px}
+.titulo,header,form,.contacto{display:flex;align-items:center;gap:12px}
+.titulo{justify-content:space-between;margin-bottom:16px}
+h1{font-size:1.75rem;font-weight:750;margin:0}
+small,.hora{font-size:.79rem;display:block;color:#59746c}
+.bandeja{display:grid;grid-template-columns:34% minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:min(75dvh,820px);border:1px solid #dfeae5;background:white;border-radius:20px;overflow:hidden}
+aside,.historial{overflow-y:auto;overscroll-behavior:contain}
+aside{border-right:1px solid #e3ebe8}
+button{color:inherit;background:transparent;border:0;padding:8px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.contacto{width:100%;text-align:left;padding:16px;border-bottom:1px solid #edf2ef}
+.contacto:hover,.activo{background:#e6f4ee}
+.avatar,.hora b{display:grid;place-items:center;border-radius:50%;background:#195847;color:white}
+.avatar{flex:0 0 40px;height:40px;font-weight:bold}
+.resumen{min-width:0;flex:1}
+.resumen>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hora{align-self:flex-start;text-align:right}
+.hora b{margin:8px 0 0 auto;min-width:24px;width:fit-content;padding:3px}
+section{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,form{padding:14px;overflow-wrap:anywhere}
+.historial{padding:18px;background:#f2f7f5}
+article{width:fit-content;max-width:82%;background:white;border-radius:16px 16px 16px 3px;padding:10px 15px;margin-bottom:12px;overflow-wrap:anywhere}
+article div{white-space:pre-wrap}
+article strong{font-size:.8rem}
+article small{text-align:right;margin-top:4px}
+.propio,form button{background:#185746;color:white}
+.propio{margin-left:auto;border-radius:16px 16px 3px 16px}
+.propio small{color:#d0ede2}
+input,form button{border-radius:24px;padding:10px 16px}
+input{min-width:0;flex:1;border:1px solid #cadfd6;font-size:16px}
+.vacio{display:grid;place-content:center;text-align:center;gap:10px}
+.vacio i{font-size:2.5rem}
+p,.antes{display:block;text-align:center;padding:16px;margin:auto}
+[role=alert]{color:#932f26}
+@media(max-width:740px){
+  main{padding:10px}
+  .bandeja{grid-template-columns:minmax(0,1fr);height:calc(100dvh - 163px)}
+  .abierta aside,.vacio{display:none}
+  form,header,.historial{padding:10px}
+  .contacto{gap:8px;padding:12px}
+  .hora{max-width:54px}
+}

@@ -786,6 +786,12 @@ export class Viajes implements OnInit, OnDestroy {
     return this.cambiarReserva(() => this.api.accionViaje(id, 'mensaje/' + destino, texto), 'Mensaje enviado.');
   }
 
+  indicarRecogida(s: Solicitud, datos: { punto: Punto; mensaje: string }) {
+    return this.cambiarReserva(() => this.api.indicarRecogida(s, datos),
+      s.venceUtc ? 'Punto guardado. Acepta la invitación para confirmar la plaza.'
+        : 'Punto enviado. Pendiente de aprobación del conductor.');
+  }
+
   aprobar(s: Solicitud) {
     return this.cambiarReserva(() => this.api.aprobarSolicitud(s), 'Plaza confirmada.');
   }
