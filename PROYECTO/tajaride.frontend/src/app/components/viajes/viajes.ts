@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ViewChild, ElementRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Viaje, Pasajero, Solicitud, NuevoViaje, Punto } from '../../models/Viaje';
+import { Viaje, Pasajero, Solicitud, NuevoViaje, Punto, PersonaListaEspera } from '../../models/Viaje';
 import { AuthService } from '../../services/auth.service';
 import { ServiceViajes } from '../../services/viajes.service';
 
@@ -29,6 +29,7 @@ export class Viajes implements OnInit, OnDestroy {
   private intervalo?: number;
   private destruido = false;
   private refrescando?: Promise<void>;
+  listaEsperaViaje: PersonaListaEspera[] = [];
 
   capacidad = 4;
   capacidades = [2, 3, 4];
@@ -45,6 +46,7 @@ export class Viajes implements OnInit, OnDestroy {
 
   filtros = [
     'Todos',
+    'Trayectos recurrentes',
     'Con plazas',
     'Completos',
     'Mis viajes',
@@ -56,6 +58,8 @@ export class Viajes implements OnInit, OnDestroy {
   viajesPorPagina = 6;
 
   private reservas = new Map<number, string>();
+  private viajesPorConductor = new Map<number, number>();
+  listaEspera = new Set<number>();
 
   constructor(
     private api: ServiceViajes,
@@ -207,6 +211,20 @@ export class Viajes implements OnInit, OnDestroy {
       else this.cerrarDetalle();
     }
 
+    this.viajesPorConductor = new Map<number, number>();
+
+    for (const viaje of reservas) {
+      if (viaje.estadoReserva === 'ACEPTADA' && viaje.tipoViaje !== 'CANCELADO' && this.pasado(viaje)) {
+        const viajesCompartidos =
+          this.viajesPorConductor.get(viaje.idConductor) ?? 0;
+
+        this.viajesPorConductor.set(
+          viaje.idConductor,
+          viajesCompartidos + 1
+        );
+      }
+    }
+
     this.viajes = viajes.sort((a, b) => {
 
       const pasadoA = this.pasado(a);
@@ -292,7 +310,7 @@ export class Viajes implements OnInit, OnDestroy {
     const origen = this.normalizar(this.origen);
     const destino = this.normalizar(this.destino);
 
-    return this.viajes.filter(v => {
+    const resultados = this.viajes.filter(v => {
 
       if (!this.normalizar(v.inicio).includes(origen)) {
         return false;
@@ -317,6 +335,9 @@ export class Viajes implements OnInit, OnDestroy {
         case 'Mis reservas':
           return this.reservas.has(v.idViaje);
 
+        case 'Trayectos recurrentes':
+          return !this.pasado(v);
+
         case 'Con plazas':
           return v.plazasDisponibles > 0 &&
             !this.pasado(v);
@@ -334,6 +355,15 @@ export class Viajes implements OnInit, OnDestroy {
       }
 
     });
+
+    if (this.filtro === 'Trayectos recurrentes') {
+      return resultados.sort((a, b) =>
+        (this.viajesPorConductor.get(b.idConductor) ?? 0) -
+        (this.viajesPorConductor.get(a.idConductor) ?? 0)
+      );
+    }
+
+    return resultados;
   }
 
   get viajesPaginados(): Viaje[] {
@@ -613,8 +643,8 @@ export class Viajes implements OnInit, OnDestroy {
 
   private async cargarDetalle(viaje: Viaje, refresco = false) {
     const id = viaje.idViaje;
-    const [pasajeros, solicitudes] = await Promise.all([
-      this.api.getPasajeros(id), this.api.getSolicitudes(id)
+    const [pasajeros, solicitudes, listaEsperaViaje] = await Promise.all([
+      this.api.getPasajeros(id), this.api.getSolicitudes(id), this.api.getListaEspera(id)
     ]);
     if (this.destruido || (refresco && this.detalle?.idViaje !== id)) return;
     this.detalle = viaje;
@@ -622,6 +652,9 @@ export class Viajes implements OnInit, OnDestroy {
     this.solicitudes = solicitudes;
     if (!this.solicitudesPendientes.some(s => s.idSolicitud === this.editando &&
         s.punto?.propuestoPor !== 'CONDUCTOR')) this.editando = null;
+    this.listaEsperaViaje = listaEsperaViaje;
+    if (listaEsperaViaje.some(p => p.idUsuario === this.idUsuario)) this.listaEspera.add(id);
+    else this.listaEspera.delete(id);
   }
 
   cerrarDetalle() {
@@ -696,6 +729,45 @@ export class Viajes implements OnInit, OnDestroy {
       () => this.api.solicitarPlaza(id, datos.punto, datos.mensaje),
       'Solicitud enviada al conductor.'
     );
+  }
+
+  apuntarseListaEspera(id: number) {
+
+    return this.ejecutar(async () => {
+
+      await this.api.apuntarseListaEspera(
+        id,
+        this.idUsuario
+      );
+
+      this.listaEspera.add(id);
+      this.aviso = 'Te has apuntado a la lista de espera.';
+
+    });
+
+  }
+
+  sacarListaEspera(idViaje: number, idUsuario: number) {
+
+    if (!confirm('¿Quieres sacar a esta persona de la lista de espera?')) {
+      return;
+    }
+
+    return this.ejecutar(async () => {
+
+      await this.api.eliminarDeListaEspera(
+        idViaje,
+        this.idUsuario,
+        idUsuario
+      );
+
+      this.aviso =
+        'Persona eliminada de la lista de espera.';
+
+      await this.cargarLista();
+
+    });
+
   }
 
   cancelarViaje(id: number) {

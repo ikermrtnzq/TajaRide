@@ -150,17 +150,21 @@ Verificar((await Api(1, confirmadas)).Contains("09:30:00") &&
 await Api(2, cancelar);
 await Api(2, "GET solicitudes/1/punto", 404);
 Verificar((await Api(3, "GET notificaciones")).Contains("PLAZA"), "Aviso a lista de espera");
+Verificar((await Api(3, todas)).Contains("\"tipoSolicitud\":\"SOLICITUD\""), "Sin 005 se pide aprobación al conductor");
+await Api(3, "PUT solicitudes/aceptar/1", 404);
+await Api(1, "PUT solicitudes/aprobar/1?idPasajero=3&idSolicitud=2");
+await Api(3, "PUT solicitudes/cancelar/1?idPasajero=3");
 Verificar(await Api(1, confirmadas) == "[]", "Cancelación");
 await Api(2, pedir, 200, punto);
-await Api(1, "PUT solicitudes/2/alternativa", 200, otro);
-await Api(2, cancelar + "&soloPendiente=true&idSolicitud=2");
+await Api(1, "PUT solicitudes/3/alternativa", 200, otro);
+await Api(2, cancelar + "&soloPendiente=true&idSolicitud=3");
 await Api(2, pedir, 200, punto);
-await Api(1, cancelar + "&soloPendiente=true&idSolicitud=3");
+await Api(1, cancelar + "&soloPendiente=true&idSolicitud=4");
 Verificar(await Api(1, todas) == "[]", "Rechazos de ambos usuarios");
 await Api(2, pedir, 200, punto);
 await Api(3, pedir, 200, otro);
-var ultima = await Task.WhenAll(Api(1, aprobar + 4, 0),
-    Api(1, "PUT solicitudes/aprobar/1?idPasajero=3&idSolicitud=5", 0));
+var ultima = await Task.WhenAll(Api(1, aprobar + 5, 0),
+    Api(1, "PUT solicitudes/aprobar/1?idPasajero=3&idSolicitud=6", 0));
 Verificar(ultima.Order().SequenceEqual(["200","409"]) &&
     JsonDocument.Parse(await Api(1, confirmadas)).RootElement.GetArrayLength() == 1,
     "Solo una reserva para la última plaza");
@@ -184,6 +188,13 @@ await using (var sql = new SqlConnection(db))
         """, sql).ExecuteNonQueryAsync();
     await Api(207, "POST solicitudes/invitar?idViaje=3&idInvitado=1");
     await Api(1, "PUT solicitudes/aceptar/3");
+    await Api(0, "GET ListaEspera/viaje/3", 401);
+    await Api(209, "POST ListaEspera/alta?idViaje=3&idUsuario=218", 403);
+    await Api(218, "POST ListaEspera/alta?idViaje=3&idUsuario=218");
+    Verificar(await Api(209, "GET ListaEspera/viaje/3") == "[]" &&
+        (await Api(207, "GET ListaEspera/viaje/3")).Contains("\"idUsuario\":218"), "Privacidad de lista de espera");
+    await Api(209, "DELETE ListaEspera/viaje/3/usuario/218?idConductor=207", 403);
+    await Api(207, "DELETE ListaEspera/viaje/3/usuario/218?idConductor=207");
     await Api(218, "POST solicitudes/viaje/3/espera", 204);
     await Api(209, "POST solicitudes/viaje/3/espera", 204);
     await Api(1, "PUT solicitudes/cancelar/3?idPasajero=1");

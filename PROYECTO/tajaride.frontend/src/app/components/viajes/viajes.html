@@ -123,7 +123,7 @@
 
       </div>
 
-      <div class="filtros d-flex flex-wrap gap-2 mt-4">
+      <div class="filtros mt-4">
 
         @for (f of filtros; track f) {
 
@@ -136,6 +136,10 @@
 
               @case ('Todos') {
                 <i class="bi bi-grid me-1"></i>
+              }
+
+              @case ('Trayectos recurrentes') {
+                <i class="bi bi-arrow-repeat me-1"></i>
               }
 
               @case ('Con plazas') {
@@ -176,6 +180,12 @@
         {{ resultados.length }}
         {{ resultados.length === 1 ? 'viaje' : 'viajes' }}
       </h2>
+
+      @if (filtro === 'Trayectos recurrentes') {
+        <p class="subtitulo">
+          Ordenados según los conductores con los que más viajes completados has compartido.
+        </p>
+      }
 
       <button
         class="btn secundario"
@@ -846,6 +856,58 @@
 
     }
 
+    <h3 class="mt-4 mb-2">
+
+      <i class="bi bi-hourglass-split me-2"></i>
+
+      Lista de espera ({{ listaEsperaViaje.length }})
+
+    </h3>
+
+    @for (p of listaEsperaViaje; track p.idListaEspera) {
+
+      <div class="fila persona">
+
+        <div class="conductor">
+
+          @if (p.imagen) {
+
+            <img
+              class="avatar"
+              [src]="p.imagen"
+              [alt]="p.nombre">
+
+          } @else {
+
+            <div class="avatar-inicial">
+              <i class="bi bi-person-fill"></i>
+            </div>
+
+          }
+
+          <span>{{ p.nombre }}</span>
+
+        </div>
+
+        @if (esConductor && !pasado(v)) {
+
+          <button
+            class="btn btn-outline-danger btn-sm"
+            [disabled]="cargando"
+            (click)="sacarListaEspera(v.idViaje, p.idUsuario)">
+
+            Quitar
+
+          </button>
+
+        }
+
+      </div>
+
+    } @empty {
+
+      <p>Todavía no hay personas en la lista de espera.</p>
+    }
     } @else if (miSolicitud; as s) {
       <ng-container *ngTemplateOutlet="recogida; context: { $implicit: s }"></ng-container>
     }
@@ -1072,6 +1134,45 @@
     } @else if (disponible) {
       <app-editor-recogida [cargando]="cargando"
         (guardar)="solicitar(v.idViaje, $event)"></app-editor-recogida>
+
+    } @else if (listaEspera.has(v.idViaje)) {
+
+      <div class="estado-pendiente" role="status">
+
+        <i class="bi bi-hourglass-split me-2"></i>
+
+        Ya estás apuntado a la lista de espera de este viaje.
+
+      </div>
+
+    } @else if (!v.capacidad) {
+
+      <div class="estado-finalizado">
+
+        No se puede apuntar a la lista de espera porque la capacidad del vehículo no es válida.
+
+      </div>
+
+    } @else if (v.plazasDisponibles === 0) {
+
+      <div class="estado-finalizado">
+
+        El viaje está completo. Puedes apuntarte a la lista de espera.
+
+      </div>
+
+      <button
+        class="btn principal w-100 mt-3"
+        [disabled]="cargando"
+        (click)="apuntarseListaEspera(v.idViaje)">
+
+        <i class="bi bi-hourglass-split me-2"></i>
+
+        {{ cargando
+          ? 'Apuntándote...'
+          : 'Apuntarme a la lista de espera' }}
+
+      </button>
     } @else {
 
       <div class="estado-finalizado">

@@ -9,6 +9,7 @@ import {
   Pasajero,
   Solicitud,
   Punto,
+  PersonaListaEspera,
   NuevoViaje
 } from '../models/Viaje';
 
@@ -169,6 +170,56 @@ export class ServiceViajes {
     return firstValueFrom(this._http.get<Solicitud[]>(
       environment.url + 'api/solicitudes/viaje/' + idViaje, this.sesion
     ));
+  }
+
+  getListaEspera(idViaje: number): Promise<PersonaListaEspera[]> {
+
+    let request = 'api/ListaEspera/viaje/' + idViaje;
+
+    return firstValueFrom(
+      this._http.get<PersonaListaEspera[]>(environment.url + request, this.sesion)
+    );
+  }
+
+  apuntarseListaEspera(
+    idViaje: number,
+    idUsuario: number
+  ) {
+
+    let request = 'api/ListaEspera/alta';
+
+    let params = new HttpParams()
+      .set('idViaje', idViaje)
+      .set('idUsuario', idUsuario);
+
+    return firstValueFrom(
+      this._http.post(
+        environment.url + request,
+        null,
+        { ...this.sesion, params }
+      )
+    );
+  }
+
+  eliminarDeListaEspera(
+    idViaje: number,
+    idConductor: number,
+    idUsuario: number
+  ) {
+
+    let request =
+      'api/ListaEspera/viaje/' + idViaje +
+      '/usuario/' + idUsuario;
+
+    let params = new HttpParams()
+      .set('idConductor', idConductor);
+
+    return firstValueFrom(
+      this._http.delete(
+        environment.url + request,
+        { ...this.sesion, params }
+      )
+    );
   }
 
   solicitarPlaza(idViaje: number, punto: Punto, mensaje: string) {
