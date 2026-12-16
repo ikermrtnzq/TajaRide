@@ -439,12 +439,30 @@ namespace TajaRide.Api.Controllers
             if (pasajero != null) _context.Pasajeros.Remove(pasajero);
             await _context.SaveChangesAsync();
 
-            var primero = 0;
-            if ((turno || pasajero != null) && !ViajePasado(viaje) && await PlazasLibres(viaje) > 0)
-                primero = await turnos.Ofrecer(idViaje, coche.IdUsuario, idPasajero);
+            var promovidos = new List<int>();
+            if (await turnos.Disponible())
+            {
+                if ((turno || pasajero != null) && !ViajePasado(viaje) && await PlazasLibres(viaje) > 0)
+                {
+                    var primero = await turnos.Ofrecer(idViaje, coche.IdUsuario, idPasajero);
+                    if (primero > 0) promovidos.Add(primero);
+                }
+            }
+            else
+            {
+                await PromoverListaEspera(viaje, coche.IdUsuario, promovidos);
+                await _context.SaveChangesAsync();
+            }
             await transaccion.CommitAsync();
             await avisos.Crear(conductor ? idPasajero : coche.IdUsuario, idViaje, tipo, titulo);
-            if (primero > 0) await avisos.Crear(primero, idViaje, "PLAZA", "Hay una plaza disponible");
+            foreach (var promovido in promovidos)
+            {
+                var conTurno = await turnos.Disponible();
+                await avisos.Crear(promovido, idViaje, "PLAZA",
+                    conTurno ? "Hay una plaza disponible" : "Tu solicitud ha pasado al conductor");
+                if (!conTurno)
+                    await avisos.Crear(coche.IdUsuario, idViaje, "SOLICITUD", "Nueva solicitud de la lista de espera");
+            }
 
             return Ok(new
             {
@@ -517,6 +535,61 @@ namespace TajaRide.Api.Controllers
                 return Forbid();
             return await avisos.Crear(destino, idViaje, "MENSAJE", "Nuevo mensaje del viaje", texto.Trim())
                 ? NoContent() : StatusCode(503);
+        }
+
+        private async Task PromoverListaEspera(
+            ViajeTajamar viaje,
+            int idConductor, List<int> promovidos)
+        {
+            if (ViajePasado(viaje))
+            {
+                return;
+            }
+
+            int solicitudesPendientes = await _context.Solicitudes
+                .CountAsync(s =>
+                    s.IdViaje == viaje.IdViaje &&
+                    s.EstadoSolicitud == "PENDIENTE");
+
+            int plazasDisponibles = Math.Max(
+                0,
+                await PlazasLibres(viaje) - solicitudesPendientes);
+
+            if (plazasDisponibles == 0)
+            {
+                return;
+            }
+
+            var entradas = await _context.ListasEspera
+                .Where(l =>
+                    l.IdViaje == viaje.IdViaje &&
+                    l.Estado == "EN_ESPERA" &&
+                    l.IdUsuario != idConductor &&
+                    !_context.Pasajeros.Any(p =>
+                        p.IdViaje == viaje.IdViaje &&
+                        p.IdUsuario == l.IdUsuario) &&
+                    !_context.Solicitudes.Any(s =>
+                        s.IdViaje == viaje.IdViaje &&
+                        s.IdUsuario == l.IdUsuario &&
+                        s.EstadoSolicitud != "CANCELADA"))
+                .OrderBy(l => l.FechaAlta)
+                .ThenBy(l => l.IdListaEspera)
+                .Take(plazasDisponibles)
+                .ToListAsync();
+
+            foreach (var entrada in entradas)
+            {
+                _context.Solicitudes.Add(new SolicitudTajamar
+                {
+                    IdUsuario = entrada.IdUsuario,
+                    IdViaje = viaje.IdViaje,
+                    EstadoSolicitud = "PENDIENTE",
+                    TipoSolicitud = "SOLICITUD"
+                });
+
+                entrada.Estado = "ASIGNADA";
+                promovidos.Add(entrada.IdUsuario);
+            }
         }
 
         private bool ViajePasado(ViajeTajamar viaje)
