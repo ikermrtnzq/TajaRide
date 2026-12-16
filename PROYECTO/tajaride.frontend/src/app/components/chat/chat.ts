@@ -1,23 +1,27 @@
-import { Component, ElementRef, HostListener, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Conversacion } from './conversacion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ChatService, Hilo, Mensaje } from '../../services/chat.service';
 
 @Component({
-  selector: 'app-chat', standalone: true, imports: [DatePipe, FormsModule],
+  selector: 'app-chat', standalone: true, imports: [DatePipe, Conversacion],
   templateUrl: './chat.html', styleUrl: './chat.css'
 })
 export class Chat implements OnDestroy {
   readonly chat = inject(ChatService);
   private router = inject(Router);
-  private inicio = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('id'));
+  private params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private inicio = Number(this.params.get('id'));
+  private viaje = Number(this.params.get('viaje'));
+  private participante = Number(this.params.get('participante'));
+  readonly abriendo = signal(false);
   private subs = new Subscription();
   private revision = 0;
   private sesion = 0;
   private timer?: number;
-  @ViewChild('panel') panel?: ElementRef<HTMLElement>;
+  @ViewChild(Conversacion) vista?: Conversacion;
   readonly lista = signal<Hilo[]>([]);
   readonly actual = signal<Hilo | null>(null);
   readonly mensajes = signal<Mensaje[]>([]);
@@ -63,9 +67,11 @@ export class Chat implements OnDestroy {
       if (rev !== this.revision) return;
       this.lista.set(lista);
       this.chat.pendientes.set(lista.reduce((n,h) => n + h.pendientes, 0));
-      if (this.inicio) {
-        const h = lista.find(x => x.idConversacion === this.inicio);
+      if (this.inicio || this.viaje) {
+        const h = this.inicio ? lista.find(x => x.idConversacion === this.inicio)
+          : lista.find(x => x.pareja.idViaje === this.viaje && x.otro === this.participante);
         this.inicio = 0;
+        this.viaje = 0;
         if (h) void this.abrir(h);
         else this.error.set('No tienes acceso a esta conversación.');
       } else if (this.actual()) {
@@ -82,6 +88,7 @@ export class Chat implements OnDestroy {
 
   async abrir(h: Hilo) {
     const turno = ++this.sesion;
+    this.abriendo.set(true);
     this.error.set('');
     this.texto = '';
     this.actual.set(null);
@@ -98,7 +105,8 @@ export class Chat implements OnDestroy {
         await this.historial();
         if (!h.idConversacion) void this.cargar();
       }
-    } catch { this.error.set('No se pudo abrir la conversación.'); }
+    } catch { if (turno === this.sesion) this.error.set('No se pudo abrir la conversación.'); }
+    finally { if (turno === this.sesion) this.abriendo.set(false); }
   }
 
   private agregar(nuevos: Mensaje[]) {
@@ -118,7 +126,7 @@ export class Chat implements OnDestroy {
       const cursor = anteriores ? '?antes=' + this.mensajes()[0].idMensaje : '';
       const ms = await this.chat.api<Mensaje[]>('/' + h.idConversacion + '/mensajes' + cursor);
       if (turno !== this.sesion) return;
-      const panel = this.panel?.nativeElement;
+      const panel = this.vista?.panel?.nativeElement;
       const alto = panel?.scrollHeight ?? 0;
       if (anteriores || this.mensajes().length < 40) this.mas.set(ms.length === 40);
       this.agregar(ms);
@@ -171,13 +179,14 @@ export class Chat implements OnDestroy {
 
   private final() {
     requestAnimationFrame(() => {
-      const el = this.panel?.nativeElement;
+      const el = this.vista?.panel?.nativeElement;
       if (el) el.scrollTop = el.scrollHeight;
     });
   }
 
   volver() {
     this.sesion++;
+    this.abriendo.set(false);
     this.actual.set(null);
     void this.chat.entrar(0);
   }

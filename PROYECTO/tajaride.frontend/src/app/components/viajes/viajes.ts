@@ -779,13 +779,6 @@ export class Viajes implements OnInit, OnDestroy {
     return this.cambiarReserva(() => this.api.accionViaje(id, 'espera'), 'Estás en la lista de espera.');
   }
 
-  enviarMensaje(id: number, destino: number) {
-    const texto = prompt('Mensaje privado del viaje (máximo 450 caracteres)')?.trim();
-    if (!texto) return;
-    if (texto.length > 450) { this.error = 'El mensaje supera los 450 caracteres.'; return; }
-    return this.cambiarReserva(() => this.api.accionViaje(id, 'mensaje/' + destino, texto), 'Mensaje enviado.');
-  }
-
   indicarRecogida(s: Solicitud, datos: { punto: Punto; mensaje: string }) {
     return this.cambiarReserva(() => this.api.indicarRecogida(s, datos),
       s.venceUtc ? 'Punto guardado. Acepta la invitación para confirmar la plaza.'
