@@ -1,5 +1,6 @@
 
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { Evento } from '../../models/Evento';
 import { ServiceEventos } from '../../services/eventos.service';
 
@@ -11,7 +12,7 @@ import { ServiceEventos } from '../../services/eventos.service';
 })
 export class Eventos implements OnInit {
 
-    public eventos!: Array<Evento>;
+    public eventos: Array<Evento> = [];
 
     public mes!: number;
     public anio!: number;
@@ -32,7 +33,8 @@ export class Eventos implements OnInit {
 
     constructor(
         private _cdr: ChangeDetectorRef,
-        private _service: ServiceEventos
+        private _service: ServiceEventos,
+        private _router: Router
     ) {}
 
     async ngOnInit(): Promise<void> {
@@ -140,6 +142,13 @@ export class Eventos implements OnInit {
     // Cerramos el panel de detalles
     public cerrarDetalles(): void {
         this.eventoSeleccionado = null;
+    }
+
+    // Navegamos a la lista de grupos de un evento
+    public verGruposEvento(): void {
+        if (this.eventoSeleccionado) {
+            this._router.navigate(['/grupos-evento', this.eventoSeleccionado.idEvento]);
+        }
     }
 
     // Borramos un evento

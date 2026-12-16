@@ -1,0 +1,234 @@
+<div class="contenedor-grupos">
+
+    <!-- CABECERA -->
+    <div class="cabecera">
+        <div>
+            @if (esVistaGlobal) {
+                <span class="subtitulo">TODOS LOS GRUPOS</span>
+                <h2>Comunidades de la plataforma</h2>
+                <p>Grupos creados en todos los eventos de TajaRide.</p>
+            } @else {
+                <span class="subtitulo">GRUPOS DEL EVENTO</span>
+                <h2>Comunidades para este evento</h2>
+                <p>Únete a un grupo o crea el tuyo para organizar la asistencia.</p>
+            }
+        </div>
+        <div class="contador">
+            <span class="numero">{{ grupos.length }}</span>
+            <small>grupos activos</small>
+        </div>
+    </div>
+
+    <!-- AVISO DE ERROR -->
+    @if (mensajeError) {
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span>{{ mensajeError }}</span>
+            <button class="btn-close ms-auto" (click)="mensajeError = ''"></button>
+        </div>
+    }
+
+    <!-- AVISO DE ÉXITO (creación) -->
+    @if (creacionOk) {
+        <div class="alert alert-success d-flex align-items-center" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span>¡Grupo creado con éxito!</span>
+        </div>
+    }
+
+    <!-- FORMULARIO: CREAR GRUPO (solo en vista por evento) -->
+    @if (!esVistaGlobal) {
+        <div class="card taja-card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-plus-circle me-2"></i>Crear nuevo grupo
+                </h5>
+
+                @if (idUsuarioActual === null) {
+                    <div class="alert alert-info py-2">
+                        <i class="bi bi-person-lock me-2"></i>
+                        Inicia sesión para poder crear grupos.
+                    </div>
+                }
+
+                <form (ngSubmit)="crearGrupo()" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Nombre del grupo</label>
+                        <input type="text"
+                            class="form-control"
+                            placeholder="Ej: Amigos de clase"
+                            [(ngModel)]="nombreGrupo"
+                            name="nombreGrupo"
+                            required>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Máximo de integrantes</label>
+                        <input type="number"
+                            class="form-control"
+                            min="2"
+                            max="20"
+                            [(ngModel)]="tamanoGrupo"
+                            name="tamanoGrupo"
+                            required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100"
+                            [disabled]="idUsuarioActual === null || nombreGrupo.trim() === ''">
+                            <i class="bi bi-plus-lg me-1"></i>Crear grupo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    <!-- LISTA DE GRUPOS -->
+    @if (cargando) {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2 text-muted">Cargando grupos...</p>
+        </div>
+    }
+
+    @else {
+        @if (grupos.length === 0) {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people" style="font-size: 2rem;"></i>
+                <p class="mt-2">
+                    @if (esVistaGlobal) {
+                        Aún no hay grupos en la plataforma. ¡Sé el primero en crear uno!
+                    } @else {
+                        Aún no hay grupos para este evento. ¡Sé el primero en crear uno!
+                    }
+                </p>
+            </div>
+        }
+
+        @for (grupo of grupos; track grupo.idGrupo) {
+            <div class="card taja-card mb-3">
+                <div class="card-body">
+
+                    <!-- CABECERA DEL GRUPO -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="mb-1">{{ grupo.nombreGrupo }}</h5>
+
+                            <!-- BADGE DEL EVENTO -->
+                            @if (grupo.nombreEvento) {
+                                <span class="badge bg-info-subtle text-info-emphasis border mb-1">
+                                    <i class="bi bi-calendar-event me-1"></i>{{ grupo.nombreEvento }}
+                                </span>
+                            }
+
+                            <p class="text-muted mb-0 mt-1">
+                                Creado por:
+                                <strong>{{ grupo.creador?.nombre }} {{ grupo.creador?.apellidos }}</strong>
+                            </p>
+                        </div>
+
+                        <!-- PLAZAS -->
+                        <div class="text-end">
+                            <span class="badge fs-6 px-3 py-2"
+                                [class.bg-success]="grupo.plazasLibres > 0"
+                                [class.bg-danger]="grupo.plazasLibres <= 0">
+                                {{ grupo.integrantes.length }}/{{ grupo.tamanoGrupo }}
+                            </span>
+                            <small class="d-block text-muted mt-1">
+                                {{ grupo.plazasLibres > 0 ? grupo.plazasLibres + ' plaza(s) libre(s)' : 'Grupo lleno' }}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- SOLICITUDES PENDIENTES (solo creador ve) -->
+                    @if (esCreador(grupo.idGrupo) && tieneSolicitudesPendientes(grupo)) {
+                        <div class="alert alert-secondary py-2 px-3 mb-3">
+                            <strong class="me-2"><i class="bi bi-hourglass-split me-1"></i>Solicitudes pendientes:</strong>
+                            @for (solicitud of grupo.solicitudesPendientes; track solicitud.idUsuario) {
+                                <span class="badge bg-light text-dark border me-2 py-1 px-2">
+                                    {{ solicitud.nombre }} {{ solicitud.apellidos }}
+                                    <button class="btn btn-sm btn-success ms-1 py-0 px-1"
+                                        (click)="aceptarSolicitud(grupo.idGrupo, solicitud.idUsuario)">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger ms-1 py-0 px-1"
+                                        (click)="rechazarSolicitud(grupo.idGrupo, solicitud.idUsuario)">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </span>
+                            }
+                        </div>
+                    }
+
+                    <!-- INTEGRANTES -->
+                    <div class="integrantes mb-3">
+                        <small class="text-muted d-block mb-2">Integrantes:</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            @for (miembro of grupo.integrantes; track miembro.idUsuario) {
+                                <span class="badge bg-light text-dark border px-3 py-2">
+                                    @if (miembro.imagen) {
+                                        <img [src]="miembro.imagen"
+                                            class="me-1 rounded-circle"
+                                            style="width: 20px; height: 20px; object-fit: cover;"
+                                            alt="avatar">
+                                    }
+                                    {{ miembro.nombre }} {{ miembro.apellidos }}
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- BOTONES DE ACCIÓN -->
+                    <div class="d-flex gap-2">
+                        <!-- Si el usuario está dentro -->
+                        @if (estaDentro(grupo.idGrupo)) {
+                            <button class="btn btn-outline-primary me-2"
+                                (click)="irADetalle(grupo.idGrupo)">
+                                <i class="bi bi-people-fill me-1"></i>Ver grupo
+                            </button>
+
+                            <button class="btn btn-outline-danger"
+                                (click)="abandonarGrupo(grupo.idGrupo)">
+                                <i class="bi bi-person-x me-1"></i>
+                                {{ esCreador(grupo.idGrupo) ? 'Eliminar grupo (eres creador)' : 'Abandonar' }}
+                            </button>
+                        }
+
+                        <!-- Si el usuario NO está dentro pero tiene solicitud pendiente -->
+                        @else if (tieneSolicitudPendiente(grupo)) {
+                            <button class="btn btn-outline-primary me-2"
+                                (click)="irADetalle(grupo.idGrupo)">
+                                <i class="bi bi-eye me-1"></i>Ver grupo
+                            </button>
+
+                            <button class="btn btn-warning" disabled>
+                                <i class="bi bi-hourglass-split me-1"></i>
+                                Solicitud pendiente
+                            </button>
+                        }
+
+                        <!-- Si el usuario NO está dentro y no tiene solicitud pendiente -->
+                        @else {
+                            <button class="btn btn-outline-primary me-2"
+                                (click)="irADetalle(grupo.idGrupo)">
+                                <i class="bi bi-eye me-1"></i>Ver grupo
+                            </button>
+
+                            <button class="btn btn-success"
+                                [disabled]="estaLleno(grupo) || idUsuarioActual === null"
+                                (click)="unirseAGrupo(grupo.idGrupo)">
+                                <i class="bi bi-person-plus me-1"></i>
+                                {{ estaLleno(grupo) ? 'Lleno' : 'Solicitar unirse' }}
+                            </button>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        }
+    }
+
+</div>
