@@ -1,0 +1,91 @@
+<header class="d-flex align-items-center justify-content-between">
+  <div class="marca d-flex align-items-center">
+    <img src="images/inicio/ruta.svg" width="36" height="36" alt="">
+    tajaride
+  </div>
+  <button class="ayuda" type="button" aria-haspopup="dialog" (click)="ayuda.showModal()">
+    <i class="bi bi-question-circle" aria-hidden="true"></i> Cómo funciona
+  </button>
+</header>
+
+<main>
+  <div class="presentacion">
+    <h1>A Tajamar,<br>mejor <span>juntos.</span></h1>
+    <p>Comparte coche con compañeros de tu zona.</p>
+  </div>
+
+  <section class="acceso" aria-labelledby="bienvenida">
+    <div class="text-center">
+      <img class="insignia" src="images/inicio/ruta.svg" alt="" width="78" height="78">
+      <h2 id="bienvenida">¡Hola de nuevo!</h2>
+      <p>Entra con tu cuenta de Tajamar.</p>
+    </div>
+
+    <form ngNativeValidate (ngSubmit)="iniciarSesion(cajapwd.value)">
+      <label for="correo">Correo institucional</label>
+      <div class="campo">
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+        <input id="correo" name="cajaemail" [(ngModel)]="correo" required
+          type="text" inputmode="email" placeholder="nombre.apellido"
+          autocomplete="username" autocapitalize="none" spellcheck="false"
+          aria-describedby="ayuda-correo">
+        <span id="ayuda-correo" class="visually-hidden">Puedes escribir tu usuario o tu correo completo de Tajamar.</span>
+        @if (!correo.includes('@')) {
+          <span class="dominio">{{ dominio }}</span>
+        }
+      </div>
+
+      <label for="clave">Contraseña</label>
+      <div class="campo">
+        <i class="bi bi-lock" aria-hidden="true"></i>
+        <input id="clave" name="cajapwd" #cajapwd required autocomplete="current-password"
+          [type]="mostrarClave ? 'text' : 'password'" placeholder="Tu contraseña">
+        <button type="button" class="ver-clave" (click)="mostrarClave = !mostrarClave"
+          [attr.aria-label]="mostrarClave ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <i class="bi" [class]="mostrarClave ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="opciones d-flex align-items-center justify-content-between flex-wrap">
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" name="recordar" [(ngModel)]="recordar"
+            (ngModelChange)="!$event && guardarCorreo('')">
+          Recordar correo
+        </label>
+        <button class="olvido" type="button" aria-haspopup="dialog" (click)="recuperacion.showModal()">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+
+      @if (error()) {
+        <p role="alert" class="mensaje-error">{{ error() }}</p>
+      }
+
+      <button class="entrar" type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Iniciando sesión…' : 'Iniciar sesión' }}
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+  </section>
+</main>
+
+<footer class="d-flex align-items-center">
+  <i class="bi bi-geo-alt" aria-hidden="true"></i>
+  Campus de Tajamar <span>·</span> Vallecas, Madrid
+</footer>
+
+<dialog #ayuda aria-labelledby="titulo-ayuda">
+  <h2 id="titulo-ayuda">Cómo funciona TajaRide</h2>
+  <ol>
+    <li>Entra con tu cuenta de Tajamar.</li>
+    <li>En <strong>Viajes</strong>, busca por origen, destino y fecha.</li>
+    <li>Solicita una plaza o publica tu viaje si llevas coche.</li>
+  </ol>
+  <button class="entrar" type="button" (click)="ayuda.close()">Entendido</button>
+</dialog>
+
+<dialog #recuperacion aria-labelledby="titulo-recuperacion">
+  <h2 id="titulo-recuperacion">Recuperar contraseña</h2>
+  <p>Usa la contraseña de tu cuenta de Tajamar. Si la has olvidado, pide ayuda al equipo de informática del centro para restablecerla.</p>
+  <button class="entrar" type="button" (click)="recuperacion.close()">Volver al inicio de sesión</button>
+</dialog>

@@ -51,6 +51,34 @@
   background-color: #254a40;
   color: white;
 }
+.nombre-usuario {
+    color: #000000;
+    font-size: 14px;
+    font-weight: 600;
+    background: #ffffff;
+    padding: 9px 16px;
+    border-radius: 20px;
+}
+.nombre-usuario:hover {
+    color: #46735e;
+}
+
+.btn-cerrar-sesion {
+    background: transparent;
+    border: 1px solid #e81c11;
+    color: #e81c11;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-cerrar-sesion:hover {
+    background: #d3180e;
+    color: white;
+}
 
 @media (max-width: 991px) {
   .menu-tajaride .navbar-collapse {
