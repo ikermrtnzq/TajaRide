@@ -17,7 +17,11 @@ public class TajamarHandler(
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (!AuthenticationHeaderValue.TryParse(Request.Headers.Authorization, out var header)
+        var authorization = Request.Headers.Authorization.ToString();
+        if (Request.Path == "/hubs/notificaciones" && Request.HttpContext.WebSockets.IsWebSocketRequest
+            && Request.Query.TryGetValue("access_token", out var jwt))
+            authorization = "Bearer " + jwt;
+        if (!AuthenticationHeaderValue.TryParse(authorization, out var header)
             || !header.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase)
             || string.IsNullOrWhiteSpace(header.Parameter))
             return AuthenticateResult.NoResult();

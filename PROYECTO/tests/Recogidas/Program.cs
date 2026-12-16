@@ -1,3 +1,5 @@
+using WebPush;
+using TajaRide.Api.Notificaciones;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -20,24 +22,39 @@ builder.Services.AddHttpClient(TajamarHandler.Nombre, c => c.BaseAddress = new U
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, TajamarHandler>(TajamarHandler.Nombre, _ => { });
 builder.Services.AddAuthorization();
+builder.Services.AddAvisos();
+var vapid = VapidHelper.GenerateVapidKeys();
+builder.Configuration["Vapid:Subject"] = "https://test.invalid/";
+builder.Configuration["Vapid:PublicKey"] = vapid.PublicKey;
+builder.Configuration["Vapid:PrivateKey"] = vapid.PrivateKey;
+builder.Services.AddHttpClient("Push").ConfigurePrimaryHttpMessageHandler(() => new TransportePrueba());
 
 await using var app = builder.Build();
+app.UseWebSockets();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notificaciones");
+if (args.Contains("--navegador"))
+{
+    app.MapGet("/viajes", () => Results.File(Path.GetFullPath("../../tajaride.frontend/dist/tajaride-web/browser/index.html"), "text/html"));
+    app.MapGet("/push-sw.js", () => Results.File(Path.GetFullPath("../../tajaride.frontend/public/push-sw.js"), "text/javascript"));
+}
 
 // Solo usa tempdb de una instancia de pruebas recién iniciada.
 await using (var sql = new SqlConnection(db))
 {
     await sql.OpenAsync();
     var principal = File.ReadAllText("../../../bbddScript/testcharlas3597 1.sql");
-    foreach (var tabla in new[] { "USUARIOSTAJAMAR", "COCHEUSUARIO", "VIAJES", "SOLICITUDES", "PASAJEROS" })
+    foreach (var tabla in new[] { "USUARIOSTAJAMAR", "COCHEUSUARIO", "VIAJES", "SOLICITUDES", "PASAJEROS", "LISTA_ESPERA" })
     {
         var ddl = Regex.Match(principal, @"CREATE TABLE \[dbo\]\.\[" + tabla + @"\].*?(?=\r?\nGO)", RegexOptions.Singleline);
         if (!ddl.Success) throw new Exception($"No se encontró la tabla {tabla}");
         await new SqlCommand(ddl.Value, sql).ExecuteNonQueryAsync();
     }
     var migracion = File.ReadAllText("../../sql/003_puntos_recogida.sql").Trim()[..^2];
+    var avisos = File.ReadAllText("../../sql/004_notificaciones.sql").Trim()[..^2];
+    for (int i = 0; i < 2; i++) await new SqlCommand(avisos, sql).ExecuteNonQueryAsync();
     for (int i = 0; i < 2; i++) await new SqlCommand(migracion, sql).ExecuteNonQueryAsync();
     await new SqlCommand("""
         INSERT dbo.USUARIOSTAJAMAR (IDUSUARIO,NOMBRE) VALUES (1,'Ana'),(2,'Luis'),(3,'Eva');
@@ -86,6 +103,32 @@ await Api(2, pedir, 400, new { longitud = 0 });
 await Api(3, "GET viajes/reservas/2", 403);
 var dobles = await Task.WhenAll(Api(2, pedir, 0, punto), Api(2, pedir, 0, punto));
 Verificar(dobles.Order().SequenceEqual(["200","409"]), "Solicitudes simultáneas sin duplicados");
+await Api(0, "GET notificaciones", 401);
+await Api(0, "POST ../hubs/notificaciones/negotiate?negotiateVersion=1", 401);
+Verificar(JsonDocument.Parse(await Api(1, "GET notificaciones")).RootElement.GetProperty("pendientes").GetInt32() == 1,
+    "Un único aviso al conductor");
+await Api(3, "DELETE notificaciones/1", 204);
+Verificar(!(await Api(3, "GET notificaciones?idUsuario=1")).Contains("SOLICITUD") &&
+    (await Api(1, "GET notificaciones")).Contains("SOLICITUD"), "Bandejas privadas");
+await Api(1, "PUT notificaciones/leidas/1", 204);
+await Api(1, "POST notificaciones/push", 400, new { endpoint = "http://localhost", auth = "a", p256dh = "b" });
+var dispositivo = new { endpoint = "https://web.push.apple.com/prueba-local",
+    auth = Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlEncode(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)),
+    p256dh = VapidHelper.GenerateVapidKeys().PublicKey };
+var claves = VapidHelper.GenerateVapidKeys();
+var transporte = new TransportePrueba();
+using (var http = new HttpClient(transporte))
+using (var push = new WebPushClient(http))
+{
+    await push.SendNotificationAsync(new PushSubscription(dispositivo.endpoint, dispositivo.p256dh, dispositivo.auth),
+        "Aviso de prueba", new VapidDetails("https://test.invalid/", claves.PublicKey, claves.PrivateKey));
+    Verificar(transporte.Firmado, "Petición Web Push cifrada y firmada sin salida a Internet");
+}
+await Api(2, "POST notificaciones/push", 204, dispositivo);
+await Api(3, "POST notificaciones/push", 409, dispositivo);
+await Api(2, "POST notificaciones/push", 204, dispositivo);
+await Api(2, "POST notificaciones/push/baja", 204, dispositivo);
+Verificar(!(await Api(2, "GET notificaciones")).Contains("endpoint"), "Alta, renovación y baja Push sin exponer claves");
 Verificar(await Api(3, todas + "?idUsuario=1") == "[]", "Privacidad frente a identidad falsificada");
 await Api(3, "GET solicitudes/1/punto", 404);
 await Api(3, aprobar + 1, 403);
@@ -98,10 +141,15 @@ Verificar(await Api(1, confirmadas) == "[]" &&
     (await Api(2, "GET viajes/reservas/2?incluirPendientes=true")).Contains("ALTERNATIVA"),
     "Propuesta pendiente sin reserva");
 await Api(2, "PUT solicitudes/aceptar-alternativa/1?idSolicitud=1");
+await Api(3, "POST solicitudes/viaje/1/espera", 204);
+await Api(3, "POST solicitudes/viaje/1/mensaje/1", 403, "Prueba");
+await Api(2, "POST solicitudes/viaje/1/mensaje/1", 204, "Prueba");
+Verificar((await Api(1, "GET notificaciones")).Contains("MENSAJE"), "Mensaje entre participantes");
 Verificar((await Api(1, confirmadas)).Contains("09:30:00") &&
     !(await Api(0, "GET viajes")).Contains("latitud"), "Confirmación y listado público");
 await Api(2, cancelar);
 await Api(2, "GET solicitudes/1/punto", 404);
+Verificar((await Api(3, "GET notificaciones")).Contains("PLAZA"), "Aviso a lista de espera");
 Verificar(await Api(1, confirmadas) == "[]", "Cancelación");
 await Api(2, pedir, 200, punto);
 await Api(1, "PUT solicitudes/2/alternativa", 200, otro);
@@ -123,18 +171,90 @@ await Api(2, "PUT solicitudes/aceptar/1");
 Verificar(await Api(1, confirmadas) == "[]" && await Api(2, "GET viajes/reservas/2") != "[]",
     "Invitación sin coordenadas");
 await Api(2, cancelar);
+await using (var sql = new SqlConnection(db))
+{
+    await sql.OpenAsync();
+    var ddl = File.ReadAllText("../../sql/005_ofertas_espera.sql").Trim()[..^2];
+    for (var i = 0; i < 2; i++) await new SqlCommand(ddl, sql).ExecuteNonQueryAsync();
+    await new SqlCommand("""
+        INSERT dbo.USUARIOSTAJAMAR (IDUSUARIO,NOMBRE) VALUES (207,'Iker'),(218,'Zaryab'),(209,'Alejandro');
+        INSERT dbo.COCHEUSUARIO VALUES (207,'2'),(207,'4');
+        INSERT dbo.VIAJES (idCoche,inicio,destino,fechaViaje,horaSalida,tipoViaje)
+        VALUES (2,'Madrid','Tajamar',GETDATE()+3,'09:00','IDA'),(3,'Madrid','Tajamar',GETDATE()+4,'09:00','IDA');
+        """, sql).ExecuteNonQueryAsync();
+    await Api(207, "POST solicitudes/invitar?idViaje=3&idInvitado=1");
+    await Api(1, "PUT solicitudes/aceptar/3");
+    await Api(218, "POST solicitudes/viaje/3/espera", 204);
+    await Api(209, "POST solicitudes/viaje/3/espera", 204);
+    await Api(1, "PUT solicitudes/cancelar/3?idPasajero=1");
+    await Api(209, "POST solicitudes/solicitar?idViaje=3", 409, punto);
+    Verificar(JsonDocument.Parse(await Api(0, "GET viajes/3")).RootElement.GetProperty("plazasDisponibles").GetInt32() == 0 &&
+        JsonDocument.Parse(await Api(218, "GET solicitudes/viaje/3")).RootElement[0].GetProperty("venceUtc").GetDateTime() > DateTime.UtcNow,
+        "Cupo público descontado y plazo recuperado");
+    await Api(209, "PUT solicitudes/aceptar/3", 404);
+    Verificar((await Api(218, "GET notificaciones")).Contains("PLAZA") &&
+        !(await Api(209, "GET notificaciones")).Contains("PLAZA"), "Primer turno exclusivo para 218");
+    await new SqlCommand("UPDATE dbo.OFERTASESPERA SET VenceUtc=DATEADD(second,-1,SYSUTCDATETIME()) WHERE IdViaje=3", sql).ExecuteNonQueryAsync();
+    await using var scope = app.Services.CreateAsyncScope();
+    var turnos = scope.ServiceProvider.GetRequiredService<TurnosEspera>();
+    await turnos.Revisar();
+    await turnos.Revisar();
+    Verificar(JsonDocument.Parse(await Api(209, "GET notificaciones")).RootElement.GetProperty("pendientes").GetInt32() == 1,
+        "Una sola oferta al siguiente tras caducidad forzada");
+    await Api(209, "PUT solicitudes/aceptar/3");
+    await Api(218, "POST solicitudes/viaje/3/espera", 204);
+    await Api(1, "POST solicitudes/viaje/3/espera", 204);
+    await Api(209, "PUT solicitudes/cancelar/3?idPasajero=209");
+    await Api(218, "PUT solicitudes/cancelar/3?idPasajero=218");
+    await Api(1, "PUT solicitudes/aceptar/3");
+    await Api(1, "PUT solicitudes/cancelar/3?idPasajero=1");
+    Verificar(true, "Rechazo del turno y aceptación del siguiente");
+    await Api(207, "POST notificaciones/push", 204, dispositivo with { endpoint = "https://web.push.apple.com/caducado" });
+    await Api(218, "POST solicitudes/solicitar?idViaje=3", 200, punto);
+    var cuenta = new SqlCommand("SELECT COUNT(*) FROM dbo.SUSCRIPCIONESPUSH WHERE IdUsuario=207", sql);
+    for (int i=0; i<40 && (int)(await cuenta.ExecuteScalarAsync())! > 0; i++) await Task.Delay(100);
+    Verificar((int)(await cuenta.ExecuteScalarAsync())! == 0, "Eliminación tras HTTP 410");
+    await Api(218, "PUT solicitudes/cancelar/3?idPasajero=218");
+    await Api(207, "POST solicitudes/invitar?idViaje=3&idInvitado=1");
+    await new SqlCommand("ALTER TABLE dbo.NOTIFICACIONES WITH NOCHECK ADD CONSTRAINT CK_PruebaAvisos CHECK (IdUsuario<>207)", sql).ExecuteNonQueryAsync();
+    await Api(1, "PUT solicitudes/aceptar/3");
+    await Api(1, "PUT solicitudes/cancelar/3?idPasajero=1");
+    await new SqlCommand("ALTER TABLE dbo.NOTIFICACIONES DROP CONSTRAINT CK_PruebaAvisos", sql).ExecuteNonQueryAsync();
+    Verificar(await Api(1, "GET viajes/reservas/1") == "[]", "Fallo SQL de avisos aislado de aceptación y cancelación");
+}
 if (args.Contains("--navegador"))
 {
+    foreach (var actor in new[] {207,218,209})
+    {
+        await Api(actor, "PUT notificaciones/leidas", 204);
+        await Api(actor, "POST notificaciones/push", 204, dispositivo with { endpoint = $"https://web.push.apple.com/{actor}" });
+    }
+    foreach (var actor in new[] { 1, 2, 3 }) await Api(actor, "PUT notificaciones/leidas", 204);
     Console.WriteLine(app.Urls.Single());
     await Task.WhenAny(Console.In.ReadLineAsync(), Task.Delay(TimeSpan.FromMinutes(3)));
 }
 await app.StopAsync();
+
+sealed class TransportePrueba : HttpMessageHandler
+{
+    public bool Firmado { get; private set; }
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken token)
+    {
+        var cuerpo = await req.Content!.ReadAsByteArrayAsync(token);
+        Firmado = req.Headers.Contains("Authorization") && cuerpo.Length > 16 &&
+            !System.Text.Encoding.UTF8.GetString(cuerpo).Contains("Aviso de prueba");
+        if (!Firmado) throw new Exception("Push sin firma");
+        Console.WriteLine("Push firmado " + req.RequestUri!.AbsolutePath);
+        return new HttpResponseMessage(req.RequestUri.AbsolutePath == "/caducado" ? HttpStatusCode.Gone : HttpStatusCode.Created);
+    }
+}
 
 sealed class Perfiles : HttpMessageHandler
 {
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken token)
     {
         var id = req.Headers.Authorization?.Parameter switch {
+            "prueba-207" => 207, "prueba-218" => 218, "prueba-209" => 209,
             "prueba-1" => 1, "prueba-2" => 2, "prueba-3" => 3, _ => 0
         };
         return Task.FromResult(new HttpResponseMessage(id == 0 ? HttpStatusCode.Unauthorized : HttpStatusCode.OK)
