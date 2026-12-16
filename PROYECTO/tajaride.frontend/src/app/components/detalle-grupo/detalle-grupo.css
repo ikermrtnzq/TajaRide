@@ -1,54 +1,300 @@
+/* CONTENEDOR */
+
 .detalle-grupo-container {
-    max-width: 700px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: 30px 24px;
+    color: #293d32;
 }
 
-.lista-integrantes {
+/* BOTÓN VOLVER */
+
+.detalle-grupo-container > .btn-outline-secondary {
+    border-color: #d5dfd8;
+    color: #52665a;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.detalle-grupo-container > .btn-outline-secondary:hover {
+    background: #edf3ee;
+    border-color: #c4d5c8;
+    color: #28543e;
+}
+
+/* TARJETA PRINCIPAL */
+
+.taja-card {
+    overflow: hidden;
+    border: 1px solid #e1e9e3;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(32, 65, 44, 0.05);
+}
+
+.taja-card .card-header {
+    border-bottom: 1px solid #edf1ed;
+    padding: 25px;
+}
+
+.taja-card .card-body {
+    padding: 25px;
+}
+
+/* CABECERA DEL GRUPO */
+
+.taja-card .card-header .text-uppercase {
+    color: #568269 !important;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.taja-card h2 {
+    color: #244b36;
+    font-size: 26px;
+    font-weight: 650;
+}
+
+.taja-card h5 {
+    color: #28543e;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.taja-card .text-muted {
+    color: #78857d !important;
+    font-size: 13px;
+}
+
+.taja-card .text-muted strong {
+    color: #40564a;
+}
+
+/* PLAZAS */
+
+.taja-card .fs-3 {
+    font-size: 27px !important;
+}
+
+.taja-card .text-success {
+    color: #347451 !important;
+}
+
+.taja-card .text-danger {
+    color: #a64c45 !important;
+}
+
+/* LISTA DE INTEGRANTES */
+
+.lista-integrantes,
+.lista-solicitudes {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 10px;
 }
 
 .integrante-item {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: #f8fafc;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e7ede8;
+    border-radius: 8px;
+    background: #fafcfa;
 }
 
-.integrante-item .avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    overflow: hidden;
+.avatar {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e2e8f0;
-    color: #64748b;
-    font-size: 1.2rem;
     flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e8f1ea;
+    color: #347451;
+    font-size: 21px;
 }
 
-.integrante-item .avatar img {
+.avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.integrante-item .info {
-    flex: 1;
+.info {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    flex: 1;
+    gap: 6px;
 }
 
-.integrante-item .info .nombre {
-    font-weight: 600;
-    color: #1e293b;
+.nombre {
+    color: #344b3b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* INSIGNIAS */
+
+.integrante-item .badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.integrante-item .badge.bg-primary {
+    background: #e8f1ea !important;
+    color: #347451 !important;
+}
+
+.integrante-item .badge.bg-success {
+    background: #347451 !important;
+}
+
+/* SOLICITUDES */
+
+.lista-solicitudes .integrante-item {
+    background: #fff;
+}
+
+.lista-solicitudes .btn {
+    font-size: 13px;
+}
+
+/* BOTONES */
+
+.detalle-grupo-container .btn {
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.detalle-grupo-container .btn-success {
+    border-color: #347451;
+    background: #347451;
+}
+
+.detalle-grupo-container .btn-success:hover {
+    border-color: #285d40;
+    background: #285d40;
+}
+
+.detalle-grupo-container .btn-outline-danger {
+    border-color: #d7a09b;
+    color: #a64c45;
+}
+
+.detalle-grupo-container .btn-outline-danger:hover {
+    border-color: #a64c45;
+    background: #a64c45;
+    color: #fff;
+}
+
+.detalle-grupo-container .btn-warning,
+.detalle-grupo-container .btn-warning:disabled {
+    border-color: #ead9a5;
+    background: #f7f0dc;
+    color: #806b35;
+    opacity: 1;
+}
+
+/* SEPARADORES */
+
+.taja-card hr {
+    border-color: #e7ede8;
+    opacity: 1;
+}
+
+/* ALERTAS */
+
+.detalle-grupo-container .alert {
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.detalle-grupo-container .alert-danger {
+    border-color: #f1d0cd;
+    background: #fff0ef;
+    color: #a33d36;
+}
+
+.detalle-grupo-container .alert-success {
+    border-color: #d2e8d8;
+    background: #edf7f0;
+    color: #326348;
+}
+
+.detalle-grupo-container .alert-info {
+    border-color: #d8e8e4;
+    background: #f0f7f5;
+    color: #426d60;
+}
+
+/* CARGANDO */
+
+.detalle-grupo-container .spinner-border {
+    color: #347451 !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .detalle-grupo-container {
+        padding: 22px 15px;
+    }
+
+    .taja-card .card-header,
+    .taja-card .card-body {
+        padding: 18px;
+    }
+
+    .taja-card h2 {
+        font-size: 22px;
+    }
+
+    .integrante-item {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 520px) {
+    .taja-card .card-header .d-flex {
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .taja-card .card-header .text-end {
+        flex-shrink: 0;
+    }
+
+    .taja-card .fs-3 {
+        font-size: 22px !important;
+    }
+
+    .lista-solicitudes .integrante-item {
+        align-items: flex-start !important;
+        flex-direction: column;
+    }
+
+    .lista-solicitudes .integrante-item > .d-flex:last-child {
+        width: 100%;
+    }
+
+    .lista-solicitudes .integrante-item button {
+        flex: 1;
+    }
+
+    .detalle-grupo-container .card-body > .d-flex.gap-3 {
+        flex-direction: column;
+        gap: 10px !important;
+    }
+
+    .detalle-grupo-container .card-body > .d-flex.gap-3 button {
+        width: 100%;
+    }
 }
