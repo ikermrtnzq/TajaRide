@@ -329,7 +329,7 @@ GO
  
 /* Insert de los coches de los usuarios */
 INSERT INTO [dbo].[COCHEUSUARIO]
-    ([idUsuario], [capacidad])f
+    ([idUsuario], [capacidad])
 VALUES
     (193, '4'),
     (194, '5'),
@@ -347,15 +347,4 @@ VALUES
 (2, 'Tajamar', 'Getafe', '2026-12-04', '15:00:00', 'VUELTA', N'Viaje de vuelta después de clase'),
 (3, 'Madrid', 'Tajamar', '2026-12-04', '09:00:00', 'IDA', N'Prueba del sistema de reservas'),
 (4, 'Galapagar', 'Tajamar', '2026-12-04', '03:25:00', 'IDA', N'Prueba de Zaryab');
-GO
-
-CREATE TABLE [dbo].[MIEMBROSGRUPO] (
-    [idMiembro] INT IDENTITY(1,1) NOT NULL,
-    [idGrupo] INT NOT NULL,
-    [idUsuario] INT NOT NULL,
-    [estado] VARCHAR(20) NOT NULL DEFAULT 'ACEPTADO',
-    CONSTRAINT [PK_MIEMBROSGRUPO] PRIMARY KEY ([idMiembro]),
-    CONSTRAINT [UQ_MIEMBROSGRUPO_GRUPO_USUARIO] UNIQUE ([idGrupo], [idUsuario]),
-    CONSTRAINT [CK_MIEMBROSGRUPO_ESTADO] CHECK ([estado] IN ('PENDIENTE', 'ACEPTADO'))
-);
 GO
