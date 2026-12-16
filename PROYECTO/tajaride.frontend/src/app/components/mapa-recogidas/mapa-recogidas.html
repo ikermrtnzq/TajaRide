@@ -1,0 +1,19 @@
+@if (editable) {
+  <button type="button" class="btn btn-outline-success mb-2"
+    [disabled]="buscando() || !listo()" (click)="localizar()">
+    <i class="bi bi-crosshair me-1"></i>
+    {{ buscando() ? 'Buscando…' : 'Usar mi ubicación' }}
+  </button>
+  <small class="d-block mb-2">Pulsa en el mapa y arrastra el marcador para ajustar la recogida.</small>
+}
+@if (error()) { <p role="alert" class="text-danger">{{ error() }}</p> }
+<div #mapa class="mapa" aria-label="Mapa de recogidas">
+  @if (!listo() && !error()) { <span role="status">Cargando mapa…</span> }
+</div>
+@if (!editable) {
+  <div class="leyenda">
+    <span><i class="bi bi-circle-fill text-success"></i> Confirmada</span>
+    <span><i class="bi bi-circle-fill" style="color:#dc6803"></i> Pendiente</span>
+    <span><i class="bi bi-circle-fill text-primary"></i> Alternativa</span>
+  </div>
+}

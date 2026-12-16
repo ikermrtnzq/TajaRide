@@ -11,16 +11,13 @@ import { CrearEvento } from './components/crear-evento/crear-evento';
 import { ServiceViajes } from './services/viajes.service';
 import { provideHttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { MapaRecogidas } from './components/mapa-recogidas/mapa-recogidas';
+import { EditorRecogida } from './components/editor-recogida/editor-recogida';
 import { ListaGrupos } from './components/lista-grupos/lista-grupos';
 import { DetalleGrupo } from './components/detalle-grupo/detalle-grupo';
 import { GruposService } from './services/grupos.service';
 import { SesionUsuarioService } from './services/sesion-usuario.service';
 
-@NgModule({
-  declarations: [App, Inicio, Footer, Menu, Eventos, CrearEvento, ListaGrupos, DetalleGrupo],
-  imports: [BrowserModule, AppRoutingModule, FormsModule, HttpClientModule],
-  providers: [ServiceEventos, GruposService, SesionUsuarioService],
 import { Login } from './components/login/login';
 import { AuthService } from './services/auth.service';
 import { Perfil } from './components/perfil/perfil';
@@ -38,10 +35,14 @@ import { ComoFunciona } from './components/como-funciona/como-funciona';
     Login,
     Perfil,
     Viajes,
+    MapaRecogidas,
+    EditorRecogida,
+    ListaGrupos,
+    DetalleGrupo,
     ComoFunciona,
   ],
   imports: [BrowserModule, AppRoutingModule, FormsModule],
-  providers: [ServiceEventos, AuthService, ServiceViajes, provideHttpClient()],
+  providers: [ServiceEventos, AuthService, ServiceViajes, GruposService, SesionUsuarioService, provideHttpClient()],
   bootstrap: [App],
 })
 export class AppModule {}

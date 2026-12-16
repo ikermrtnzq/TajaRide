@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using TajaRide.Api.Models.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TajaRide.Api.Data;
@@ -5,6 +8,8 @@ using TajaRide.Api.Models;
 
 namespace TajaRide.Api.Controllers
 {
+    [Authorize]
+    [ResponseCache(NoStore = true)]
     [ApiController]
     [Route("api/[controller]")]
     public class SolicitudesController : ControllerBase
@@ -16,9 +21,27 @@ namespace TajaRide.Api.Controllers
             _context = context;
         }
 
+        private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        [HttpGet("{idSolicitud:int}/punto")]
+        public async Task<IActionResult> GetPunto(int idSolicitud)
+        {
+            var actor = Actor;
+            var punto = await (
+                from s in _context.Solicitudes
+                join v in _context.Viajes on s.IdViaje equals v.IdViaje
+                join c in _context.Coches on v.IdCoche equals c.IdCoche
+                where s.IdSolicitud == idSolicitud && s.EstadoSolicitud != "CANCELADA"
+                    && (s.IdUsuario == actor || c.IdUsuario == actor)
+                select s.Punto
+            ).SingleOrDefaultAsync();
+
+            return punto == null ? NotFound() : Ok(punto);
+        }
+
         [HttpGet("viaje/{idViaje}")]
         public async Task<IActionResult> GetSolicitudes(
-            int idViaje, int idUsuario)
+            int idViaje, bool soloConfirmadas = false)
         {
             var viaje = await _context.Viajes.FindAsync(idViaje);
 
@@ -31,7 +54,12 @@ namespace TajaRide.Api.Controllers
                 return NotFound("El coche no existe");
 
             var consulta = _context.Solicitudes
-                .Where(s => s.IdViaje == idViaje);
+                .Where(s => s.IdViaje == idViaje && s.EstadoSolicitud != "CANCELADA");
+
+            if (soloConfirmadas)
+                consulta = consulta.Where(s => s.EstadoSolicitud == "ACEPTADA" && s.Punto != null);
+
+            var idUsuario = Actor;
 
             if (coche.IdUsuario != idUsuario)
             {
@@ -43,6 +71,7 @@ namespace TajaRide.Api.Controllers
                 from s in consulta
                 join u in _context.Usuarios
                     on s.IdUsuario equals u.IdUsuario
+                orderby s.Punto == null || s.Punto.HoraRecogida == null, s.Punto!.HoraRecogida, s.IdSolicitud
                 select new
                 {
                     s.IdSolicitud,
@@ -53,6 +82,7 @@ namespace TajaRide.Api.Controllers
                     u.Imagen,
                     s.EstadoSolicitud,
                     s.TipoSolicitud,
+                    s.Punto,
                     s.MensajeSolicitud
                 }
             ).ToListAsync();
@@ -63,26 +93,19 @@ namespace TajaRide.Api.Controllers
         [HttpPost("solicitar")]
         public async Task<IActionResult> SolicitarPlaza(
             int idViaje,
-            int idUsuario,
-            string? mensaje)
+            [FromBody] SolicitarPlazaDto datos)
         {
-            return await CrearSolicitud(
-                idViaje,
-                idUsuario,
-                idUsuario,
-                false,
-                mensaje);
+            return await CrearSolicitud(idViaje, Actor, Actor, false, datos);
         }
 
         [HttpPost("invitar")]
         public async Task<IActionResult> InvitarUsuario(
             int idViaje,
-            int idConductor,
             int idInvitado)
         {
             return await CrearSolicitud(
                 idViaje,
-                idConductor,
+                Actor,
                 idInvitado,
                 true,
                 null);
@@ -93,7 +116,7 @@ namespace TajaRide.Api.Controllers
             int idActor,
             int idPasajero,
             bool invitacion,
-            string? mensaje)
+            SolicitarPlazaDto? datos)
         {
             using var transaccion =
                 await _context.Database.BeginTransactionAsync();
@@ -129,12 +152,6 @@ namespace TajaRide.Api.Controllers
 
             if (!existeUsuario)
                 return BadRequest("El usuario no existe");
-
-            if (mensaje != null && mensaje.Length > 255)
-            {
-                return BadRequest(
-                    "El mensaje supera los 255 caracteres");
-            }
 
             if (await PlazasLibres(viaje) == 0)
             {
@@ -173,8 +190,14 @@ namespace TajaRide.Api.Controllers
                 TipoSolicitud = invitacion
                     ? "INVITACION"
                     : "SOLICITUD",
-                MensajeSolicitud = mensaje?.Trim()
+                MensajeSolicitud = datos?.Mensaje?.Trim()
             };
+
+            if (datos != null)
+            {
+                solicitud.Punto = new PuntoRecogida();
+                datos.Aplicar(solicitud.Punto, "PASAJERO");
+            }
 
             _context.Solicitudes.Add(solicitud);
 
@@ -185,36 +208,57 @@ namespace TajaRide.Api.Controllers
             return Ok(solicitud);
         }
 
+        [HttpPut("{idSolicitud:int}/alternativa")]
+        public async Task<IActionResult> Proponer(int idSolicitud, PuntoRecogidaDto datos)
+        {
+            using var transaccion = await _context.Database.BeginTransactionAsync();
+            var idViaje = await _context.Solicitudes.Where(s => s.IdSolicitud == idSolicitud)
+                .Select(s => s.IdViaje).SingleOrDefaultAsync();
+            var viaje = await BloquearViaje(idViaje);
+            if (viaje == null) return NotFound();
+            var coche = await _context.Coches.FindAsync(viaje.IdCoche);
+            if (coche?.IdUsuario != Actor) return Forbid();
+            if (ViajePasado(viaje)) return BadRequest("El viaje ya ha salido");
+            if (await PlazasLibres(viaje) == 0) return Conflict("El viaje está completo");
+
+            var solicitud = await _context.Solicitudes.Include(s => s.Punto)
+                .SingleAsync(s => s.IdSolicitud == idSolicitud);
+            if (solicitud.EstadoSolicitud != "PENDIENTE" ||
+                solicitud.TipoSolicitud != "SOLICITUD" || solicitud.Punto?.PropuestoPor == "CONDUCTOR")
+                return Conflict("La solicitud ya no admite otra propuesta");
+
+            solicitud.Punto ??= new PuntoRecogida();
+            datos.Aplicar(solicitud.Punto, "CONDUCTOR");
+            await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+            return Ok(solicitud.Punto);
+        }
+
         [HttpPut("aprobar/{idViaje}")]
         public async Task<IActionResult> AprobarSolicitud(
             int idViaje,
-            int idConductor,
-            int idPasajero)
+            int idPasajero, int idSolicitud)
         {
-            return await ConfirmarReserva(
-                idViaje,
-                idConductor,
-                idPasajero,
-                "SOLICITUD");
+            return await ConfirmarReserva(idViaje, Actor, idPasajero, "SOLICITUD", idSolicitud);
         }
 
         [HttpPut("aceptar/{idViaje}")]
-        public async Task<IActionResult> AceptarInvitacion(
-            int idViaje,
-            int idUsuario)
+        public async Task<IActionResult> AceptarInvitacion(int idViaje)
         {
-            return await ConfirmarReserva(
-                idViaje,
-                idUsuario,
-                idUsuario,
-                "INVITACION");
+            return await ConfirmarReserva(idViaje, Actor, Actor, "INVITACION");
+        }
+
+        [HttpPut("aceptar-alternativa/{idViaje}")]
+        public async Task<IActionResult> AceptarAlternativa(int idViaje, int idSolicitud)
+        {
+            return await ConfirmarReserva(idViaje, Actor, Actor, "SOLICITUD", idSolicitud, true);
         }
 
         private async Task<IActionResult> ConfirmarReserva(
             int idViaje,
             int idActor,
             int idPasajero,
-            string tipoSolicitud)
+            string tipoSolicitud, int? idSolicitud = null, bool alternativa = false)
         {
             using var transaccion =
                 await _context.Database.BeginTransactionAsync();
@@ -233,7 +277,7 @@ namespace TajaRide.Api.Controllers
             if (coche == null)
                 return NotFound("El coche no existe");
 
-            if (tipoSolicitud == "SOLICITUD" &&
+            if (!alternativa && tipoSolicitud == "SOLICITUD" &&
                 coche.IdUsuario != idActor)
             {
                 return StatusCode(403,
@@ -253,8 +297,9 @@ namespace TajaRide.Api.Controllers
                     "El conductor no puede reservar su propio viaje");
             }
 
-            var solicitud = await _context.Solicitudes
+            var solicitud = await _context.Solicitudes.Include(s => s.Punto)
                 .FirstOrDefaultAsync(s =>
+                    (!idSolicitud.HasValue || s.IdSolicitud == idSolicitud) &&
                     s.IdViaje == idViaje &&
                     s.IdUsuario == idPasajero &&
                     s.TipoSolicitud == tipoSolicitud &&
@@ -265,6 +310,9 @@ namespace TajaRide.Api.Controllers
                 return NotFound(
                     "No existe una solicitud o invitación pendiente");
             }
+
+            if ((solicitud.Punto?.PropuestoPor == "CONDUCTOR") != alternativa)
+                return Conflict("La propuesta no corresponde a esta acción");
 
             bool existeReserva = await _context.Pasajeros
                 .AnyAsync(p =>
@@ -306,8 +354,7 @@ namespace TajaRide.Api.Controllers
         [HttpPut("cancelar/{idViaje}")]
         public async Task<IActionResult> CancelarReserva(
             int idViaje,
-            int idUsuario,
-            int idPasajero)
+            int idPasajero, int? idSolicitud = null, bool soloPendiente = false)
         {
             using var transaccion =
                 await _context.Database.BeginTransactionAsync();
@@ -323,6 +370,7 @@ namespace TajaRide.Api.Controllers
             if (coche == null)
                 return NotFound("El coche no existe");
 
+            var idUsuario = Actor;
             if (idUsuario != idPasajero &&
                 idUsuario != coche.IdUsuario)
             {
@@ -347,6 +395,12 @@ namespace TajaRide.Api.Controllers
                 return NotFound(
                     "No existe ninguna reserva o solicitud activa");
             }
+
+            if (idSolicitud.HasValue && !solicitudes.Any(s => s.IdSolicitud == idSolicitud))
+                return Conflict("La solicitud ha cambiado");
+
+            if (soloPendiente && (pasajero != null || solicitudes.Any(s => s.EstadoSolicitud != "PENDIENTE")))
+                return Conflict("La solicitud ya no está pendiente");
 
             foreach (var solicitud in solicitudes)
             {
@@ -373,7 +427,7 @@ namespace TajaRide.Api.Controllers
             if (!viaje.FechaViaje.HasValue ||
                 !viaje.HoraSalida.HasValue)
             {
-                return false;
+                return true;
             }
 
             DateTime salida = viaje.FechaViaje.Value.Date

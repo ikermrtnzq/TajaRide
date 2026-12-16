@@ -1,0 +1,20 @@
+IF OBJECT_ID(N'dbo.PUNTOSRECOGIDA', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.PUNTOSRECOGIDA (
+        idSolicitud INT NOT NULL,
+        latitud DECIMAL(9,6) NOT NULL,
+        longitud DECIMAL(9,6) NOT NULL,
+        puntoEncuentro NVARCHAR(255) NULL,
+        horaRecogida TIME(0) NULL,
+        observacionesRecogida NVARCHAR(500) NULL,
+        propuestoPor VARCHAR(10) NOT NULL
+            CONSTRAINT DF_PUNTOSRECOGIDA_propuestoPor DEFAULT 'PASAJERO',
+        CONSTRAINT PK_PUNTOSRECOGIDA PRIMARY KEY (idSolicitud),
+        CONSTRAINT FK_PUNTOSRECOGIDA_SOLICITUDES FOREIGN KEY (idSolicitud)
+            REFERENCES dbo.SOLICITUDES(idSolicitud) ON DELETE CASCADE,
+        CONSTRAINT CK_PUNTOSRECOGIDA_latitud CHECK (latitud BETWEEN -90 AND 90),
+        CONSTRAINT CK_PUNTOSRECOGIDA_longitud CHECK (longitud BETWEEN -180 AND 180),
+        CONSTRAINT CK_PUNTOSRECOGIDA_propuestoPor CHECK (propuestoPor IN ('PASAJERO', 'CONDUCTOR'))
+    );
+END;
+GO

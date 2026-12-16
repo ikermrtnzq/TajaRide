@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Viaje, Pasajero, Solicitud, NuevoViaje } from '../../models/Viaje';
+import { Viaje, Pasajero, Solicitud, NuevoViaje, Punto } from '../../models/Viaje';
 import { AuthService } from '../../services/auth.service';
 import { ServiceViajes } from '../../services/viajes.service';
 
@@ -10,7 +10,9 @@ import { ServiceViajes } from '../../services/viajes.service';
   templateUrl: './viajes.html',
   styleUrl: './viajes.css'
 })
-export class Viajes implements OnInit {
+export class Viajes implements OnInit, OnDestroy {
+
+  private readonly falloCarga = 'No se pudieron cargar los viajes. Comprueba la API y su conexión con SQL Server y pulsa Actualizar.';
 
   idUsuario = 0;
   conductor = '';
@@ -21,7 +23,11 @@ export class Viajes implements OnInit {
 
   viajes: Viaje[] = [];
   pasajeros: Pasajero[] = [];
-  pendientes: Solicitud[] = [];
+  solicitudes: Solicitud[] = [];
+  editando: number | null = null;
+  private intervalo?: number;
+  private destruido = false;
+  private refrescando?: Promise<void>;
 
   capacidad = 4;
   capacidades = [2, 3, 4];
@@ -29,8 +35,6 @@ export class Viajes implements OnInit {
   nuevo = this.formularioVacio();
 
   detalle: Viaje | null = null;
-
-  mensaje = '';
 
   origen = '';
   destino = '';
@@ -50,7 +54,7 @@ export class Viajes implements OnInit {
   paginaActual = 1;
   viajesPorPagina = 6;
 
-  private reservas = new Set<number>();
+  private reservas = new Map<number, string>();
 
   constructor(
     private api: ServiceViajes,
@@ -83,8 +87,28 @@ export class Viajes implements OnInit {
       ].filter(Boolean).join(' ');
 
       await this.cargarLista();
-
     });
+    if (this.idUsuario && !this.destruido) {
+      this.intervalo = window.setInterval(() => this.refrescar(), 30000);
+    }
+  }
+
+  ngOnDestroy() {
+    this.destruido = true;
+    window.clearInterval(this.intervalo);
+  }
+
+  @HostListener('document:visibilitychange')
+  refrescar() {
+    if (document.hidden || !this.idUsuario || this.cargando || this.refrescando) return;
+    const fallo = this.falloCarga;
+    this.refrescando = this.cargarLista()
+      .then(() => { if (this.error === fallo) this.error = ''; })
+      .catch(() => { this.error = fallo; })
+      .finally(() => {
+        this.refrescando = undefined;
+        if (!this.destruido) this.cdr.markForCheck();
+      });
   }
 
   private async ejecutar(
@@ -101,7 +125,8 @@ export class Viajes implements OnInit {
 
     try {
 
-      await accion();
+      if (this.refrescando) await this.refrescando;
+      if (!this.destruido) await accion();
 
     } catch (e) {
 
@@ -112,7 +137,9 @@ export class Viajes implements OnInit {
 
       } else if (e instanceof HttpErrorResponse) {
 
-        if (e.status === 401) {
+        if (e.url?.endsWith('/api/viajes') && (e.status === 0 || e.status >= 500)) {
+          this.error = this.falloCarga;
+        } else if (e.status === 401) {
 
           this.error =
             'Tu sesión ha caducado. Vuelve a iniciar sesión.';
@@ -150,7 +177,7 @@ export class Viajes implements OnInit {
     } finally {
 
       this.cargando = false;
-      this.cdr.markForCheck();
+      if (!this.destruido) this.cdr.markForCheck();
 
     }
   }
@@ -162,9 +189,12 @@ export class Viajes implements OnInit {
       this.api.getMisReservas(this.idUsuario)
     ]);
 
-    this.reservas = new Set(
-      reservas.map(v => v.idViaje)
-    );
+    this.reservas = new Map(reservas.map(v => [v.idViaje, v.estadoReserva ?? 'ACEPTADA']));
+    if (this.detalle && !this.destruido) {
+      const actual = viajes.find(v => v.idViaje === this.detalle?.idViaje);
+      if (actual) await this.cargarDetalle(actual, true);
+      else this.cerrarDetalle();
+    }
 
     this.viajes = viajes.sort((a, b) => {
 
@@ -345,7 +375,7 @@ export class Viajes implements OnInit {
   pasado(v: Viaje): boolean {
 
     if (!v.fechaViaje || !v.horaSalida) {
-      return false;
+      return true;
     }
 
     const fechaHora =
@@ -406,6 +436,15 @@ export class Viajes implements OnInit {
 
   }
 
+  estado(viaje: Viaje): string {
+    switch (this.reservas.get(viaje.idViaje)) {
+      case 'ALTERNATIVA': return 'Propuesta por responder';
+      case 'INVITACION': return 'Invitación pendiente';
+      case 'SOLICITUD': return 'Solicitud pendiente';
+      default: return 'Reserva confirmada';
+    }
+  }
+
   tieneReserva(viaje: Viaje): boolean {
 
     return this.reservas.has(viaje.idViaje);
@@ -449,7 +488,7 @@ export class Viajes implements OnInit {
 
     this.error = '';
     this.aviso = '';
-    this.mensaje = '';
+
 
   }
 
@@ -560,219 +599,118 @@ export class Viajes implements OnInit {
 
   }
 
-  private async cargarDetalle(id: number): Promise<void> {
-
-    const [viaje, pasajeros, solicitudes] =
-      await Promise.all([
-
-        this.api.findViaje(id),
-
-        this.api.getPasajeros(id),
-
-        this.api.getSolicitudes(id, this.idUsuario)
-
-      ]);
-
+  private async cargarDetalle(viaje: Viaje, refresco = false) {
+    const id = viaje.idViaje;
+    const [pasajeros, solicitudes] = await Promise.all([
+      this.api.getPasajeros(id), this.api.getSolicitudes(id)
+    ]);
+    if (this.destruido || (refresco && this.detalle?.idViaje !== id)) return;
     this.detalle = viaje;
-
     this.pasajeros = pasajeros;
-
-    this.pendientes = solicitudes.filter(
-      s => s.estadoSolicitud === 'PENDIENTE'
-    );
-
-    this.viajes = this.viajes.map(v =>
-      v.idViaje === id ? viaje : v
-    );
-
+    this.solicitudes = solicitudes;
+    if (!this.solicitudesPendientes.some(s => s.idSolicitud === this.editando &&
+        s.punto?.propuestoPor !== 'CONDUCTOR')) this.editando = null;
   }
 
-  verDetalle(
-    id: number,
-    ventana: HTMLDialogElement
-  ) {
+  cerrarDetalle() {
+    this.detalle = null;
+    this.pasajeros = [];
+    this.solicitudes = [];
+    this.editando = null;
+  }
 
+  verDetalle(id: number, ventana: HTMLDialogElement) {
     return this.ejecutar(async () => {
-
-      this.mensaje = '';
-
-      await this.cargarDetalle(id);
-
+      const viaje = await this.api.findViaje(id);
+      await this.cargarDetalle(viaje);
+      if (this.destruido) return;
+      this.viajes = this.viajes.map(v => v.idViaje === id ? viaje : v);
       this.cdr.detectChanges();
-
       ventana.showModal();
-
     });
-
   }
 
-  get miSolicitud(): Solicitud | undefined {
-
-    return this.pendientes.find(
-      s => s.idUsuario === this.idUsuario
-    );
-
+  solicitudDe(id: number) {
+    return this.solicitudes.find(s => s.idUsuario === id);
   }
 
-  get confirmado(): boolean {
-
-    return this.pasajeros.some(
-      p => p.idUsuario === this.idUsuario
-    );
-
+  get miSolicitud() {
+    return this.solicitudDe(this.idUsuario);
   }
 
-  get solicitudesPendientes(): Solicitud[] {
-
-    return this.pendientes.filter(
-      s => s.tipoSolicitud === 'SOLICITUD'
-    );
-
+  get confirmado() {
+    return this.pasajeros.some(p => p.idUsuario === this.idUsuario);
   }
 
-  get invitacionesPendientes(): Solicitud[] {
-
-    return this.pendientes.filter(
-      s => s.tipoSolicitud === 'INVITACION'
-    );
-
+  get solicitudesPendientes() {
+    return this.solicitudes.filter(s => s.estadoSolicitud === 'PENDIENTE' &&
+      s.tipoSolicitud === 'SOLICITUD');
   }
 
-  private cambiarReserva(
-    id: number,
-    peticion: () => Promise<unknown>,
-    aviso: string
-  ) {
+  get invitacionesPendientes() {
+    return this.solicitudes.filter(s => s.estadoSolicitud === 'PENDIENTE' &&
+      s.tipoSolicitud === 'INVITACION');
+  }
 
+  get hayPuntos() {
+    return this.solicitudes.some(s => s.punto);
+  }
+
+  comoLlegar(p: Punto) {
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + p.latitud + ',' + p.longitud;
+  }
+
+  ruta(v: Viaje) {
+    const paradas = this.solicitudes
+      .filter(s => s.estadoSolicitud === 'ACEPTADA' && s.punto)
+      .sort((a, b) => (a.punto!.horaRecogida ?? '99').localeCompare(b.punto!.horaRecogida ?? '99'))
+      .map(s => s.punto!.latitud + ',' + s.punto!.longitud);
+    const params = new URLSearchParams({ api: '1', destination: v.destino, travelmode: 'driving' });
+    if (paradas.length) params.set('waypoints', paradas.join('|'));
+    return 'https://www.google.com/maps/dir/?' + params;
+  }
+
+  private cambiarReserva(peticion: () => Promise<unknown>, aviso: string) {
     return this.ejecutar(async () => {
-
       await peticion();
-
       this.aviso = aviso;
-
-      this.mensaje = '';
-
-      await this.cargarDetalle(id);
-
+      this.editando = null;
       await this.cargarLista();
-
     });
-
   }
 
-  solicitar(id: number) {
-
+  solicitar(id: number, datos: { punto: Punto; mensaje: string }) {
     return this.cambiarReserva(
-
-      id,
-
-      () => this.api.solicitarPlaza(
-        id,
-        this.idUsuario,
-        this.mensaje.trim()
-      ),
-
+      () => this.api.solicitarPlaza(id, datos.punto, datos.mensaje),
       'Solicitud enviada al conductor.'
-
     );
-
   }
 
-  aprobar(id: number, idPasajero: number) {
-
-    return this.cambiarReserva(
-
-      id,
-
-      () => this.api.aprobarSolicitud(
-        id,
-        this.idUsuario,
-        idPasajero
-      ),
-
-      'Solicitud aceptada. Plaza confirmada.'
-
-    );
-
+  aprobar(s: Solicitud) {
+    return this.cambiarReserva(() => this.api.aprobarSolicitud(s), 'Plaza confirmada.');
   }
 
-  rechazar(id: number, idPasajero: number) {
+  proponer(s: Solicitud, punto: Punto) {
+    return this.cambiarReserva(() => this.api.proponer(s.idSolicitud, punto),
+      'Propuesta enviada. El pasajero debe responder.');
+  }
 
-    if (!confirm('¿Quieres rechazar esta solicitud?')) {
-      return;
-    }
-
-    return this.cambiarReserva(
-
-      id,
-
-      () => this.api.cancelarReserva(
-        id,
-        this.idUsuario,
-        idPasajero
-      ),
-
-      'Solicitud rechazada.'
-
-    );
-
+  aceptarAlternativa(s: Solicitud) {
+    return this.cambiarReserva(() => this.api.aceptarAlternativa(s), 'Plaza confirmada.');
   }
 
   invitar(id: number, idInvitado: number) {
-
-    return this.cambiarReserva(
-
-      id,
-
-      () => this.api.invitarUsuario(
-        id,
-        this.idUsuario,
-        idInvitado
-      ),
-
-      'Invitación enviada correctamente.'
-
-    );
-
+    return this.cambiarReserva(() => this.api.invitarUsuario(id, idInvitado), 'Invitación enviada.');
   }
 
   aceptar(id: number) {
-
-    return this.cambiarReserva(
-
-      id,
-
-      () => this.api.aceptarInvitacion(
-        id,
-        this.idUsuario
-      ),
-
-      'Reserva confirmada correctamente.'
-
-    );
-
+    return this.cambiarReserva(() => this.api.aceptarInvitacion(id), 'Reserva confirmada.');
   }
 
-  cancelar(id: number, idPasajero: number) {
-
-    if (!confirm('¿Confirmas la cancelación?')) {
-      return;
-    }
-
-    return this.cambiarReserva(
-
-      id,
-
-      () => this.api.cancelarReserva(
-        id,
-        this.idUsuario,
-        idPasajero
-      ),
-
-      'Cancelación realizada correctamente.'
-
-    );
-
+  cancelar(id: number, idPasajero: number, rechazo = false) {
+    if (!confirm(rechazo ? '¿Confirmas el rechazo?' : '¿Confirmas la cancelación?')) return;
+    const solicitud = this.solicitudDe(idPasajero);
+    return this.cambiarReserva(() => this.api.cancelarReserva(id, idPasajero, solicitud),
+      rechazo ? 'Solicitud rechazada.' : 'Cancelación realizada correctamente.');
   }
-
-} 
+}

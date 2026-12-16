@@ -8,6 +8,7 @@ import {
   Coche,
   Pasajero,
   Solicitud,
+  Punto,
   NuevoViaje
 } from '../models/Viaje';
 
@@ -16,12 +17,19 @@ export class ServiceViajes {
 
   constructor(private _http: HttpClient) {}
 
+  private get sesion() {
+    return {
+      headers: { Authorization: 'Bearer ' + sessionStorage.getItem('token') },
+      timeout: 20000
+    };
+  }
+
   getViajes(): Promise<Viaje[]> {
 
     let request = 'api/viajes';
 
     return firstValueFrom(
-      this._http.get<Viaje[]>(environment.url + request)
+      this._http.get<Viaje[]>(environment.url + request, { timeout: 8000 })
     );
   }
 
@@ -68,16 +76,16 @@ export class ServiceViajes {
     let request = 'api/viajes/usuario/' + idUsuario;
 
     return firstValueFrom(
-      this._http.get<Viaje[]>(environment.url + request)
+      this._http.get<Viaje[]>(environment.url + request, this.sesion)
     );
   }
 
   getMisReservas(idUsuario: number): Promise<Viaje[]> {
 
-    let request = 'api/viajes/reservas/' + idUsuario;
+    let request = 'api/viajes/reservas/' + idUsuario + '?incluirPendientes=true';
 
     return firstValueFrom(
-      this._http.get<Viaje[]>(environment.url + request)
+      this._http.get<Viaje[]>(environment.url + request, this.sesion)
     );
   }
 
@@ -129,7 +137,7 @@ export class ServiceViajes {
       this._http.post(
         environment.url + request,
         viaje,
-        { params: params }
+        { ...this.sesion, params }
       )
     );
   }
@@ -139,130 +147,63 @@ export class ServiceViajes {
     let request = 'api/viajes/' + idViaje + '/pasajeros';
 
     return firstValueFrom(
-      this._http.get<Pasajero[]>(environment.url + request)
+      this._http.get<Pasajero[]>(environment.url + request, this.sesion)
     );
   }
 
-  getSolicitudes(
-    idViaje: number,
-    idUsuario: number
-  ): Promise<Solicitud[]> {
-
-    let request = 'api/solicitudes/viaje/' + idViaje;
-
-    let params = new HttpParams()
-      .set('idUsuario', idUsuario);
-
-    return firstValueFrom(
-      this._http.get<Solicitud[]>(
-        environment.url + request,
-        { params: params }
-      )
-    );
+  getSolicitudes(idViaje: number): Promise<Solicitud[]> {
+    return firstValueFrom(this._http.get<Solicitud[]>(
+      environment.url + 'api/solicitudes/viaje/' + idViaje, this.sesion
+    ));
   }
 
-  solicitarPlaza(
-    idViaje: number,
-    idUsuario: number,
-    mensaje: string
-  ) {
-
-    let request = 'api/solicitudes/solicitar';
-
-    let params = new HttpParams()
-      .set('idViaje', idViaje)
-      .set('idUsuario', idUsuario)
-      .set('mensaje', mensaje.trim());
-
-    return firstValueFrom(
-      this._http.post(
-        environment.url + request,
-        null,
-        { params: params }
-      )
-    );
+  solicitarPlaza(idViaje: number, punto: Punto, mensaje: string) {
+    return firstValueFrom(this._http.post(
+      environment.url + 'api/solicitudes/solicitar',
+      { ...punto, mensaje }, { ...this.sesion, params: { idViaje } }
+    ));
   }
 
-  aprobarSolicitud(
-    idViaje: number,
-    idConductor: number,
-    idPasajero: number
-  ) {
-
-    let request = 'api/solicitudes/aprobar/' + idViaje;
-
-    let params = new HttpParams()
-      .set('idConductor', idConductor)
-      .set('idPasajero', idPasajero);
-
-    return firstValueFrom(
-      this._http.put(
-        environment.url + request,
-        null,
-        { params: params }
-      )
-    );
+  proponer(idSolicitud: number, punto: Punto) {
+    return firstValueFrom(this._http.put(
+      environment.url + 'api/solicitudes/' + idSolicitud + '/alternativa',
+      punto, this.sesion
+    ));
   }
 
-  invitarUsuario(
-    idViaje: number,
-    idConductor: number,
-    idInvitado: number
-  ) {
-
-    let request = 'api/solicitudes/invitar';
-
-    let params = new HttpParams()
-      .set('idViaje', idViaje)
-      .set('idConductor', idConductor)
-      .set('idInvitado', idInvitado);
-
-    return firstValueFrom(
-      this._http.post(
-        environment.url + request,
-        null,
-        { params: params }
-      )
-    );
+  private responder(accion: string, idViaje: number, params: Record<string, number | boolean>) {
+    return firstValueFrom(this._http.put(
+      environment.url + 'api/solicitudes/' + accion + '/' + idViaje,
+      null, { ...this.sesion, params }
+    ));
   }
 
-  aceptarInvitacion(
-    idViaje: number,
-    idUsuario: number
-  ) {
-
-    let request = 'api/solicitudes/aceptar/' + idViaje;
-
-    let params = new HttpParams()
-      .set('idUsuario', idUsuario);
-
-    return firstValueFrom(
-      this._http.put(
-        environment.url + request,
-        null,
-        { params: params }
-      )
-    );
+  aprobarSolicitud(s: Solicitud) {
+    return this.responder('aprobar', s.idViaje, {
+      idPasajero: s.idUsuario, idSolicitud: s.idSolicitud
+    });
   }
 
-  cancelarReserva(
-    idViaje: number,
-    idUsuario: number,
-    idPasajero: number
-  ) {
+  aceptarAlternativa(s: Solicitud) {
+    return this.responder('aceptar-alternativa', s.idViaje, { idSolicitud: s.idSolicitud });
+  }
 
-    let request = 'api/solicitudes/cancelar/' + idViaje;
+  invitarUsuario(idViaje: number, idInvitado: number) {
+    return firstValueFrom(this._http.post(
+      environment.url + 'api/solicitudes/invitar', null,
+      { ...this.sesion, params: { idViaje, idInvitado } }
+    ));
+  }
 
-    let params = new HttpParams()
-      .set('idUsuario', idUsuario)
-      .set('idPasajero', idPasajero);
+  aceptarInvitacion(idViaje: number) {
+    return this.responder('aceptar', idViaje, {});
+  }
 
-    return firstValueFrom(
-      this._http.put(
-        environment.url + request,
-        null,
-        { params: params }
-      )
-    );
+  cancelarReserva(idViaje: number, idPasajero: number, solicitud?: Solicitud) {
+    return this.responder('cancelar', idViaje, {
+      idPasajero, ...(solicitud ? {
+        idSolicitud: solicitud.idSolicitud, soloPendiente: solicitud.estadoSolicitud === 'PENDIENTE'
+      } : {})
+    });
   }
 }
