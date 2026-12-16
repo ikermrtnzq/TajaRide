@@ -529,6 +529,22 @@
     margin-top: 25px;
 }
 
+.boton-grupos {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--taja-blue, #2563eb);
+    border-radius: 8px;
+    background: var(--taja-blue, #2563eb);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.boton-grupos:hover {
+    opacity: 0.85;
+}
+
 .boton-eliminar {
     width: 100%;
     padding: 12px;

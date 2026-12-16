@@ -47,6 +47,7 @@ export class Viajes implements OnInit {
 
   filtros = [
     'Todos',
+    'Trayectos recurrentes',
     'Con plazas',
     'Completos',
     'Mis viajes',
@@ -58,6 +59,7 @@ export class Viajes implements OnInit {
   viajesPorPagina = 6;
 
   private reservas = new Set<number>();
+  private viajesPorConductor = new Map<number, number>();
   listaEspera = new Set<number>();
 
   constructor(
@@ -174,6 +176,20 @@ export class Viajes implements OnInit {
       reservas.map(v => v.idViaje)
     );
 
+    this.viajesPorConductor = new Map<number, number>();
+
+    for (const viaje of reservas) {
+      if (this.pasado(viaje)) {
+        const viajesCompartidos =
+          this.viajesPorConductor.get(viaje.idConductor) ?? 0;
+
+        this.viajesPorConductor.set(
+          viaje.idConductor,
+          viajesCompartidos + 1
+        );
+      }
+    }
+
     this.viajes = viajes.sort((a, b) => {
 
       const pasadoA = this.pasado(a);
@@ -259,7 +275,7 @@ export class Viajes implements OnInit {
     const origen = this.normalizar(this.origen);
     const destino = this.normalizar(this.destino);
 
-    return this.viajes.filter(v => {
+    const resultados = this.viajes.filter(v => {
 
       if (!this.normalizar(v.inicio).includes(origen)) {
         return false;
@@ -284,6 +300,9 @@ export class Viajes implements OnInit {
         case 'Mis reservas':
           return this.reservas.has(v.idViaje);
 
+        case 'Trayectos recurrentes':
+          return !this.pasado(v);
+
         case 'Con plazas':
           return v.plazasDisponibles > 0 &&
             !this.pasado(v);
@@ -301,6 +320,15 @@ export class Viajes implements OnInit {
       }
 
     });
+
+    if (this.filtro === 'Trayectos recurrentes') {
+      return resultados.sort((a, b) =>
+        (this.viajesPorConductor.get(b.idConductor) ?? 0) -
+        (this.viajesPorConductor.get(a.idConductor) ?? 0)
+      );
+    }
+
+    return resultados;
   }
 
   get viajesPaginados(): Viaje[] {
@@ -854,4 +882,4 @@ export class Viajes implements OnInit {
 
   }
 
-}
+} 
