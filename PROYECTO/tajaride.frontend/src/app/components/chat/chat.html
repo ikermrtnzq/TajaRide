@@ -1,0 +1,51 @@
+<main>
+  <div class="titulo"><h1>Mensajes</h1><small role="status">{{chat.estado()}}</small></div>
+  @if (error()) { <div role="alert">{{error()}} <button (click)="error.set(''); cargar()">Actualizar</button></div> }
+  <div class="bandeja" [class.abierta]="actual()">
+    <aside aria-label="Conversaciones">
+      @for (h of lista(); track h) {
+        <button class="contacto" [class.activo]="h.idConversacion === actual()?.idConversacion" (click)="abrir(h)">
+          <span class="avatar">{{h.nombre.charAt(0)}}</span>
+          <span class="resumen">
+            <strong>{{h.nombre}}</strong>
+            <small>{{h.viaje}}</small>
+            <span>{{h.ultimo?.contenido || 'Inicia la conversación'}}</span>
+            <small>{{h.activa ? '● Activa' : 'Solo lectura'}}</small>
+          </span>
+          <span class="hora">
+            @if (h.ultimo) { {{utc(h.ultimo.fechaEnvio) | date:'dd/MM HH:mm'}} }
+            @if (h.pendientes) { <b>{{h.pendientes}}</b> }
+          </span>
+        </button>
+      } @empty { <p>{{cargando() ? 'Cargando…' : 'Tus conversaciones aparecerán al solicitar una plaza.'}}</p> }
+    </aside>
+    @if (actual(); as h) {
+      <section>
+        <header>
+          <button aria-label="Volver a mensajes" (click)="volver()"><i class="bi bi-arrow-left"></i></button>
+          <div><strong>{{h.nombre}}</strong><small>{{h.viaje}}</small></div>
+        </header>
+        <div class="historial" #panel role="log">
+          @if (mas()) { <button class="antes" (click)="historial(true)" [disabled]="buscando()">Ver anteriores</button> }
+          @if (buscando()) { <p>Cargando mensajes…</p> }
+          @for (m of mensajes(); track m.idMensaje) {
+            <article [class.propio]="m.idEmisor !== h.otro">
+              <strong>{{m.idEmisor === h.otro ? h.nombre : 'Tú'}}</strong>
+              <div>{{m.contenido}}</div>
+              <small>{{utc(m.fechaEnvio) | date:'dd/MM HH:mm'}}
+                @if (m.idEmisor !== h.otro) { · {{m.fechaLectura ? 'Leído' : 'Enviado'}} }
+              </small>
+            </article>
+          } @empty { @if (!buscando()) { <p>Escribe el primer mensaje para organizar el viaje.</p> } }
+        </div>
+        @if (h.activa) {
+          <form (ngSubmit)="enviar()">
+            <input name="mensaje" aria-label="Mensaje" placeholder="Escribe un mensaje…" maxlength="1500"
+              [(ngModel)]="texto" [readonly]="enviando()" autocomplete="off">
+            <button type="submit" [disabled]="enviando() || !texto.trim()">{{enviando() ? 'Enviando…' : 'Enviar'}}</button>
+          </form>
+        } @else { <p>Conversación cerrada. Puedes consultar el historial.</p> }
+      </section>
+    } @else { <div class="vacio"><i class="bi bi-chat-dots"></i>Selecciona una conversación privada</div> }
+  </div>
+</main>

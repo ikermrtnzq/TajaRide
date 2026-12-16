@@ -14,13 +14,13 @@ public sealed class Avisos(IServiceScopeFactory scopes, IHubContext<Notification
         catch (Exception) { log.LogWarning("No se pudo actualizar la campana por SignalR"); }
     }
 
-    public async Task<bool> Crear(int usuario, int viaje, string tipo, string titulo, string? texto = null)
+    public async Task<bool> Crear(int usuario, int viaje, string tipo, string titulo, string? texto = null, int? chat = null)
     {
         var aviso = new Notificacion
         {
             IdUsuario = usuario, Titulo = titulo, Tipo = tipo,
             Mensaje = texto ?? $"Consulta los detalles del viaje #{viaje}.",
-            UrlDestino = $"/viajes?viaje={viaje}"
+            UrlDestino = chat.HasValue ? $"/chat?id={chat}" : $"/viajes?viaje={viaje}"
         };
         try
         {

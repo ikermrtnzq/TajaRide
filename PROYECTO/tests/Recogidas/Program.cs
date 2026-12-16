@@ -14,7 +14,8 @@ using TajaRide.Api.Data;
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.WebHost.UseUrls("http://127.0.0.1:0");
-const string db = @"Server=(localdb)\TajaRideMapaTests;Database=tempdb;Integrated Security=true;TrustServerCertificate=true";
+var db = @"Server=(localdb)\TajaRideMapaTests;Database=tempdb;Integrated Security=true;TrustServerCertificate=true";
+if (args.Contains("--chat")) db = db.Replace("TajaRideMapaTests", "TajaRideChatTests");
 builder.Services.AddDbContext<TajaRideContext>(o => o.UseSqlServer(db));
 builder.Services.AddControllers().AddApplicationPart(typeof(SolicitudesController).Assembly);
 builder.Services.AddHttpClient(TajamarHandler.Nombre, c => c.BaseAddress = new Uri("https://test.invalid/"))
@@ -152,6 +153,10 @@ await Api(2, "GET solicitudes/1/punto", 404);
 Verificar((await Api(3, "GET notificaciones")).Contains("PLAZA"), "Aviso a lista de espera");
 Verificar((await Api(3, todas)).Contains("\"tipoSolicitud\":\"SOLICITUD\""), "Sin 005 se pide aprobación al conductor");
 await Api(3, "PUT solicitudes/aceptar/1", 404);
+await Api(1, "PUT solicitudes/aprobar/1?idPasajero=3&idSolicitud=2", 409);
+await Api(2, "PUT solicitudes/viaje/1/recogida/2", 404, punto);
+await Api(3, "PUT solicitudes/viaje/1/recogida/2", 204, punto);
+await Api(3, "PUT solicitudes/viaje/1/recogida/2", 409, punto);
 await Api(1, "PUT solicitudes/aprobar/1?idPasajero=3&idSolicitud=2");
 await Api(3, "PUT solicitudes/cancelar/1?idPasajero=3");
 Verificar(await Api(1, confirmadas) == "[]", "Cancelación");
@@ -186,6 +191,47 @@ await using (var sql = new SqlConnection(db))
         INSERT dbo.VIAJES (idCoche,inicio,destino,fechaViaje,horaSalida,tipoViaje)
         VALUES (2,'Madrid','Tajamar',GETDATE()+3,'09:00','IDA'),(3,'Madrid','Tajamar',GETDATE()+4,'09:00','IDA');
         """, sql).ExecuteNonQueryAsync();
+    if (args.Contains("--chat"))
+    {
+        var chatSql = File.ReadAllText("../../sql/006_chat.sql").Trim()[..^2];
+        for (int i = 0; i < 2; i++) await new SqlCommand(chatSql, sql).ExecuteNonQueryAsync();
+        await Api(0, "GET chat", 401);
+        var pareja = new { idViaje = 4, idPasajero = 218, idConductor = 207 };
+        var texto = new { contenido = "Hola Iker", idEmisor = 209 };
+        await Api(218, "POST chat/abrir", 403, pareja);
+        await Api(218, "POST solicitudes/solicitar?idViaje=4", 200, punto);
+        Verificar((await Api(207, "GET chat")).Contains("Zaryab"), "Chat habilitado al solicitar");
+        var id = int.Parse(await Api(218, "POST chat/abrir", 200, pareja));
+        Verificar(await Api(207, "POST chat/abrir", 200, pareja) == id.ToString(), "Hilo único");
+        var ruta = $"chat/{id}/mensajes";
+        await Api(209, "GET " + ruta, 403);
+        await Api(209, "POST " + ruta, 403, texto);
+        await Api(209, $"GET chat/{id}/participantes", 403);
+        await Api(218, "POST " + ruta, 400, new { contenido = " " });
+        using var iker = new ClienteChat();
+        using var zaryab = new ClienteChat();
+        using var alejandro = new ClienteChat();
+        await iker.Abrir(cliente.BaseAddress!, 207, id);
+        await zaryab.Abrir(cliente.BaseAddress!, 218, id);
+        await alejandro.Abrir(cliente.BaseAddress!, 209, id, true);
+        var enviado = JsonDocument.Parse(await Api(218, "POST " + ruta, 200, texto)).RootElement;
+        await iker.Evento("NuevoMensaje", "Hola Iker");
+        Verificar(enviado.GetProperty("idEmisor").GetInt32() == 218 && await Api(207, "GET chat/pendientes") == "1", "Identidad y contador");
+        await Api(207, $"PUT chat/{id}/leidos/" + enviado.GetProperty("idMensaje"), 204);
+        await zaryab.Evento("MensajeLeido", "207");
+        await Api(207, "POST " + ruta, 200, new { contenido = "Hola Zaryab" });
+        await zaryab.Evento("NuevoMensaje", "Hola Zaryab");
+        Verificar(await Api(207, "GET chat/pendientes") == "0", "SignalR bidireccional, lectura y privacidad");
+        await Api(207, "PUT solicitudes/cancelar/4?idPasajero=218");
+        await Api(218, "POST " + ruta, 409, texto);
+        await Api(218, "POST solicitudes/solicitar?idViaje=4", 200, punto);
+        var solicitudChat = JsonDocument.Parse(await Api(207, "GET solicitudes/viaje/4")).RootElement[0].GetProperty("idSolicitud");
+        await Api(207, "PUT solicitudes/aprobar/4?idPasajero=218&idSolicitud=" + solicitudChat);
+        await Api(207, "POST " + ruta, 200, texto);
+        await Api(218, "PUT solicitudes/cancelar/4?idPasajero=218");
+        await Api(207, "POST " + ruta, 409, texto);
+        Verificar((await Api(218, "GET " + ruta)).Contains("Hola Zaryab"), "Historial tras rechazo, confirmación y cancelación");
+    }
     await Api(207, "POST solicitudes/invitar?idViaje=3&idInvitado=1");
     await Api(1, "PUT solicitudes/aceptar/3");
     await Api(0, "GET ListaEspera/viaje/3", 401);
@@ -212,11 +258,20 @@ await using (var sql = new SqlConnection(db))
     await turnos.Revisar();
     Verificar(JsonDocument.Parse(await Api(209, "GET notificaciones")).RootElement.GetProperty("pendientes").GetInt32() == 1,
         "Una sola oferta al siguiente tras caducidad forzada");
+    async Task Recogida(int usuario)
+    {
+        var s = JsonDocument.Parse(await Api(usuario, "GET solicitudes/viaje/3")).RootElement[0];
+        Verificar(s.GetProperty("faltaRecogida").GetBoolean(), "Recogida requerida en turno");
+        await Api(usuario, "PUT solicitudes/aceptar/3", 409);
+        await Api(usuario, "PUT solicitudes/viaje/3/recogida/" + s.GetProperty("idSolicitud").GetInt32(), 204, punto);
+    }
+    await Recogida(209);
     await Api(209, "PUT solicitudes/aceptar/3");
     await Api(218, "POST solicitudes/viaje/3/espera", 204);
     await Api(1, "POST solicitudes/viaje/3/espera", 204);
     await Api(209, "PUT solicitudes/cancelar/3?idPasajero=209");
     await Api(218, "PUT solicitudes/cancelar/3?idPasajero=218");
+    await Recogida(1);
     await Api(1, "PUT solicitudes/aceptar/3");
     await Api(1, "PUT solicitudes/cancelar/3?idPasajero=1");
     Verificar(true, "Rechazo del turno y aceptación del siguiente");
@@ -235,6 +290,7 @@ await using (var sql = new SqlConnection(db))
 }
 if (args.Contains("--navegador"))
 {
+    if (args.Contains("--chat")) await Api(218, "POST solicitudes/solicitar?idViaje=4", 200, punto);
     foreach (var actor in new[] {207,218,209})
     {
         await Api(actor, "PUT notificaciones/leidas", 204);

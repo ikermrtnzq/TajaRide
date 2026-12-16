@@ -34,5 +34,5 @@
 <button type="button" class="btn btn-success w-100" style="background:var(--verde)"
   [disabled]="cargando || !coordenadas" (click)="enviar()">
   <i class="bi bi-send me-2"></i>
-  {{ alternativa ? 'Enviar propuesta' : 'Solicitar plaza' }}
+  {{ alternativa ? 'Enviar propuesta' : desdeEspera ? 'Guardar punto de recogida' : 'Solicitar plaza' }}
 </button>

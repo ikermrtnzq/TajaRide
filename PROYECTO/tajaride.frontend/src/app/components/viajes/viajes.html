@@ -971,7 +971,11 @@
           }
 
           <ng-container *ngTemplateOutlet="recogida; context: { $implicit: s }"></ng-container>
-          @if (s.punto?.propuestoPor === 'CONDUCTOR') {
+          @if (s.faltaRecogida) {
+            <p class="estado-pendiente">Esperando el punto de recogida del pasajero.</p>
+            <button class="btn btn-outline-danger" [disabled]="cargando"
+              (click)="cancelar(v.idViaje, s.idUsuario, true)">Rechazar</button>
+          } @else if (s.punto?.propuestoPor === 'CONDUCTOR') {
             <p class="text-primary">Propuesta enviada. Pendiente de respuesta del pasajero.</p>
             <button class="btn btn-outline-danger" [disabled]="cargando"
               (click)="cancelar(v.idViaje, s.idUsuario)">Retirar propuesta y cancelar solicitud</button>
@@ -1067,7 +1071,16 @@
 
     } @else if (miSolicitud; as s) {
 
-      @if (s.punto?.propuestoPor === 'CONDUCTOR') {
+      @if (s.faltaRecogida) {
+        <p class="estado-pendiente">Se ha liberado una plaza. Indica dónde quieres que te recojan.</p>
+        @if (s.venceUtc) {
+          <p>Guarda el punto y acepta la invitación antes de las {{ s.venceUtc | date:'HH:mm:ss' }}.</p>
+        }
+        <app-editor-recogida [desdeEspera]="true" [cargando]="cargando"
+          (guardar)="indicarRecogida(s, $event)"></app-editor-recogida>
+        <button class="btn btn-outline-danger mt-2" [disabled]="cargando"
+          (click)="cancelar(v.idViaje, idUsuario)">Renunciar a la plaza</button>
+      } @else if (s.punto?.propuestoPor === 'CONDUCTOR') {
         <p class="text-primary">El conductor propone un cambio. Tu plaza sigue pendiente.</p>
         <div class="acciones-solicitud">
           <button class="btn principal" [disabled]="cargando || !disponible"

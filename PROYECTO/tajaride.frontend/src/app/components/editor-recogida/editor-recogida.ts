@@ -15,6 +15,7 @@ export class EditorRecogida implements OnInit, OnDestroy {
   private consulta?: Subscription;
   readonly buscando = signal(false);
   readonly aviso = signal('');
+  @Input() desdeEspera = false;
   @Input() alternativa = false;
   @Input() inicial: Punto | null = null;
   @Input() cargando = false;

@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit, Inject, inject } from '@angular/core';
+import { ChatService } from '../../services/chat.service';
 import { ViewChild } from '@angular/core';
 import { Notificaciones } from '../notificaciones/notificaciones';
 import { AuthService } from '../../services/auth.service';
@@ -12,6 +13,7 @@ import { ServiceSignal } from '../../services/service.signal';
   templateUrl: './menu.html',
 })
 export class Menu implements OnInit {
+  readonly chat = inject(ChatService);
   menuAbierto = false;
 
   constructor(

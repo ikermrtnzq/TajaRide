@@ -6,6 +6,8 @@ namespace TajaRide.Api.Data{
         public TajaRideContext(DbContextOptions<TajaRideContext> options) : base(options){
         }
 
+        public DbSet<Conversacion> Conversaciones => Set<Conversacion>();
+        public DbSet<Mensaje> Mensajes => Set<Mensaje>();
         public DbSet<UsuarioTajamar> Usuarios { get; set; }
         public DbSet<GrupoTajamar> Grupos { get; set; }
         public DbSet<MiembroGrupo> MiembrosGrupo { get; set; }

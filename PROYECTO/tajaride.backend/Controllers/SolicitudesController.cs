@@ -78,6 +78,8 @@ namespace TajaRide.Api.Controllers
                     u.Imagen,
                     s.EstadoSolicitud,
                     s.TipoSolicitud,
+                    DesdeEspera = s.TipoSolicitud == "SOLICITUD" && _context.ListasEspera.Any(l =>
+                        l.IdViaje == s.IdViaje && l.IdUsuario == s.IdUsuario && l.Estado == "ASIGNADA"),
                     s.Punto,
                     s.MensajeSolicitud
                 }
@@ -87,6 +89,7 @@ namespace TajaRide.Api.Controllers
             return Ok(solicitudes.Select(s => new {
                 s.IdSolicitud, s.IdUsuario, s.IdViaje, s.Nombre, s.Imagen, s.EstadoSolicitud,
                 s.TipoSolicitud, s.Punto, s.MensajeSolicitud,
+                FaltaRecogida = s.Punto == null && (s.DesdeEspera || plazos.ContainsKey(s.IdSolicitud)),
                 VenceUtc = plazos.GetValueOrDefault(s.IdSolicitud)
             }));
         }
@@ -211,6 +214,37 @@ namespace TajaRide.Api.Controllers
             return Ok(solicitud);
         }
 
+        private async Task<bool> DesdeEspera(SolicitudTajamar s) =>
+            s.TipoSolicitud == "INVITACION"
+                ? (await turnos.Plazos(s.IdViaje)).ContainsKey(s.IdSolicitud)
+                : await _context.ListasEspera.AnyAsync(l => l.IdViaje == s.IdViaje &&
+                    l.IdUsuario == s.IdUsuario && l.Estado == "ASIGNADA");
+
+        [HttpPut("viaje/{idViaje:int}/recogida/{idSolicitud:int}")]
+        public async Task<IActionResult> IndicarRecogida(int idViaje, int idSolicitud, SolicitarPlazaDto datos)
+        {
+            await using var tx = await _context.Database.BeginTransactionAsync();
+            var viaje = await BloquearViaje(idViaje);
+            if (viaje == null) return NotFound();
+            var actor = Actor;
+            var s = await _context.Solicitudes.Include(x => x.Punto).SingleOrDefaultAsync(x =>
+                x.IdSolicitud == idSolicitud && x.IdViaje == idViaje && x.IdUsuario == actor);
+            if (s == null) return NotFound();
+            if (ViajePasado(viaje) || s.EstadoSolicitud != "PENDIENTE" || s.Punto != null ||
+                !await DesdeEspera(s) || await turnos.Vencida(idSolicitud))
+                return Conflict("La solicitud ya no admite un punto de recogida.");
+            var conductor = await _context.Coches.Where(c => c.IdCoche == viaje.IdCoche)
+                .Select(c => c.IdUsuario).SingleAsync();
+            s.Punto = new PuntoRecogida();
+            datos.Aplicar(s.Punto, "PASAJERO");
+            s.MensajeSolicitud = datos.Mensaje?.Trim();
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+            if (s.TipoSolicitud == "SOLICITUD")
+                await avisos.Crear(conductor, idViaje, "SOLICITUD", "Solicitud de la lista de espera con recogida");
+            return NoContent();
+        }
+
         [HttpPut("{idSolicitud:int}/alternativa")]
         public async Task<IActionResult> Proponer(int idSolicitud, PuntoRecogidaDto datos)
         {
@@ -230,6 +264,8 @@ namespace TajaRide.Api.Controllers
                 solicitud.TipoSolicitud != "SOLICITUD" || solicitud.Punto?.PropuestoPor == "CONDUCTOR")
                 return Conflict("La solicitud ya no admite otra propuesta");
 
+            if (solicitud.Punto == null && await DesdeEspera(solicitud))
+                return Conflict("El pasajero debe indicar primero su punto de recogida.");
             solicitud.Punto ??= new PuntoRecogida();
             datos.Aplicar(solicitud.Punto, "CONDUCTOR");
             await _context.SaveChangesAsync();
@@ -315,6 +351,8 @@ namespace TajaRide.Api.Controllers
                     "No existe una solicitud o invitación pendiente");
             }
 
+            if (solicitud.Punto == null && await DesdeEspera(solicitud))
+                return Conflict("El pasajero debe indicar primero su punto de recogida.");
             if ((solicitud.Punto?.PropuestoPor == "CONDUCTOR") != alternativa)
                 return Conflict("La propuesta no corresponde a esta acción");
 
@@ -457,11 +495,8 @@ namespace TajaRide.Api.Controllers
             await avisos.Crear(conductor ? idPasajero : coche.IdUsuario, idViaje, tipo, titulo);
             foreach (var promovido in promovidos)
             {
-                var conTurno = await turnos.Disponible();
-                await avisos.Crear(promovido, idViaje, "PLAZA",
-                    conTurno ? "Hay una plaza disponible" : "Tu solicitud ha pasado al conductor");
-                if (!conTurno)
-                    await avisos.Crear(coche.IdUsuario, idViaje, "SOLICITUD", "Nueva solicitud de la lista de espera");
+                await avisos.Crear(promovido, idViaje, "PLAZA", "Hay una plaza disponible",
+                    "Abre el viaje e indica tu punto de recogida para continuar.");
             }
 
             return Ok(new
