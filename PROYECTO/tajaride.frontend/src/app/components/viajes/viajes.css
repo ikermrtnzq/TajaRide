@@ -1,13 +1,13 @@
 :host {
   display: block;
-  background: #f7f9fa;
-  color: #26352c;
+  background: #f8faf8;
+  color: #29372f;
 
-  --verde: #244b38;
-  --verde-hover: #356d51;
-  --verde-claro: #edf5ef;
-  --borde: #dce5df;
-  --texto: #55685d;
+  --verde: #28523b;
+  --verde-hover: #386849;
+  --verde-claro: #edf4ee;
+  --borde: #e0e7e1;
+  --texto: #5e6d63;
   --blanco: #ffffff;
 }
 
@@ -67,9 +67,9 @@ p {
 .panel {
   background: var(--blanco);
   border: 1px solid var(--borde);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 3px 12px rgba(36, 75, 56, 0.04);
+  box-shadow: 0 2px 6px rgba(30, 55, 38, 0.03);
 }
 
 .busqueda {
@@ -165,28 +165,15 @@ textarea.form-control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  padding: 10px 17px;
+  border-radius: 8px;
+  padding: 10px 16px;
   font-size: 0.9rem;
   font-weight: 600;
-  transition: background-color 0.2s,
-              color 0.2s,
-              border-color 0.2s,
-              transform 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn:focus-visible {
-  outline: 3px solid #548064;
-  outline-offset: 3px;
+  opacity: 0.85;
 }
 
 .principal {
@@ -197,20 +184,19 @@ textarea.form-control {
 
 .principal:hover:not(:disabled) {
   background: var(--verde-hover);
-  color: white;
   border-color: var(--verde-hover);
 }
 
 .secundario {
   background: white;
   color: var(--verde);
-  border: 1px solid #c9d8ce;
+  border: 1px solid #d2ded5;
 }
 
 .secundario:hover:not(:disabled) {
-  background: var(--verde);
-  color: white;
-  border-color: var(--verde);
+  background: var(--verde-claro);
+  color: var(--verde);
+  border-color: #c1d3c5;
 }
 
 .btn-outline-danger {
@@ -272,16 +258,13 @@ textarea.form-control {
   flex-direction: column;
   position: relative;
   min-width: 0;
-  padding: 24px;
-  transition: transform 0.22s,
-              box-shadow 0.22s,
-              border-color 0.22s;
+  padding: 22px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .tarjeta-viaje:hover {
-  transform: translateY(-3px);
-  border-color: #b6cebe;
-  box-shadow: 0 8px 24px rgba(36, 75, 56, 0.09);
+  border-color: #b9cbbd;
+  box-shadow: 0 4px 12px rgba(30, 55, 38, 0.06);
 }
 
 .fecha {
@@ -432,12 +415,12 @@ dialog {
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: auto;
-  padding: 28px;
+  padding: 26px;
   background: white;
-  color: #26352c;
-  border: none;
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(15, 42, 27, 0.2);
+  color: #29372f;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  box-shadow: 0 12px 35px rgba(15, 42, 27, 0.14);
 }
 
 dialog[aria-labelledby="ruta"] {
