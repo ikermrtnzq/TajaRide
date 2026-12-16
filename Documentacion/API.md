@@ -1,392 +1,187 @@
-# Documentación de la API - TajaRide
+# Guía de Endpoints de TajaRide
 
-Esta documentación detalla los **33 endpoints** repartidos en los **8 controladores** del backend de **TajaRide** (`TajaRide.Api`).
+Referencia completa de los **50 endpoints** de la API de **TajaRide**, organizados siguiendo el flujo lógico de funcionamiento de la aplicación.
 
----
-
-## Convenciones Generales
-
-* **Prefijo base de rutas:** Todos los controladores utilizan `[ApiController]` y `[Route("api/[controller]")]` (en minúsculas por convención de ASP.NET Core: `api/coches`, `api/conexion`, `api/eventos`, `api/grupos`, `api/listaespera`, `api/solicitudes`, `api/usuarios`, `api/viajes`).
-* **Parámetros:** Salvo que se indique explícitamente `[FromQuery]` o `[FromBody]`, los parámetros escalares en acciones ASP.NET Core se reciben por *query string* o ruta según corresponda, y los objetos complejos desde el *body* JSON.
+> **Notas generales:**
+>
+> * Todas las rutas empiezan por `/api/...`.
+> * Los módulos o rutas marcados como **[Requiere sesión]** exigen que el usuario esté autenticado (token JWT). En la mayoría de ellos, el servidor obtiene directamente el ID del usuario a partir de su sesión.
 
 ---
 
-## 1. Coches (`api/coches`)
+## 1. Conexión (`api/conexion`)
 
-### `GET /api/coches`
-Devuelve todos los coches ordenados por `IdCoche` (sin seguimiento de cambios).
+Comprobación inicial del estado del servidor y de la base de datos antes de operar con la API.
 
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: Lista de objetos `CocheTajamar`.
-
-### `GET /api/coches/usuario/{idUsuario}`
-Devuelve todos los coches pertenecientes a un usuario concreto, ordenados por `IdCoche`.
-
-* **Parámetros de ruta:**
-  * `idUsuario` (`int`): ID del usuario.
-* **Respuestas:**
-  * `200 OK`: Lista de objetos `CocheTajamar` del usuario.
-
-### `POST /api/coches`
-Crea un coche para un usuario o devuelve uno existente si el usuario ya tiene un coche con esa misma capacidad.
-
-* **Body (`CocheTajamar`):** Objeto coche con `IdUsuario` y `Capacidad`.
-* **Validaciones y lógica:**
-  * `IdUsuario` debe ser `> 0` y existir en `_context.Usuarios`.
-  * `Capacidad` debe ser un entero parseable entre `2` y `4` (se normaliza a string).
-  * Abre una transacción `Serializable`. Si ya existe un coche del mismo `IdUsuario` con esa `Capacidad`, hace `Commit` y devuelve ese coche existente.
-  * Si no existe, fuerza `IdCoche = 0`, guarda el nuevo coche, hace `Commit` y lo devuelve.
-* **Respuestas:**
-  * `200 OK`: Objeto `CocheTajamar` (existente o recién creado).
-  * `400 Bad Request`: Usuario no válido, usuario inexistente o capacidad fuera del rango `2–4`.
+* **`GET /api/conexion`**
+  * **Qué hace:** Comprueba si el backend conecta correctamente con la base de datos. Devuelve `200 OK` si todo va bien o `500` con el detalle del error si falla.
 
 ---
 
-## 2. Conexión (`api/conexion`)
+## 2. Eventos (`api/eventos`)
 
-### `GET /api/conexion`
-Comprueba si la aplicación puede conectarse a la base de datos configurada.
+Base sobre la que se organizan los desplazamientos y grupos de los alumnos del centro (charlas, jornadas, actividades, etc.).
 
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: `"Conexión con SQL DEVELOPER correcta"`.
-  * `500 Internal Server Error`: `"No se ha podido conectar con la base de datos"` o el mensaje de excepción (`ex.Message`).
-
----
-
-## 3. Eventos (`api/eventos`)
-
-### `GET /api/eventos`
-Obtiene la lista completa de eventos.
-
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: Lista de `EventoTajamar`.
-
-### `POST /api/eventos`
-Crea un nuevo evento generando automáticamente un ID correlativo con formato `"ev-<N>"`.
-
-* **Body (`EventoTajamar`):** Datos del evento.
-* **Lógica:** Consulta los `IdEvento` existentes, extrae el número a partir del índice `3` (`id.Substring(3)`), toma el máximo (o `0` si está vacío) y asigna `"ev-" + (ultimoId + 1)`.
-* **Respuestas:**
-  * `200 OK`: Objeto `EventoTajamar` creado con su `IdEvento` asignado.
-
-### `DELETE /api/eventos/{idEvento}`
-Elimina un evento por su identificador.
-
-* **Parámetros de ruta:**
-  * `idEvento` (`string`): ID del evento (ej. `"ev-1"`).
-* **Respuestas:**
-  * `200 OK`: Evento eliminado.
-  * `404 Not Found`: No existe un evento con ese `IdEvento`.
-
-### `GET /api/eventos/prueba`
-Endpoint de prueba para verificar que el controlador responde.
-
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: `"El controlador de eventos funciona"`.
+* **`GET /api/eventos`**
+  * **Qué hace:** Devuelve todos los eventos disponibles.
+* **`POST /api/eventos`**
+  * **Qué hace:** Crea un evento nuevo (`EventoTajamar`) y le asigna automáticamente un código correlativo tipo `ev-1`, `ev-2`, etc.
+* **`DELETE /api/eventos/{idEvento}`**
+  * **Qué hace:** Elimina un evento por su ID (por ejemplo, `ev-1`). Devuelve `404` si no existe.
+* **`GET /api/eventos/prueba`**
+  * **Qué hace:** Ruta rápida de diagnóstico para verificar que el controlador responde.
 
 ---
 
-## 4. Grupos (`api/grupos`)
+## 3. Grupos (`api/grupos`)
 
-### `GET /api/grupos`
-Devuelve todos los grupos de todos los eventos enriquecidos con información del evento, creador, integrantes aceptados, plazas libres y solicitudes pendientes (`GrupoConIntegrantesDto`).
+Organización de grupos entre alumnos dentro de los eventos que admiten esta modalidad.
 
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: Lista de `GrupoConIntegrantesDto`.
-
-### `GET /api/grupos/evento/{idEvento}`
-Devuelve todos los grupos asociados a un evento concreto.
-
-* **Parámetros de ruta:**
-  * `idEvento` (`string`): ID del evento.
-* **Respuestas:**
-  * `200 OK`: Lista de `GrupoConIntegrantesDto` del evento.
-  * `404 Not Found`: `{ mensaje: "El evento '{idEvento}' no existe." }`.
-
-### `GET /api/grupos/{idGrupo}`
-Devuelve el detalle de un grupo concreto.
-
-* **Parámetros de ruta:**
-  * `idGrupo` (`int`): ID del grupo.
-* **Respuestas:**
-  * `200 OK`: Objeto `GrupoConIntegrantesDto`.
-  * `404 Not Found`: `{ mensaje: "El grupo con id {idGrupo} no existe." }`.
-
-### `POST /api/grupos`
-Crea un nuevo grupo y registra al usuario creador como miembro con estado `"ACEPTADO"`.
-
-* **Body (`CrearGrupoDto`):** `IdEvento`, `NombreGrupo`, `TamanoGrupo`, `IdUsuario`.
-* **Validaciones:**
-  * El evento debe existir y tener `GrupoEvento == true`.
-  * `TamanoGrupo` debe ser al menos `2`.
-  * El usuario creador (`IdUsuario`) debe existir.
-* **Respuestas:**
-  * `201 Created` (`CreatedAtAction` hacia `GetGrupoPorId`): Objeto `GrupoConIntegrantesDto` creado.
-  * `400 Bad Request`: Evento inexistente, evento que no admite grupos, tamaño menor a 2 o usuario inexistente.
-
-### `POST /api/grupos/{idGrupo}/unirse`
-Registra una solicitud con estado `"PENDIENTE"` para que un usuario se una al grupo.
-
-* **Parámetros de ruta:**
-  * `idGrupo` (`int`): ID del grupo.
-* **Body (`[FromBody] UnirseGrupoDto`):** `IdUsuario`.
-* **Validaciones:**
-  * El grupo y el usuario deben existir.
-  * El usuario no puede ser ya el creador del grupo.
-  * No puede tener ya una solicitud `"PENDIENTE"` ni ser ya miembro `"ACEPTADO"` en ese grupo.
-  * El número de miembros `"ACEPTADO"` debe ser menor que `TamanoGrupo`.
-* **Respuestas:**
-  * `200 OK`: `{ mensaje: "Solicitud enviada al creador del grupo." }`.
-  * `400 Bad Request`: Usuario inexistente, es el creador, ya tiene solicitud pendiente, ya es miembro o el grupo está lleno.
-  * `404 Not Found`: El grupo no existe.
-
-### `PUT /api/grupos/{idGrupo}/solicitudes/{idUsuario}/responder`
-Permite al creador del grupo aceptar o rechazar una solicitud pendiente de un usuario.
-
-* **Parámetros de ruta:**
-  * `idGrupo` (`int`): ID del grupo.
-  * `idUsuario` (`int`): ID del usuario solicitante.
-* **Body (`[FromBody] ResponderSolicitudDto`):** `Accion` (`"aceptar"` o `"rechazar"`) e `IdUsuarioCreador`.
-* **Lógica:**
-  * Verifica que exista el grupo y que `grupo.IdUsuario == dto.IdUsuarioCreador`.
-  * Busca la solicitud en estado `"PENDIENTE"` para ese grupo y usuario.
-  * Si `Accion == "aceptar"`: comprueba que haya plazas (`aceptados < TamanoGrupo`) y cambia el estado a `"ACEPTADO"`.
-  * Si `Accion == "rechazar"`: elimina la solicitud de `_context.MiembrosGrupo`.
-* **Respuestas:**
-  * `200 OK`: Mensaje confirmando aceptación o rechazo.
-  * `400 Bad Request`: No hay solicitud pendiente, el grupo está lleno al aceptar o acción inválida.
-  * `403 Forbidden`: El `IdUsuarioCreador` no coincide con el creador del grupo.
-  * `404 Not Found`: El grupo no existe.
-
-### `DELETE /api/grupos/{idGrupo}/abandonar/{idUsuario}`
-Permite a un miembro `"ACEPTADO"` abandonar el grupo. Si quien abandona es el creador, se eliminan todos los miembros del grupo y el propio grupo.
-
-* **Parámetros de ruta:**
-  * `idGrupo` (`int`): ID del grupo.
-  * `idUsuario` (`int`): ID del usuario que abandona.
-* **Respuestas:**
-  * `200 OK`: Mensaje indicando si abandonó el grupo o si, al ser el creador, se eliminó el grupo junto con sus miembros.
-  * `400 Bad Request`: El usuario no es miembro o su estado no es `"ACEPTADO"`.
-  * `404 Not Found`: El grupo no existe.
+* **`GET /api/grupos`**
+  * **Qué hace:** Lista todos los grupos de todos los eventos, incluyendo sus integrantes, plazas libres y solicitudes pendientes.
+* **`GET /api/grupos/evento/{idEvento}`**
+  * **Qué hace:** Filtra y devuelve solo los grupos creados para un evento concreto.
+* **`GET /api/grupos/{idGrupo}`**
+  * **Qué hace:** Muestra toda la información de un grupo específico.
+* **`POST /api/grupos`**
+  * **Qué hace:** Crea un grupo nuevo (`CrearGrupoDto`) para un evento que admita grupos (mínimo 2 plazas). El creador entra automáticamente como miembro aceptado.
+* **`POST /api/grupos/{idGrupo}/unirse`**
+  * **Qué hace:** Envía una solicitud (`UnirseGrupoDto`) para entrar en un grupo. Queda en estado `PENDIENTE` hasta que el creador la revise.
+  * **Errores comunes:** `400` si el grupo está lleno, ya eres miembro, ya tienes una solicitud pendiente o eres el creador.
+* **`PUT /api/grupos/{idGrupo}/solicitudes/{idUsuario}/responder`**
+  * **Qué hace:** Permite al creador del grupo `"aceptar"` o `"rechazar"` (`ResponderSolicitudDto`) la petición de un usuario.
+  * **Errores comunes:** `403 Forbidden` si quien responde no es el creador, o `400` si al aceptar ya no quedan plazas.
+* **`DELETE /api/grupos/{idGrupo}/abandonar/{idUsuario}`**
+  * **Qué hace:** Saca a un miembro aceptado del grupo. Si quien abandona es el creador, se elimina el grupo entero junto con todos sus miembros.
 
 ---
 
-## 5. Lista de Espera (`api/listaespera`)
+## 4. Coches (`api/coches`)
 
-### `GET /api/listaespera/viaje/{idViaje}`
-Devuelve los usuarios actualmente `"EN_ESPERA"` en un viaje, ordenados por `FechaAlta` y `IdListaEspera`.
+Gestión de los vehículos de los conductores, paso previo o paralelo a la publicación de trayectos.
 
-* **Parámetros de ruta:**
-  * `idViaje` (`int`): ID del viaje.
-* **Respuestas:**
-  * `200 OK`: Lista de objetos con `IdListaEspera`, `IdUsuario`, `IdViaje`, `Nombre` (nombre + apellidos), `Imagen`, `FechaAlta` y `Estado`.
-  * `404 Not Found`: `"El viaje no existe"`.
-
-### `DELETE /api/listaespera/viaje/{idViaje}/usuario/{idUsuario}`
-Marca como `"CANCELADA"` la entrada `"EN_ESPERA"` de un usuario en un viaje.
-
-* **Parámetros de ruta:**
-  * `idViaje` (`int`): ID del viaje.
-  * `idUsuario` (`int`): ID del usuario a quitar de la lista de espera.
-* **Otros parámetros:**
-  * `idConductor` (`int`): ID del conductor/dueño del viaje.
-* **Lógica:** Inicia transacción, bloquea el viaje (`UPDLOCK, HOLDLOCK`), valida que exista viaje y coche y que `coche.IdUsuario == idConductor`, pasa la entrada `"EN_ESPERA"` a `"CANCELADA"` y hace `Commit`.
-* **Respuestas:**
-  * `200 OK`: `{ mensaje: "Usuario eliminado de la lista de espera" }`.
-  * `403 Forbidden`: `"Solo el dueño del viaje puede modificar la lista de espera"`.
-  * `404 Not Found`: Viaje, coche o entrada en lista de espera no encontrados.
-
-### `POST /api/listaespera/alta`
-Da de alta a un usuario en la lista de espera de un viaje cuando este no tiene plazas disponibles.
-
-* **Parámetros:**
-  * `idViaje` (`int`): ID del viaje.
-  * `idUsuario` (`int`): ID del usuario que solicita entrar en lista de espera.
-* **Validaciones y lógica:**
-  * Bloquea el viaje (`UPDLOCK, HOLDLOCK`) dentro de una transacción.
-  * Comprueba que el viaje exista, no haya salido (`ViajePasado`), el coche exista, `idUsuario` no sea el conductor y el usuario exista.
-  * Valida capacidad del coche (`2` a `5`) y calcula `plazasLibres = Math.Max(0, capacidad - 1 - pasajeros)`. Si `plazasLibres > 0`, devuelve `409 Conflict`.
-  * Comprueba que el usuario no sea ya pasajero, no tenga solicitud/invitación activa (`EstadoSolicitud != "CANCELADA"`) y no tenga ya una entrada previa en lista de espera.
-  * Crea `ListaEsperaTajamar`, guarda y confirma la transacción.
-* **Respuestas:**
-  * `200 OK`: Objeto `ListaEsperaTajamar` creado.
-  * `400 Bad Request`: Viaje ya salido, el usuario es el conductor, usuario inexistente o capacidad del coche no válida.
-  * `404 Not Found`: Viaje o coche inexistentes.
-  * `409 Conflict`: Quedan plazas libres, ya tiene reserva, ya existe solicitud/invitación activa o ya estuvo en lista de espera.
+* **`GET /api/coches`**
+  * **Qué hace:** Lista todos los coches registrados en la plataforma.
+* **`GET /api/coches/usuario/{idUsuario}`**
+  * **Qué hace:** Muestra los coches que pertenecen a un usuario concreto.
+* **`POST /api/coches`**
+  * **Qué hace:** Registra un coche nuevo (`CocheTajamar`) con capacidad entre **2 y 4 plazas**. Si el usuario ya tenía dado de alta un coche con esa misma capacidad, no lo duplica: devuelve el que ya existía.
+  * **Errores comunes:** `400 Bad Request` si el usuario no existe o las plazas no están entre 2 y 4.
 
 ---
 
-## 6. Solicitudes (`api/solicitudes`)
+## 5. Viajes (`api/viajes`)
 
-### `GET /api/solicitudes/viaje/{idViaje}`
-Lista las solicitudes de un viaje. Si `idUsuario` es el conductor del coche del viaje, ve todas las solicitudes del viaje; si no, solo las suyas.
+Publicación, búsqueda y consulta de los trayectos compartidos.
 
-* **Parámetros de ruta:**
-  * `idViaje` (`int`): ID del viaje.
-* **Otros parámetros:**
-  * `idUsuario` (`int`): ID del usuario que consulta.
-* **Respuestas:**
-  * `200 OK`: Lista de solicitudes con `IdSolicitud`, `IdUsuario`, `IdViaje`, `Nombre`, `Imagen`, `EstadoSolicitud`, `TipoSolicitud` y `MensajeSolicitud`.
-  * `404 Not Found`: Viaje o coche inexistentes.
-
-### `POST /api/solicitudes/solicitar`
-Crea una solicitud de plaza (`TipoSolicitud = "SOLICITUD"`, `EstadoSolicitud = "PENDIENTE"`) iniciada por un pasajero.
-
-* **Parámetros:**
-  * `idViaje` (`int`)
-  * `idUsuario` (`int`)
-  * `mensaje` (`string?`, opcional, máx. 255 caracteres).
-* **Validaciones:** Bloquea el viaje, comprueba que no haya salido, que exista coche y usuario, que el usuario no sea el conductor, que queden plazas libres (`PlazasLibres(viaje) > 0`), que no sea ya pasajero y que no tenga solicitud/invitación activa (`!= "CANCELADA"`).
-* **Respuestas:**
-  * `200 OK`: Objeto `SolicitudTajamar` creado.
-  * `400 / 404 / 409`: Según la validación que falle.
-
-### `POST /api/solicitudes/invitar`
-Crea una invitación de plaza (`TipoSolicitud = "INVITACION"`, `EstadoSolicitud = "PENDIENTE"`) enviada por el conductor a un usuario.
-
-* **Parámetros:**
-  * `idViaje` (`int`)
-  * `idConductor` (`int`)
-  * `idInvitado` (`int`)
-* **Validaciones:** Mismas reglas base que `solicitar`, exigiendo además que `coche.IdUsuario == idConductor` (si no, `403 Forbidden`).
-* **Respuestas:**
-  * `200 OK`: Objeto `SolicitudTajamar` creado.
-  * `400 / 403 / 404 / 409`: Según corresponda.
-
-### `PUT /api/solicitudes/aprobar/{idViaje}`
-El conductor aprueba una solicitud `"PENDIENTE"` de tipo `"SOLICITUD"`, creando el registro en `_context.Pasajeros` y marcando la solicitud como `"ACEPTADA"`.
-
-* **Parámetros de ruta:**
-  * `idViaje` (`int`)
-* **Otros parámetros:**
-  * `idConductor` (`int`)
-  * `idPasajero` (`int`)
-* **Respuestas:**
-  * `200 OK`: `{ mensaje: "Reserva confirmada correctamente" }`.
-  * `400 / 403 / 404 / 409`: Según validaciones de conductor, existencia de solicitud pendiente, reserva previa o plazas libres.
-
-### `PUT /api/solicitudes/aceptar/{idViaje}`
-El usuario invitado acepta una invitación `"PENDIENTE"` de tipo `"INVITACION"`, creando el registro en `_context.Pasajeros` y marcando la solicitud como `"ACEPTADA"`.
-
-* **Parámetros de ruta:**
-  * `idViaje` (`int`)
-* **Otros parámetros:**
-  * `idUsuario` (`int`)
-* **Respuestas:**
-  * `200 OK`: `{ mensaje: "Reserva confirmada correctamente" }`.
-  * `400 / 403 / 404 / 409`: Según corresponda.
-
-### `PUT /api/solicitudes/cancelar/{idViaje}`
-Cancela reservas o solicitudes/invitaciones activas (`EstadoSolicitud != "CANCELADA"`) de un pasajero en un viaje y, si el viaje no ha pasado y quedan plazas disponibles descontando solicitudes pendientes, promueve automáticamente a usuarios `"EN_ESPERA"` (creándoles una solicitud `"PENDIENTE"` y pasando su lista de espera a `"ASIGNADA"`).
-
-* **Parámetros de ruta:**
-  * `idViaje` (`int`)
-* **Otros parámetros:**
-  * `idUsuario` (`int`): Quien solicita la cancelación (debe ser el propio `idPasajero` o el conductor del coche).
-  * `idPasajero` (`int`): Usuario cuya reserva/solicitud se cancela.
-* **Respuestas:**
-  * `200 OK`: `{ mensaje: "Cancelación realizada correctamente" }`.
-  * `403 Forbidden`: `"No puedes cancelar esta reserva"`.
-  * `404 Not Found`: Viaje o coche inexistentes, o no existe reserva/solicitud activa.
+* **`GET /api/viajes`**
+  * **Qué hace:** Devuelve todos los viajes ordenados por fecha y hora, con datos del conductor, plazas totales y plazas libres.
+* **`GET /api/viajes/{id}`**
+  * **Qué hace:** Muestra el detalle completo de un viaje concreto.
+* **`GET /api/viajes/buscar?inicio={texto}&destino={texto}&fecha={fecha}`**
+  * **Qué hace:** Filtra viajes por origen, destino y/o día concreto (todos los filtros son opcionales).
+* **`GET /api/viajes/usuario/{idUsuario}`** **[Requiere sesión]**
+  * **Qué hace:** Lista los viajes publicados por ese usuario como conductor (solo accesible por el propio usuario).
+* **`GET /api/viajes/reservas/{idUsuario}`** **[Requiere sesión]**
+  * **Qué hace:** Devuelve los viajes en los que el usuario tiene plaza confirmada. Si añades `?incluirPendientes=true`, incluye también aquellos donde tiene una solicitud, invitación o propuesta pendiente.
+* **`POST /api/viajes?idUsuario={id}&plazas={2..4}`** **[Requiere sesión]**
+  * **Qué hace:** Publica un viaje nuevo (`ViajeTajamar`) de tipo `"IDA"` o `"VUELTA"` con fecha y hora futuras. Si indicas `plazas` (entre 2 y 4), busca o crea automáticamente un coche con esa capacidad para el conductor; si no, usa el `IdCoche` indicado en el viaje.
+* **`GET /api/viajes/{idViaje}/pasajeros`** **[Requiere sesión]**
+  * **Qué hace:** Devuelve los pasajeros confirmados del viaje (el conductor los ve todos; un pasajero solo se ve a sí mismo).
+* **`GET /api/viajes/prueba`**
+  * **Qué hace:** Ruta de prueba para comprobar que el controlador responde.
 
 ---
 
-## 7. Usuarios (`api/usuarios`)
+## 6. Solicitudes y Reservas (`api/solicitudes`) **[Requiere sesión]**
 
-### `GET /api/usuarios`
-Devuelve todos los usuarios registrados.
+Ciclo completo para ocupar plazas en un viaje: pedir sitio, invitar, negociar el punto de recogida, aceptar, cancelar y gestionar turnos cuando se libera un asiento.
 
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: Lista de `UsuarioTajamar`.
-
-### `GET /api/usuarios/prueba`
-Endpoint de prueba del controlador de usuarios.
-
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: `"El controlador de usuarios funciona"`.
+* **`GET /api/solicitudes/{idSolicitud}/punto`**
+  * **Qué hace:** Consulta el punto de recogida asociado a una solicitud (solo visible para el pasajero implicado o el conductor).
+* **`GET /api/solicitudes/viaje/{idViaje}?soloConfirmadas={bool}`**
+  * **Qué hace:** Lista las solicitudes activas del viaje (el conductor las ve todas; un pasajero solo ve la suya). Incluye si tiene turno pendiente desde lista de espera y cuándo caduca.
+* **`POST /api/solicitudes/solicitar?idViaje={id}`**
+  * **Qué hace:** Un pasajero pide plaza en el viaje enviando su mensaje y punto de recogida (`SolicitarPlazaDto`). Avisa al conductor.
+* **`POST /api/solicitudes/invitar?idViaje={id}&idInvitado={id}`**
+  * **Qué hace:** El conductor invita directamente a un usuario a su viaje. Avisa al invitado.
+* **`PUT /api/solicitudes/viaje/{idViaje}/recogida/{idSolicitud}`**
+  * **Qué hace:** Cuando un usuario entra desde la lista de espera porque se liberó una plaza, usa esta ruta para indicar su punto de recogida (`SolicitarPlazaDto`) antes de que caduque su turno.
+* **`PUT /api/solicitudes/{idSolicitud}/alternativa`**
+  * **Qué hace:** El conductor propone un punto de recogida alternativo (`PuntoRecogidaDto`) al pasajero y le envía un aviso.
+* **`PUT /api/solicitudes/aprobar/{idViaje}?idPasajero={id}&idSolicitud={id}`**
+  * **Qué hace:** El conductor aprueba la solicitud de un pasajero y le confirma su plaza en el viaje.
+* **`PUT /api/solicitudes/aceptar/{idViaje}?idSolicitud={id}`**
+  * **Qué hace:** El usuario invitado acepta la invitación del conductor y pasa a ser pasajero confirmado.
+* **`PUT /api/solicitudes/aceptar-alternativa/{idViaje}?idSolicitud={id}`**
+  * **Qué hace:** El pasajero acepta el punto de recogida alternativo que le propuso el conductor y confirma su reserva.
+* **`PUT /api/solicitudes/cancelar/{idViaje}?idPasajero={id}&idSolicitud={id}&soloPendiente={bool}`**
+  * **Qué hace:** Cancela una reserva confirmada o retira/rechaza una solicitud o invitación pendiente. Si queda un hueco libre y el viaje aún no ha salido, ofrece automáticamente la plaza al siguiente en la lista de espera.
+* **`POST /api/solicitudes/viaje/{idViaje}/espera`**
+  * **Qué hace:** Apunta (o reactiva) al usuario actual en la lista de espera de un viaje completo.
+* **`PUT /api/solicitudes/viaje/{idViaje}/cancelar`**
+  * **Qué hace:** Permite al conductor cancelar el viaje completo. Cancela todas las reservas, solicitudes y lista de espera, y notifica a todos los afectados.
+* **`POST /api/solicitudes/viaje/{idViaje}/mensaje/{destino}`**
+  * **Qué hace:** Envía un aviso rápido de texto (máx. 450 caracteres) entre el conductor y un pasajero confirmado del viaje.
 
 ---
 
-## 8. Viajes (`api/viajes`)
+## 7. Lista de Espera (`api/listaespera`) **[Requiere sesión]**
 
-### `GET /api/viajes`
-Devuelve todos los viajes transformados a `ViajeDetalle` (incluyendo datos de conductor, capacidad, pasajeros confirmados y plazas disponibles), ordenados por `FechaViaje` y `HoraSalida`.
+Gestión de la cola de usuarios interesados en un viaje cuyas plazas ya están cubiertas.
 
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: Lista de `ViajeDetalle`.
+* **`GET /api/listaespera/viaje/{idViaje}`**
+  * **Qué hace:** Muestra quién está en espera para ese viaje. Si consulta el conductor, ve toda la cola; si consulta un alumno, solo ve su propia entrada.
+* **`DELETE /api/listaespera/viaje/{idViaje}/usuario/{idUsuario}?idConductor={id}`**
+  * **Qué hace:** Permite al conductor quitar a un usuario de la lista de espera (pasa su estado a `CANCELADA`).
+* **`POST /api/listaespera/alta?idViaje={id}&idUsuario={id}`**
+  * **Qué hace:** Apunta al usuario en la lista de espera del viaje, siempre que el viaje no haya salido todavía, esté lleno y el usuario no tenga ya reserva ni solicitud activa.
 
-### `GET /api/viajes/{id:int}`
-Devuelve el detalle (`ViajeDetalle`) de un viaje por su ID.
+---
 
-* **Parámetros de ruta:**
-  * `id` (`int`): ID del viaje.
-* **Respuestas:**
-  * `200 OK`: Objeto `ViajeDetalle`.
-  * `404 Not Found`: `"El viaje no existe"`.
+## 8. Chat (`api/chat`) **[Requiere sesión]**
 
-### `GET /api/viajes/buscar`
-Busca viajes filtrando opcionalmente por origen, destino y/o fecha.
+Mensajería privada entre conductor y pasajero para coordinar los detalles del viaje.
 
-* **Parámetros (query):**
-  * `inicio` (`string?`): Coincidencia parcial (`Contains`) en `Inicio`.
-  * `destino` (`string?`): Coincidencia parcial (`Contains`) en `Destino`.
-  * `fecha` (`DateTime?`): Filtra por día (`FechaViaje.Value.Date == fecha.Value.Date`).
-* **Respuestas:**
-  * `200 OK`: Lista de `ViajeDetalle` que cumplen los filtros.
+* **`GET /api/chat`**
+  * **Qué hace:** Devuelve la lista de conversaciones activas del usuario.
+* **`GET /api/chat/pendientes`**
+  * **Qué hace:** Indica cuántos mensajes sin leer tiene el usuario en total.
+* **`POST /api/chat/abrir`**
+  * **Qué hace:** Abre una conversación existente o crea una nueva entre dos usuarios (`Pareja`).
+  * **Respuestas:** `200 OK` con el ID de la conversación, o `403 Forbidden` si no tienes permiso para abrir ese chat.
+* **`GET /api/chat/{id}/participantes`**
+  * **Qué hace:** Devuelve quiénes están en esa conversación (ID, nombre y si cada uno es el conductor).
+* **`GET /api/chat/{id}/mensajes?antes={idMensaje}`**
+  * **Qué hace:** Carga los últimos 40 mensajes de la conversación. Si pasas el parámetro opcional `antes`, trae los 40 anteriores a ese mensaje (útil para hacer scroll hacia arriba).
+* **`POST /api/chat/{id}/mensajes`**
+  * **Qué hace:** Envía un nuevo mensaje (`EnviarMensaje`) a la conversación.
+* **`PUT /api/chat/{id}/leidos/{hasta}`**
+  * **Qué hace:** Marca los mensajes de ese chat como leídos hasta el ID indicado (`hasta`). Devuelve `204 No Content`.
 
-### `GET /api/viajes/usuario/{idUsuario}`
-Devuelve los viajes en los que el usuario figura como dueño del coche (`coche.IdUsuario == idUsuario`).
+---
 
-* **Parámetros de ruta:**
-  * `idUsuario` (`int`): ID del usuario/conductor.
-* **Respuestas:**
-  * `200 OK`: Lista de `ViajeDetalle`.
+## 9. Notificaciones (`api/notificaciones`) **[Requiere sesión]**
 
-### `GET /api/viajes/reservas/{idUsuario}`
-Devuelve los viajes en los que el usuario figura registrado en `_context.Pasajeros`.
+Bandeja de avisos internos y suscripciones a notificaciones push del navegador ante cambios en viajes o solicitudes.
 
-* **Parámetros de ruta:**
-  * `idUsuario` (`int`): ID del usuario/pasajero.
-* **Respuestas:**
-  * `200 OK`: Lista de `ViajeDetalle`.
+* **`GET /api/notificaciones`**
+  * **Qué hace:** Devuelve las últimas 100 notificaciones del usuario, cuántas tiene sin leer y la clave pública VAPID para suscribirse al servicio push.
+* **`PUT /api/notificaciones/leidas/{id?}`**
+  * **Qué hace:** Si pasas un `id`, marca esa notificación como leída; si no pasas ninguno, marca todas como leídas.
+* **`DELETE /api/notificaciones/{id}`**
+  * **Qué hace:** Borra una notificación concreta del usuario.
+* **`POST /api/notificaciones/push`**
+  * **Qué hace:** Registra el dispositivo o navegador del usuario para recibir notificaciones push.
+* **`POST /api/notificaciones/push/baja`**
+  * **Qué hace:** Da de baja la suscripción push de ese dispositivo.
 
-### `POST /api/viajes`
-Crea un nuevo viaje validando usuario, rutas, fecha/hora futura, tipo de viaje y coche/plazas.
+---
 
-* **Body (`ViajeTajamar`):** Datos del viaje (`Inicio`, `Destino`, `FechaViaje`, `HoraSalida`, `TipoViaje`, `IdCoche`, `ObservacionesViaje`, etc.).
-* **Parámetros de query:**
-  * `[FromQuery] int idUsuario` (obligatorio, `> 0` y existente).
-  * `[FromQuery] int? plazas` (opcional, entre `2` y `4`).
-* **Lógica:**
-  * Valida que `Inicio` y `Destino` no estén vacíos y sean distintos; que `FechaViaje` y `HoraSalida` existan, `HoraSalida` esté en `[00:00, 24:00)` y la fecha/hora de salida sea futura (`> DateTime.Now`); que `TipoViaje` sea `"IDA"` o `"VUELTA"`.
-  * En transacción `Serializable`:
-    * Si se indica `plazas` (`2–4`): busca un coche del `idUsuario` con esa `Capacidad`; si no existe, lo crea y asigna su `IdCoche` al viaje.
-    * Si no se indica `plazas`: verifica que `viaje.IdCoche` exista, pertenezca a `idUsuario` y tenga capacidad válida (`2–4`).
-  * Normaliza `IdViaje = 0`, `FechaViaje = FechaViaje.Value.Date` y recorta `ObservacionesViaje`, guarda y confirma.
-* **Respuestas:**
-  * `200 OK`: Objeto `ViajeTajamar` creado.
-  * `400 Bad Request`: Cualquiera de las validaciones de usuario, origen/destino, fecha/hora, tipo de viaje, plazas o coche.
+## 10. Direcciones (`api/direcciones`) **[Requiere sesión]**
 
-### `GET /api/viajes/{idViaje:int}/pasajeros`
-Devuelve la lista de pasajeros confirmados de un viaje junto con su nombre completo e imagen.
+Servicio auxiliar de geolocalización para traducir puntos seleccionados en el mapa a direcciones legibles.
 
-* **Parámetros de ruta:**
-  * `idViaje` (`int`): ID del viaje.
-* **Respuestas:**
-  * `200 OK`: Lista de objetos con `IdPasajero`, `IdUsuario`, `IdViaje`, `Nombre` e `Imagen`.
-  * `404 Not Found`: `"El viaje no existe"`.
-
-### `GET /api/viajes/prueba`
-Endpoint de prueba del controlador de viajes.
-
-* **Parámetros:** Ninguno.
-* **Respuestas:**
-  * `200 OK`: `"El controlador de viajes funciona"`.
+* **`POST /api/direcciones/inversa`**
+  * **Qué hace:** Recibe unas coordenadas (`PuntoRecogidaDto`: latitud y longitud) y devuelve una dirección limpia en español (`{ direccion }`). Usa caché en memoria durante 6 horas para no saturar el servicio externo (Nominatim).
+  * **Errores comunes:** `429` si hay demasiadas peticiones seguidas o `503` si falla la conexión con el mapa.
