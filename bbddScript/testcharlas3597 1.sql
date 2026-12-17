@@ -1,3 +1,9 @@
+USE master;
+GO
+
+CREATE DATABASE TajaRide;
+GO
+
 USE TajaRide;
 GO
 
