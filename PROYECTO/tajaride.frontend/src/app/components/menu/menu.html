@@ -5,7 +5,7 @@
     </a>
     @if (estado() === 'autenticada') {
       <a routerLink="/chat" class="nav-link" aria-label="Mensajes privados">
-        <i class="bi bi-chat-dots fs-5"></i>
+        
         @if (chat.pendientes()) { <span class="badge rounded-pill bg-success">{{chat.pendientes()}}</span> }
       </a>
       <app-notificaciones></app-notificaciones>

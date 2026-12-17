@@ -161,5 +161,20 @@ export class Eventos implements OnInit {
         }
         this._cdr.detectChanges();
     }
+    public busquedaEvento: string = '';
+
+public get eventosFiltrados(): Array<Evento> {
+
+    let busqueda = this.busquedaEvento.toLowerCase().trim();
+
+    if (!busqueda) {
+        return this.eventos;
+    }
+
+    return this.eventos.filter(evento =>
+        evento.nombreEvento.toLowerCase().includes(busqueda) ||
+        evento.localizacionEvento.toLowerCase().includes(busqueda)
+    );
+}
 
 }

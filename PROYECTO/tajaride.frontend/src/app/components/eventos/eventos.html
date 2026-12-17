@@ -1,3 +1,4 @@
+
 <div class="eventos-container">
 
     <header class="eventos-header">
@@ -6,10 +7,12 @@
             <h1>Calendario de eventos</h1>
             <p>Organiza tu agenda y descubre los próximos eventos.</p>
         </div>
+
         <div class="contador-eventos">
             <span>{{ eventos.length }}</span>
             <small>Eventos disponibles</small>
         </div>
+
         <a routerLink="/crear-evento" class="boton-crear-evento">
             Crear evento
         </a>
@@ -21,6 +24,7 @@
                 <h2>{{ meses[mes] }} {{ anio }}</h2>
                 <p>Consulta los eventos de la comunidad</p>
             </div>
+
             <div class="calendario-controles">
                 <button (click)="mesAnterior()">‹</button>
                 <button (click)="volverHoy()">Hoy</button>
@@ -64,24 +68,53 @@
     </section>
 
     <section class="proximos-eventos">
+
         <div class="seccion-titulo">
             <div>
                 <span class="subtitulo">PRÓXIMOS EVENTOS</span>
                 <h2>Todos los eventos</h2>
             </div>
-            <span class="total-eventos">{{ eventos.length }} eventos</span>
+
+            <span class="total-eventos">
+                {{ eventosFiltrados.length }} eventos
+            </span>
+        </div>
+
+        <!-- Buscador de eventos -->
+        <div class="buscador-eventos">
+            <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                placeholder="Buscar por nombre o localización..."
+                [(ngModel)]="busquedaEvento">
+
+            @if (busquedaEvento) {
+                <button
+                    type="button"
+                    (click)="busquedaEvento = ''"
+                    title="Limpiar búsqueda">
+                    ✕
+                </button>
+            }
         </div>
 
         <div class="eventos-lista">
-            @for (evento of eventos; track evento.idEvento) {
-                <article class="evento-tarjeta" (click)="seleccionarEvento(evento)">
+
+            @for (evento of eventosFiltrados; track evento.idEvento) {
+                <article class="evento-tarjeta"
+                    (click)="seleccionarEvento(evento)">
+
                     <div class="tarjeta-fecha">
                         <strong>{{ evento.fechaEvento | date:'dd' }}</strong>
                         <span>{{ evento.fechaEvento | date:'MMM' }}</span>
                     </div>
 
                     <div class="tarjeta-informacion">
-                        <span class="tarjeta-hora">{{ evento.fechaEvento | date:'EEEE, HH:mm' }}</span>
+                        <span class="tarjeta-hora">
+                            {{ evento.fechaEvento | date:'EEEE, HH:mm' }}
+                        </span>
+
                         <h3>{{ evento.nombreEvento }}</h3>
                         <p>{{ evento.localizacionEvento }}</p>
                     </div>
@@ -91,44 +124,66 @@
                             [class.etiqueta-grupal]="evento.grupoEvento">
                             {{ evento.grupoEvento ? 'Grupal' : 'Evento' }}
                         </span>
+
                         <span class="tarjeta-flecha">→</span>
                     </div>
                 </article>
             }
+
             @empty {
                 <div class="sin-eventos">
-                    <h3>No hay eventos disponibles</h3>
-                    <p>Cuando se publiquen nuevos eventos aparecerán aquí.</p>
+                    <h3>
+                        {{ busquedaEvento ? 'No se han encontrado eventos' : 'No hay eventos disponibles' }}
+                    </h3>
+
+                    <p>
+                        {{ busquedaEvento
+                            ? 'Prueba con otro nombre o localización.'
+                            : 'Cuando se publiquen nuevos eventos aparecerán aquí.' }}
+                    </p>
                 </div>
             }
+
         </div>
     </section>
 </div>
 
 @if (eventoSeleccionado) {
     <div class="panel-fondo" (click)="cerrarDetalles()">
+
         <aside class="panel-evento" (click)="$event.stopPropagation()">
 
             <div class="panel-cabecera">
                 <span>DETALLES DEL EVENTO</span>
                 <button (click)="cerrarDetalles()">✕</button>
             </div>
-            
+
             <div class="panel-portada"
                 [class.portada-grupal]="eventoSeleccionado.grupoEvento">
-                <span class="portada-dia">{{ eventoSeleccionado.fechaEvento | date:'dd' }}</span>
-                <span class="portada-mes">{{ eventoSeleccionado.fechaEvento | date:'MMMM yyyy' }}</span>
+
+                <span class="portada-dia">
+                    {{ eventoSeleccionado.fechaEvento | date:'dd' }}
+                </span>
+
+                <span class="portada-mes">
+                    {{ eventoSeleccionado.fechaEvento | date:'MMMM yyyy' }}
+                </span>
             </div>
 
             <div class="panel-contenido">
+
                 <span class="panel-etiqueta">
                     {{ eventoSeleccionado.grupoEvento ? 'EVENTO GRUPAL' : 'EVENTO TAJAMAR' }}
                 </span>
 
                 <h2>{{ eventoSeleccionado.nombreEvento }}</h2>
-                <p class="panel-descripcion">Información del evento de la comunidad Tajamar.</p>
+
+                <p class="panel-descripcion">
+                    Información del evento de la comunidad Tajamar.
+                </p>
 
                 <div class="panel-datos">
+
                     <div class="panel-dato">
                         <small>Fecha</small>
                         <strong>{{ eventoSeleccionado.fechaEvento | date:'dd/MM/yyyy' }}</strong>
@@ -158,13 +213,16 @@
                         <small>Coste</small>
                         <strong>{{ eventoSeleccionado.costeEvento }}</strong>
                     </div>
+
                 </div>
 
                 <div class="panel-botones">
+
                     @if (eventoSeleccionado.grupoEvento) {
                         <button class="boton-grupos"
                             (click)="verGruposEvento()">
-                            <i class="bi bi-people me-1"></i>Ver grupos
+                            <i class="bi bi-people me-1"></i>
+                            Ver grupos
                         </button>
                     }
 
@@ -173,9 +231,11 @@
                         Eliminar evento
                     </button>
 
-                    <button class="boton-cerrar-panel" (click)="cerrarDetalles()">
+                    <button class="boton-cerrar-panel"
+                        (click)="cerrarDetalles()">
                         Cerrar detalles
                     </button>
+
                 </div>
             </div>
         </aside>

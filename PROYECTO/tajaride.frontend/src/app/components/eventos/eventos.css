@@ -2,109 +2,102 @@
 .eventos-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 30px 24px;
-    color: #26352c;
+    padding: 35px 24px;
+    color: #263b2e;
 }
 
-.eventos-header, .calendario-header, .seccion-titulo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-}
+/* CABECERA */
 
 .eventos-header {
-    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 35px;
+    flex-wrap: wrap;
 }
 
 .subtitulo {
-    display: block;
-    margin-bottom: 8px;
-    color: #548064;
-    font-size: 0.75rem;
+    color: #347451;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-}
-
-.eventos-header h1, .calendario-header h2,
-.seccion-titulo h2, .panel-contenido h2 {
-    color: #244b38;
+    letter-spacing: 1.3px;
 }
 
 .eventos-header h1 {
-    margin: 0 0 8px;
-    font-size: 2rem;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 8px 0;
+    color: #263b2e;
 }
 
-.eventos-header p, .calendario-header p {
+.eventos-header p {
+    color: #777;
     margin: 0;
-    color: #758078;
 }
 
 .contador-eventos {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 18px;
-    min-width: 130px;
-    background: #edf5ef;
+    background: #edf4ee;
+    padding: 12px 22px;
     border-radius: 12px;
 }
 
 .contador-eventos span {
-    color: #244b38;
-    font-size: 2rem;
+    font-size: 25px;
     font-weight: 700;
+    color: #347451;
 }
 
 .contador-eventos small {
-    color: #647067;
+    color: #647568;
 }
 
 .boton-crear-evento {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 20px;
-    background: #244b38;
+    background: #347451;
     color: white;
-    border: 1px solid #244b38;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
+    padding: 12px 20px;
+    border-radius: 9px;
     text-decoration: none;
-    cursor: pointer;
-    transition: 0.2s;
+    font-weight: 600;
+    transition: background 0.2s;
 }
 
 .boton-crear-evento:hover {
-    background: #356348;
-    border-color: #356348;
-    transform: translateY(-2px);
+    background: #28543e;
+    color: white;
 }
 
-/* Calendario */
+/* CALENDARIO */
 
 .calendario {
-    overflow: hidden;
     background: white;
-    border: 1px solid #e5e9e5;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+    border: 1px solid #e5eae5;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 45px;
 }
 
 .calendario-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #e5e9e5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
 }
 
 .calendario-header h2 {
+    font-size: 22px;
     margin: 0 0 5px;
-    font-size: 1.4rem;
+    color: #263b2e;
 }
 
 .calendario-header p {
-    font-size: 0.9rem;
+    color: #888;
+    font-size: 14px;
+    margin: 0;
 }
 
 .calendario-controles {
@@ -113,113 +106,99 @@
 }
 
 .calendario-controles button {
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid #e1e8e2;
-    border-radius: 8px;
+    border: 1px solid #dce5dd;
     background: white;
-    color: #244b38;
-    font-weight: 600;
+    color: #347451;
+    padding: 8px 14px;
+    border-radius: 8px;
     cursor: pointer;
+    font-weight: 600;
 }
 
 .calendario-controles button:hover {
-    background: #edf5ef;
-    border-color: #244b38;
+    background: #edf4ee;
 }
 
 .calendario-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid #e9eee9;
+    border-left: 1px solid #e9eee9;
 }
 
 .dia-semana {
-    padding: 14px 4px;
-    background: #fafcfb;
-    border-bottom: 1px solid #e5e9e5;
-    color: #647067;
-    font-weight: 600;
     text-align: center;
+    padding: 12px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #718174;
+    border-right: 1px solid #e9eee9;
+    border-bottom: 1px solid #e9eee9;
 }
 
 .dia-celda {
-    min-height: 115px;
-    padding: 10px;
-    overflow: hidden;
-    border-right: 1px solid #edf0ed;
-    border-bottom: 1px solid #edf0ed;
-}
-
-.dia-celda:nth-child(7n) {
-    border-right: none;
+    min-height: 105px;
+    padding: 9px;
+    border-right: 1px solid #e9eee9;
+    border-bottom: 1px solid #e9eee9;
+    background: white;
 }
 
 .dia-vacio {
-    background: #fafbfa;
+    background: #fafbf9;
 }
 
 .dia-actual {
-    background: #f1f7f2;
+    background: #f0f7f1;
 }
 
 .numero-dia {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    margin-bottom: 7px;
-    color: #34443a;
+    display: block;
+    font-size: 13px;
     font-weight: 600;
+    margin-bottom: 7px;
 }
 
 .dia-actual .numero-dia {
-    background: #244b38;
-    color: white;
-    border-radius: 50%;
+    color: #347451;
 }
 
 .eventos-dia {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
 }
 
 .evento-calendario {
     width: 100%;
-    padding: 5px 7px;
-    overflow: hidden;
     border: none;
-    border-radius: 5px;
-    background: #e8f0ff;
+    background: #e7f0ff;
     color: #315b91;
-    font-size: 0.75rem;
+    padding: 4px 6px;
+    border-radius: 5px;
     text-align: left;
-    text-overflow: ellipsis;
+    font-size: 11px;
     cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .evento-calendario:hover {
-    background: #d5e4ff;
+    background: #d6e5fa;
 }
 
 .evento-calendario.evento-grupal {
-    background: #f0e9ff;
-    color: #7047a5;
-}
-
-.evento-calendario.evento-grupal:hover {
-    background: #e3d6ff;
+    background: #f0eafa;
+    color: #7651a5;
 }
 
 .calendario-leyenda {
     display: flex;
-    flex-wrap: wrap;
     gap: 20px;
-    padding: 16px 22px;
-    border-top: 1px solid #edf0ed;
-    color: #647067;
-    font-size: 0.85rem;
+    margin-top: 18px;
+    font-size: 12px;
+    color: #777;
 }
 
 .calendario-leyenda span {
@@ -228,38 +207,95 @@
     gap: 7px;
 }
 
-.calendario-leyenda i {
+.punto-azul,
+.punto-morado {
     width: 9px;
     height: 9px;
+    display: inline-block;
     border-radius: 50%;
 }
 
 .punto-azul {
-    background: #5488d5;
+    background: #648fc9;
 }
 
 .punto-morado {
-    background: #9063ca;
+    background: #9873c4;
 }
 
-/* Listado de eventos */
+/* LISTA DE EVENTOS */
 
 .proximos-eventos {
-    margin-top: 40px;
+    margin-bottom: 30px;
 }
 
 .seccion-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
     margin-bottom: 20px;
 }
 
 .seccion-titulo h2 {
-    margin: 0;
-    font-size: 1.5rem;
+    font-size: 24px;
+    margin: 6px 0 0;
+    color: #263b2e;
 }
 
 .total-eventos {
-    color: #718078;
-    font-size: 0.9rem;
+    color: #718174;
+    font-size: 13px;
+}
+
+/* BUSCADOR */
+
+.buscador-eventos {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #e1e9e3;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    max-width: 550px;
+    transition: border-color 0.2s;
+}
+
+.buscador-eventos:focus-within {
+    border-color: #347451;
+}
+
+.buscador-eventos i {
+    color: #347451;
+    font-size: 18px;
+}
+
+.buscador-eventos input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: #344b3b;
+}
+
+.buscador-eventos input::placeholder {
+    color: #999;
+}
+
+.buscador-eventos button {
+    border: none;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.buscador-eventos button:hover {
+    color: #347451;
 }
 
 .eventos-lista {
@@ -274,37 +310,36 @@
     gap: 20px;
     padding: 18px;
     background: white;
-    border: 1px solid #e5e9e5;
+    border: 1px solid #e7ece7;
     border-radius: 12px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: border-color 0.2s, transform 0.2s;
 }
 
 .evento-tarjeta:hover {
+    border-color: #a8c6ae;
     transform: translateY(-2px);
-    border-color: #a9c5af;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .tarjeta-fecha {
+    min-width: 58px;
+    height: 65px;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    min-width: 65px;
-    height: 65px;
-    background: #edf5ef;
-    border-radius: 10px;
+    align-items: center;
+    background: #edf4ee;
+    border-radius: 9px;
+    color: #347451;
 }
 
 .tarjeta-fecha strong {
-    color: #244b38;
-    font-size: 1.5rem;
+    font-size: 23px;
+    line-height: 1.1;
 }
 
 .tarjeta-fecha span {
-    color: #668071;
-    font-size: 0.8rem;
+    font-size: 12px;
     text-transform: uppercase;
 }
 
@@ -314,406 +349,368 @@
 }
 
 .tarjeta-hora {
-    color: #819087;
-    font-size: 0.8rem;
-    text-transform: capitalize;
+    color: #8a958c;
+    font-size: 12px;
 }
 
 .tarjeta-informacion h3 {
+    font-size: 17px;
+    font-weight: 600;
     margin: 5px 0;
-    color: #26352c;
-    font-size: 1.05rem;
+    color: #263b2e;
 }
 
 .tarjeta-informacion p {
+    font-size: 13px;
+    color: #888;
     margin: 0;
-    color: #758078;
-    font-size: 0.9rem;
 }
 
 .tarjeta-derecha {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 18px;
 }
 
 .tarjeta-etiqueta {
-    padding: 6px 11px;
-    background: #e8f0ff;
+    background: #e7f0ff;
     color: #315b91;
+    padding: 6px 11px;
     border-radius: 20px;
-    font-size: 0.75rem;
+    font-size: 11px;
     font-weight: 600;
 }
 
 .etiqueta-grupal {
-    background: #f0e9ff;
-    color: #7047a5;
+    background: #f0eafa;
+    color: #7651a5;
 }
 
 .tarjeta-flecha {
-    color: #819087;
-    font-size: 1.4rem;
+    color: #347451;
+    font-size: 22px;
 }
 
 .sin-eventos {
-    padding: 45px 20px;
-    background: white;
-    border: 1px dashed #dce5dd;
-    border-radius: 12px;
     text-align: center;
+    background: white;
+    border: 1px solid #e7ece7;
+    border-radius: 12px;
+    padding: 35px 20px;
 }
 
 .sin-eventos h3 {
-    color: #244b38;
+    font-size: 17px;
+    color: #344b3b;
 }
 
 .sin-eventos p {
-    color: #819087;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 0;
 }
 
-/* Panel de detalles */
+/* PANEL DE DETALLES */
 
 .panel-fondo {
     position: fixed;
     inset: 0;
     z-index: 1000;
+    background: rgba(0, 0, 0, 0.4);
     display: flex;
     justify-content: flex-end;
-    background: rgba(25, 40, 30, 0.35);
 }
 
 .panel-evento {
-    display: flex;
-    flex-direction: column;
     width: 100%;
-    max-width: 440px;
+    max-width: 470px;
     height: 100%;
     overflow-y: auto;
     background: white;
-    border-left: 1px solid #e5e9e5;
-    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.08);
-    animation: entrarPanel 0.2s ease;
+    animation: aparecerPanel 0.25s ease;
+}
+
+@keyframes aparecerPanel {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
 }
 
 .panel-cabecera {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     padding: 20px 24px;
-    background: #fafcfb;
-    border-bottom: 1px solid #e5e9e5;
+    border-bottom: 1px solid #e9eee9;
 }
 
 .panel-cabecera span {
-    color: #647067;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
+    color: #347451;
     letter-spacing: 1px;
 }
 
 .panel-cabecera button {
-    width: 32px;
-    height: 32px;
-    border: 1px solid #e5e9e5;
-    border-radius: 7px;
-    background: white;
-    color: #647067;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    color: #777;
     cursor: pointer;
 }
 
-.panel-cabecera button:hover {
-    background: #edf5ef;
-    color: #244b38;
-}
-
 .panel-portada {
+    height: 150px;
+    background: #e8f1e9;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 145px;
-    padding: 25px 28px;
-    background: #edf5ef;
-    border-bottom: 1px solid #dce8de;
-    color: #244b38;
+    align-items: center;
+    color: #347451;
 }
 
-.panel-portada.portada-grupal {
-    background: #f0eef5;
-    border-bottom-color: #e2ddeb;
-    color: #55436e;
+.portada-grupal {
+    background: #f0eafa;
+    color: #7651a5;
 }
 
 .portada-dia {
-    font-size: 3rem;
+    font-size: 48px;
     font-weight: 700;
+    line-height: 1;
 }
 
 .portada-mes {
+    font-size: 14px;
     margin-top: 8px;
-    color: #647067;
-    font-size: 0.95rem;
-    text-transform: capitalize;
 }
 
 .panel-contenido {
-    padding: 26px 28px;
+    padding: 25px;
 }
 
 .panel-etiqueta {
-    display: inline-block;
-    margin-bottom: 10px;
-    color: #548064;
-    font-size: 0.75rem;
+    color: #347451;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
 .panel-contenido h2 {
-    margin: 0;
-    font-size: 1.6rem;
-    line-height: 1.3;
+    font-size: 25px;
+    color: #263b2e;
+    margin: 10px 0;
 }
 
 .panel-descripcion {
-    margin: 12px 0 25px;
-    color: #758078;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 25px;
 }
 
 .panel-datos {
-    border-top: 1px solid #edf0ed;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
 }
 
 .panel-dato {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 16px 0;
-    border-bottom: 1px solid #edf0ed;
+    gap: 5px;
+    min-width: 0;
 }
 
 .panel-dato small {
-    color: #879189;
-    font-size: 0.78rem;
+    color: #8b958d;
+    font-size: 12px;
 }
 
 .panel-dato strong {
-    color: #34443a;
-    font-size: 0.92rem;
-    font-weight: 600;
+    color: #344b3b;
+    font-size: 14px;
     overflow-wrap: anywhere;
-}
-
-.boton-cerrar-panel {
-    width: 100%;
-    margin-top: 25px;
-    padding: 12px;
-    border: 1px solid #244b38;
-    border-radius: 8px;
-    background: #244b38;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.boton-cerrar-panel:hover {
-    background: #35674d;
 }
 
 .panel-botones {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: 25px;
+    margin-top: 30px;
+}
+
+.panel-botones button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .boton-grupos {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--taja-blue, #2563eb);
-    border-radius: 8px;
-    background: var(--taja-blue, #2563eb);
+    background: #347451;
     color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.15s;
+    border: 1px solid #347451;
 }
 
 .boton-grupos:hover {
-    opacity: 0.85;
+    background: #28543e;
 }
 
 .boton-eliminar {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #d9534f;
-    border-radius: 8px;
     background: white;
-    color: #d9534f;
-    font-weight: 600;
-    cursor: pointer;
+    border: 1px solid #dc7777;
+    color: #c44d4d;
 }
 
 .boton-eliminar:hover {
-    background: #d9534f;
-    color: white;
+    background: #fff3f3;
 }
 
-@keyframes entrarPanel {
-    from {
-        transform: translateX(25px);
-        opacity: 0.7;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
+.boton-cerrar-panel {
+    background: #f1f4f1;
+    border: 1px solid #e1e8e1;
+    color: #536456;
 }
 
-/* Adaptación a pantallas pequeñas */
+/* RESPONSIVE */
 
 @media (max-width: 768px) {
+
     .eventos-container {
-        padding: 20px 14px;
+        padding: 22px 14px;
     }
 
     .eventos-header {
-        align-items: flex-start;
+        gap: 15px;
     }
 
     .eventos-header h1 {
-        font-size: 1.6rem;
+        font-size: 25px;
     }
 
     .contador-eventos {
-        min-width: 90px;
+        padding: 9px 15px;
+    }
+
+    .calendario {
         padding: 12px;
     }
 
     .calendario-header {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 18px;
+        flex-wrap: wrap;
     }
 
     .dia-celda {
-        min-height: 85px;
+        min-height: 75px;
         padding: 5px;
     }
 
-    .numero-dia {
-        width: 25px;
-        height: 25px;
-        font-size: 0.85rem;
-    }
-
     .evento-calendario {
-        padding: 4px;
-        font-size: 0.65rem;
-    }
-
-    .evento-tarjeta {
-        gap: 12px;
-        padding: 13px;
-    }
-
-    .tarjeta-derecha {
-        gap: 5px;
-    }
-}
-
-@media (max-width: 576px) {
-    .eventos-header {
-        flex-direction: column;
-    }
-
-    .contador-eventos {
-        flex-direction: row;
-        gap: 10px;
-        width: 100%;
-    }
-
-    .contador-eventos span {
-        font-size: 1.5rem;
-    }
-
-    .dia-semana {
-        padding: 10px 2px;
-        font-size: 0.75rem;
-    }
-
-    .dia-celda {
-        min-height: 65px;
-        padding: 4px 2px;
-    }
-
-    .numero-dia {
-        width: 23px;
-        height: 23px;
-        margin-bottom: 4px;
-        font-size: 0.75rem;
-    }
-
-    .evento-calendario {
-        padding: 4px 2px;
-        text-align: center;
+        font-size: 9px;
+        padding: 3px;
     }
 
     .calendario-leyenda {
-        gap: 12px;
-        padding: 12px;
-        font-size: 0.75rem;
+        flex-wrap: wrap;
     }
 
     .seccion-titulo h2 {
-        font-size: 1.25rem;
+        font-size: 21px;
     }
 
     .evento-tarjeta {
-        gap: 10px;
+        gap: 12px;
+        padding: 12px;
     }
 
-    .tarjeta-fecha {
-        min-width: 52px;
-        height: 58px;
-    }
-
-    .tarjeta-fecha strong {
-        font-size: 1.2rem;
-    }
-
-    .tarjeta-informacion h3 {
-        font-size: 0.9rem;
-    }
-
-    .tarjeta-informacion p {
-        font-size: 0.8rem;
-    }
-
-    .tarjeta-hora {
-        font-size: 0.7rem;
+    .tarjeta-derecha {
+        gap: 8px;
     }
 
     .tarjeta-etiqueta {
         padding: 5px 8px;
-        font-size: 0.65rem;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .eventos-header {
+        align-items: flex-start;
+    }
+
+    .contador-eventos {
+        order: 2;
+    }
+
+    .boton-crear-evento {
+        order: 3;
+    }
+
+    .calendario-controles {
+        width: 100%;
+    }
+
+    .calendario-controles button {
+        flex: 1;
+    }
+
+    .dia-semana {
+        font-size: 10px;
+    }
+
+    .dia-celda {
+        min-height: 60px;
+        padding: 3px;
+    }
+
+    .numero-dia {
+        font-size: 11px;
+    }
+
+    .evento-tarjeta {
+        align-items: flex-start;
+    }
+
+    .tarjeta-fecha {
+        min-width: 48px;
+        height: 58px;
+    }
+
+    .tarjeta-fecha strong {
+        font-size: 20px;
+    }
+
+    .tarjeta-informacion h3 {
+        font-size: 14px;
+    }
+
+    .tarjeta-informacion p {
+        font-size: 12px;
+    }
+
+    .tarjeta-hora {
+        font-size: 10px;
+    }
+
+    .tarjeta-derecha {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .tarjeta-etiqueta {
+        font-size: 9px;
     }
 
     .tarjeta-flecha {
-        display: none;
+        font-size: 18px;
     }
 
-    .panel-evento {
-        max-width: 100%;
-    }
-
-    .panel-contenido {
-        padding: 22px;
-    }
-
-    .panel-portada {
-        min-height: 125px;
+    .panel-datos {
+        grid-template-columns: 1fr;
     }
 }
