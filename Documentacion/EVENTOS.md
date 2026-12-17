@@ -1,31 +1,38 @@
-# Eventos y calendario
+# Documentación del Módulo de Eventos — TajaRide
 
-Este documento recoge cómo se muestran y gestionan los eventos en la interfaz (`Eventos` y `CrearEvento`) y cómo se conectan con la API del backend (`EventosController`).
+## ¿Qué hace esta parte?
+Permite consultar todos los eventos de la comunidad de Tajamar tanto en un calendario mensual interactivo como en una lista filtrable por nombre o localización. Al pulsar sobre un evento se abre un panel lateral con sus detalles (fecha, hora, localización, organizador, capacidad y coste), acceso a **Ver grupos** si el evento admite grupos, opción para **Eliminar evento** y enlace a `/crear-evento`.
 
-## Pantalla de eventos y calendario (`Eventos` / `app-eventos`)
+---
 
-Muestra los eventos en un calendario mensual de lunes a domingo y permite consultar detalles, saltar a los grupos del evento o borrarlo.
+## 1. Base de datos (SQL Server)
+El módulo se apoya en la tabla principal de eventos y sus relaciones con grupos y asistencia:
 
-### Flujo y acciones
+- **`EVENTOS`**: almacena cada evento con `idEvento` (formato `ev-1`, `ev-2`, etc.), `NombreEvento`, `CapacidadEvento`, `LocalizacionEvento`, `FechaEvento`, `OrganizadorEvento`, `CosteEvento` y `GrupoEvento` (indica si permite grupos).
+- **`GRUPOS`**, **`MIEMBROSGRUPO`** y **`ASISTENTES`**: vinculan los eventos con los grupos creados por los alumnos y los registros de asistencia.
 
-* **Carga inicial:** Al iniciar el componente, pide la lista de eventos con `ServiceEventos.obtenerEventosAsync()`, toma el mes y el año actuales y construye la cuadrícula del calendario.
-* **Navegación por el calendario:** Permite ir al mes anterior (`mesAnterior`), al mes siguiente (`mesSiguiente`) o volver al día de hoy (`volverHoy`). Marca el día actual (`esHoy`) y detecta qué eventos caen en cada día (`esMismoDia`).
-* **Detalle y grupos:** Al pulsar un evento (`seleccionarEvento`), abre su panel de detalles (y permite cerrarlo con `cerrarDetalles`). Desde ahí se puede ir a la vista de grupos del evento en `/grupos-evento/:idEvento` (`verGruposEvento`).
-* **Borrado:** Elimina el evento llamando a `ServiceEventos.borrarEventoAsync(idEvento)`, refresca la lista desde el servidor y cierra el panel de detalles si correspondía al evento borrado.
+---
 
-## Pantalla de creación (`CrearEvento` / `app-crear-evento`)
+## 2. Backend (.NET / C#)
+La gestión de eventos se expone en **`EventosController.cs`** bajo la ruta base `/api/eventos`:
 
-Formulario para dar de alta un evento nuevo y volver al listado.
+| Método | Ruta | ¿Qué hace? |
+| :--- | :--- | :--- |
+| `GET` | `/api/eventos` | Devuelve la lista completa de eventos registrados. |
+| `POST` | `/api/eventos` | Calcula el siguiente ID correlativo (`ev-N`), guarda el nuevo evento en la base de datos y devuelve el evento creado. |
+| `DELETE` | `/api/eventos/{idEvento}` | Elimina el evento indicado por su ID (devuelve `404` si no existe). |
+| `GET` | `/api/eventos/prueba` | Ruta de comprobación rápida para verificar que el controlador responde. |
 
-### Campos y envío
+---
 
-* Recoge desde la plantilla los valores de nombre, localización, fecha, capacidad, organizador, coste y si admite grupos (`cajagrupo` marcado).
-* Construye un objeto `Evento` (con id vacío inicial, ya que el backend asigna el identificador `ev-N`) y lo envía mediante `ServiceEventos.crearEventoAsync(evento)`.
-* Al terminar, redirige a `/eventos`. También permite volver atrás sin crear con `volverEventos`.
+## 3. Frontend (Angular)
+La pantalla del calendario y listado de eventos se divide entre la plantilla y el componente `Eventos`:
 
-## Endpoints relacionados (`EventosController`)
+- **`eventos.html`**: muestra la cabecera con el contador total y el enlace a `/crear-evento`, el calendario mensual con leyenda de eventos normales y grupales, el buscador por nombre o localización, las tarjetas de eventos y el panel lateral de detalles del evento seleccionado.
+- **`eventos.ts`**: obtiene los eventos al iniciar, construye los días y huecos del mes (`generarCalendario`), permite navegar entre meses o volver a hoy, filtra los eventos en tiempo real (`eventosFiltrados`), abre o cierra el panel de detalles, navega a `/grupos-evento/:idEvento` cuando el evento es grupal y recarga la lista tras borrar un evento.
 
-* `GET /api/eventos`: Devuelve todos los eventos registrados.
-* `POST /api/eventos`: Crea un evento nuevo asignándole automáticamente el siguiente ID correlativo (`ev-1`, `ev-2`, etc.).
-* `DELETE /api/eventos/{idEvento}`: Borra el evento indicado (devuelve `404` si no existe).
-* `GET /api/eventos/prueba`: Endpoint de comprobación rápida del controlador.
+---
+
+### Cómo cambian los elementos según el rol o el estado en esta pantalla
+- **Eventos grupales vs. individuales**: los eventos con `grupoEvento` activo se destacan visualmente en el calendario y en las etiquetas, y dentro del panel de detalles muestran el botón **Ver grupos** para ir a `/grupos-evento/:idEvento`.
+- **Sin resultados o sin eventos**: si la búsqueda no coincide con ningún evento o no hay eventos publicados, se muestra un mensaje vacío adaptado a si hay texto escrito en el buscador o no.
