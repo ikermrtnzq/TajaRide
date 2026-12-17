@@ -831,11 +831,6 @@
         </div>
 
         @if (esConductor && !pasado(v)) {
-          <button type="button" class="btn secundario" data-chat [disabled]="cargando"
-            routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: p.idUsuario}">
-            <i class="bi bi-chat-dots me-1"></i>Mensaje
-          </button>
-
           <button
             class="btn btn-outline-danger btn-sm"
             [disabled]="cargando"
@@ -963,10 +958,6 @@
 
           </div>
 
-          <button type="button" class="btn secundario mb-2" data-chat [disabled]="cargando"
-            routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: s.idUsuario}">
-            <i class="bi bi-chat-dots me-1"></i>Mensaje al pasajero
-          </button>
           @if (s.mensajeSolicitud) {
 
             <p class="mensaje-solicitud">
@@ -1057,11 +1048,6 @@
       }
 
     } @else if (confirmado) {
-      <button type="button" class="btn secundario mb-2" data-chat [disabled]="cargando"
-        routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: v.idConductor}">
-        <i class="bi bi-chat-dots me-1"></i>Mensaje al conductor
-      </button>
-
       <div class="estado-confirmado">
 
         <i class="bi bi-check-circle-fill me-2"></i>
@@ -1080,13 +1066,6 @@
       </button>
 
     } @else if (miSolicitud; as s) {
-      @if (s.tipoSolicitud === 'SOLICITUD') {
-        <button type="button" class="btn secundario mb-2" data-chat [disabled]="cargando"
-          routerLink="/chat" [queryParams]="{viaje: v.idViaje, participante: v.idConductor}">
-          <i class="bi bi-chat-dots me-1"></i>Mensaje al conductor
-        </button>
-      }
-
       @if (s.faltaRecogida) {
         <p class="estado-pendiente">Se ha liberado una plaza. Indica dónde quieres que te recojan.</p>
         @if (s.venceUtc) {

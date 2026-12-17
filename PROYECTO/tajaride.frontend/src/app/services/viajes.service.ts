@@ -152,11 +152,9 @@ export class ServiceViajes {
     );
   }
 
-  accionViaje(id: number, accion: string, mensaje?: string) {
+  accionViaje(id: number, accion: string) {
     return firstValueFrom(this._http.post(
-      environment.url + 'api/solicitudes/viaje/' + id + '/' + accion,
-      mensaje ? JSON.stringify(mensaje) : null,
-      { ...this.sesion, headers: { ...this.sesion.headers, 'Content-Type': 'application/json' } }
+      environment.url + 'api/solicitudes/viaje/' + id + '/' + accion, null, this.sesion
     ));
   }
 

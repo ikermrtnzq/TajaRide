@@ -1,5 +1,4 @@
 import { Router } from '@angular/router';
-import { ChatService } from '../../services/chat.service';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -23,7 +22,6 @@ interface Aviso {
   styleUrl: './notificaciones.css'
 })
 export class Notificaciones implements OnInit, OnDestroy {
-  readonly chat = inject(ChatService);
   private http = inject(HttpClient);
   private router = inject(Router);
   private token = sessionStorage.getItem('token') ?? '';
@@ -53,7 +51,7 @@ export class Notificaciones implements OnInit, OnDestroy {
     RETIRADA: 'arrow-counterclockwise',
     SOLICITUD: 'person-plus', ACEPTADA: 'check-circle', RECHAZADA: 'x-circle',
     CANCELADA: 'calendar-x', VIAJE: 'car-front', PUNTO: 'geo-alt',
-    MENSAJE: 'chat-dots', INVITACION: 'envelope', PLAZA: 'person-check'
+    INVITACION: 'envelope', PLAZA: 'person-check'
   };
 
   ngOnInit() {
@@ -65,7 +63,6 @@ export class Notificaciones implements OnInit, OnDestroy {
       .configureLogging(LogLevel.None)
       .withAutomaticReconnect().build();
     this.hub.on('Actualizar', () => this.cargar());
-    this.chat.vincular(this.hub);
     this.hub.onreconnected(() => this.cargar());
     this.hub.onclose(() => this.reintentar());
     void this.conectar();
@@ -74,7 +71,6 @@ export class Notificaciones implements OnInit, OnDestroy {
   private async conectar() {
     try {
       await this.hub?.start();
-      if (this.hub && !this.cerrado) void this.chat.conectado(this.hub);
     }
     catch { this.reintentar(); }
     if (!this.cerrado) await this.cargar();
@@ -110,7 +106,7 @@ export class Notificaciones implements OnInit, OnDestroy {
       await firstValueFrom(borrar
         ? this.http.delete(this.url + '/' + id, this.opciones)
         : this.http.put(this.url + '/leidas' + (id ? '/' + id : ''), null, this.opciones));
-      if (destino && /^\/(viajes\?viaje|chat\?id)=\d+$/.test(destino)) {
+      if (destino && /^\/viajes\?viaje=\d+$/.test(destino)) {
         this.abierto = false;
         const aviso = this.lista().find(n => n.idNotificacion === id);
         if (aviso && !aviso.leida) {
@@ -184,7 +180,6 @@ export class Notificaciones implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.cerrado = true;
-    this.chat.cerrar();
     if (this.compatible) navigator.serviceWorker.removeEventListener('message', this.renovacion);
     window.clearTimeout(this.reintento);
     void this.hub?.stop();

@@ -12,7 +12,6 @@ La pantalla de inicio de sesión permite entrar en TajaRide usando una cuenta de
 * **Validación del correo:** Comprueba que haya un identificador válido antes de enviar nada. Si el formato no encaja, muestra un aviso pidiendo un usuario o un correo terminado en `@tajamar365.com`.
 * **Envío de credenciales:** Llama a `AuthService.iniciarSesionAsync(correoCompleto, password)` evitando envíos duplicados mientras haya una petición en curso (`cargando`).
 * **Redirección tras entrar:** Revisa si quedó alguna navegación pendiente en `sessionStorage`:
-  * Si hay `chatPendiente`, lleva a `/chat` con el parámetro `id`.
   * Si hay `viajePendiente`, lleva a `/viajes` con el parámetro `viaje`.
   * Si no hay nada pendiente, lleva a `/inicio`.
 * **Mensajes de error:** Traduce los fallos habituales a mensajes claros para el usuario (credenciales incorrectas en `401`, problemas de red cuando el estado es `0`, perfil no disponible tras autenticar o un error genérico si algo más falla).

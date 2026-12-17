@@ -21,6 +21,7 @@ public class PerfilController(TajaRideContext db) : ControllerBase
         var id = Actor;
         var perfil = await db.Perfiles.AsNoTracking().SingleOrDefaultAsync(p => p.IdUsuario == id)
             ?? new Perfil { IdUsuario = id };
+        perfil.Avisos &= Categoria.Todas;
         var ahora = DateTime.Now;
         var hoy = ahora.Date;
         var hora = ahora.TimeOfDay;
@@ -89,7 +90,7 @@ public class PerfilController(TajaRideContext db) : ControllerBase
         perfil.Localidad = cambios.Localidad?.Trim();
         perfil.Descripcion = cambios.Descripcion?.Trim();
         perfil.Preferencias = cambios.Preferencias!.Value;
-        perfil.Avisos = (Categoria)cambios.Avisos!.Value;
+        perfil.Avisos = (Categoria)cambios.Avisos!.Value & Categoria.Todas;
         perfil.Visibilidad = (Visible)cambios.Visibilidad!.Value;
         if (foto != null || cambios.QuitarFoto) perfil.Foto = foto;
         try

@@ -9,8 +9,8 @@ public enum Visible { Foto = 1, Localidad = 2, Preferencias = 4, Descripcion = 8
 [Flags]
 public enum Categoria
 {
-    Solicitudes = 1, Respuestas = 2, Cancelaciones = 4, Recogidas = 8, Mensajes = 16, Espera = 32,
-    Todas = 63
+    Solicitudes = 1, Respuestas = 2, Cancelaciones = 4, Recogidas = 8, Espera = 32,
+    Todas = Solicitudes | Respuestas | Cancelaciones | Recogidas | Espera
 }
 
 public class Persona

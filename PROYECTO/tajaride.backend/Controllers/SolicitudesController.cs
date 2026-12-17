@@ -556,22 +556,6 @@ namespace TajaRide.Api.Controllers
             return NoContent();
         }
 
-        [HttpPost("viaje/{idViaje:int}/mensaje/{destino:int}")]
-        public async Task<IActionResult> Mensaje(int idViaje, int destino, [FromBody] string texto)
-        {
-            if (string.IsNullOrWhiteSpace(texto) || texto.Length > 450 || destino == Actor)
-                return BadRequest();
-            var viaje = await _context.Viajes.FindAsync(idViaje);
-            if (viaje == null || ViajePasado(viaje)) return NotFound();
-            var conductor = (await _context.Coches.FindAsync(viaje.IdCoche))!.IdUsuario;
-            if (Actor != conductor && destino != conductor) return Forbid();
-            var pasajero = Actor == conductor ? destino : Actor;
-            if (!await _context.Pasajeros.AnyAsync(p => p.IdViaje == idViaje && p.IdUsuario == pasajero))
-                return Forbid();
-            return await avisos.Crear(destino, idViaje, "MENSAJE", "Nuevo mensaje del viaje", texto.Trim())
-                ? NoContent() : StatusCode(503);
-        }
-
         private async Task PromoverListaEspera(
             ViajeTajamar viaje,
             int idConductor, List<int> promovidos)

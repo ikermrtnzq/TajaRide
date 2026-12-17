@@ -36,6 +36,17 @@ describe('Recogidas de viajes', () => {
     expect(ruta.searchParams.get('waypoints')).toBe('44,-3|42,-3|41,-3');
   });
 
+  it('permite pedir plaza con o sin mensaje para el conductor', () => {
+    const editor = TestBed.createComponent(EditorRecogida).componentInstance;
+    const mensajes: string[] = [];
+    editor.guardar.subscribe(datos => mensajes.push(datos.mensaje));
+    editor.coordenadas = { latitud: 40, longitud: -3 };
+    editor.enviar();
+    editor.mensaje = ' Llego cinco minutos antes ';
+    editor.enviar();
+    expect(mensajes).toEqual(['', 'Llego cinco minutos antes']);
+  });
+
   it('exige un punto y envía la hora en el formato de la API', () => {
     const editor = TestBed.createComponent(EditorRecogida).componentInstance;
     const horas: (string | null)[] = [];

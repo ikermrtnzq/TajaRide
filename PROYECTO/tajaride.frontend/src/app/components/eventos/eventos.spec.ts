@@ -1,4 +1,5 @@
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ServiceEventos } from '../../services/eventos.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Eventos } from './eventos';
@@ -9,7 +10,7 @@ describe('Eventos', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterModule.forRoot([])],
+      imports: [RouterModule.forRoot([]), FormsModule],
       declarations: [Eventos],
       providers: [{ provide: ServiceEventos, useValue: { obtenerEventosAsync: async () => [] } }],
     }).compileComponents();

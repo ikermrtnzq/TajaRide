@@ -320,7 +320,7 @@ Ciclo completo para ocupar plazas en un viaje: pedir sitio, invitar, negociar el
     ```
 
 * **`POST /api/solicitudes/solicitar?idViaje={id}`**
-  * **Qué hace:** Un pasajero pide plaza en el viaje enviando su mensaje y punto de recogida.
+  * **Qué hace:** Un pasajero pide plaza en el viaje indicando el punto de recogida y, si lo desea, un mensaje para el conductor.
   * **Recibe (JSON - `SolicitarPlazaDto`):**
     ```json
     {
@@ -381,11 +381,6 @@ Ciclo completo para ocupar plazas en un viaje: pedir sitio, invitar, negociar el
   * **Qué hace:** Permite al conductor cancelar el viaje completo.
   * **Devuelve:** `204 No Content`.
 
-* **`POST /api/solicitudes/viaje/{idViaje}/mensaje/{destino}`**
-  * **Qué hace:** Envía un aviso rápido de texto (máx. 450 caracteres) entre el conductor y un pasajero confirmado.
-  * **Recibe (JSON):** Un string plano en el body, por ejemplo `"Ya estoy abajo"`.
-  * **Devuelve:** `204 No Content`, o `503` si falla el envío del aviso.
-
 ---
 
 ## 7. Lista de Espera (`api/listaespera`) **[Requiere sesión]**
@@ -428,74 +423,7 @@ Gestión de la cola de usuarios interesados en un viaje completo.
 
 ---
 
-## 8. Chat (`api/chat`) **[Requiere sesión]**
-
-Mensajería privada entre conductor y pasajero (`dbo.CONVERSACIONES` y `dbo.MENSAJES`).
-
-* **`GET /api/chat`**
-  * **Qué hace:** Devuelve la lista de conversaciones activas del usuario (proyección `Hilo` del servicio `Conversaciones`, basada en la tabla `CONVERSACIONES`: `idConversacion`, `idViaje`, `idConductor`, `idPasajero`, `viaje`, `fechaCreacion` y datos de resumen de mensajes).
-  * **Devuelve:** `200 OK` con un array de hilos de conversación.
-
-* **`GET /api/chat/pendientes`**
-  * **Qué hace:** Indica cuántos mensajes sin leer tiene el usuario en total.
-  * **Devuelve:** `200 OK` con un número entero (por ejemplo, `3`).
-
-* **`POST /api/chat/abrir`**
-  * **Qué hace:** Abre una conversación existente o crea una nueva entre conductor y pasajero.
-  * **Recibe (JSON - `Pareja`):** Datos de la pareja/viaje para abrir el hilo (`idViaje`, `idConductor` / `idPasajero` según el record `Pareja`).
-  * **Devuelve:** `200 OK` con el entero `idConversacion`, o `403 Forbidden` si no tienes permiso.
-
-* **`GET /api/chat/{id}/participantes`**
-  * **Qué hace:** Devuelve quiénes están en esa conversación.
-  * **Devuelve (JSON Array):**
-    ```json
-    [
-      {
-        "idUsuario": 193,
-        "nombre": "Hugo",
-        "conductor": true
-      },
-      {
-        "idUsuario": 194,
-        "nombre": "Matheus",
-        "conductor": false
-      }
-    ]
-    ```
-
-* **`GET /api/chat/{id}/mensajes?antes={idMensaje}`**
-  * **Qué hace:** Carga los últimos 40 mensajes de la conversación (o los 40 anteriores a `antes`).
-  * **Devuelve (JSON Array - `dbo.MENSAJES`):**
-    ```json
-    [
-      {
-        "idMensaje": 12,
-        "idConversacion": 1,
-        "idEmisor": 193,
-        "contenido": "Salgo en 5 minutos",
-        "fechaEnvio": "2026-12-04T07:55:00Z",
-        "fechaLectura": null
-      }
-    ]
-    ```
-
-* **`POST /api/chat/{id}/mensajes`**
-  * **Qué hace:** Envía un nuevo mensaje a la conversación.
-  * **Recibe (JSON - `EnviarMensaje`):**
-    ```json
-    {
-      "contenido": "Perfecto, te espero en la entrada"
-    }
-    ```
-  * **Devuelve:** `200 OK` con el objeto mensaje creado (mismo formato que `GET /api/chat/{id}/mensajes`).
-
-* **`PUT /api/chat/{id}/leidos/{hasta}`**
-  * **Qué hace:** Marca los mensajes de ese chat como leídos hasta el ID indicado (`hasta`).
-  * **Devuelve:** `204 No Content`.
-
----
-
-## 9. Notificaciones (`api/notificaciones`) **[Requiere sesión]**
+## 8. Notificaciones (`api/notificaciones`) **[Requiere sesión]**
 
 Bandeja de avisos internos (`dbo.NOTIFICACIONES`) y suscripciones Web Push (`dbo.SUSCRIPCIONESPUSH`).
 
@@ -547,7 +475,7 @@ Bandeja de avisos internos (`dbo.NOTIFICACIONES`) y suscripciones Web Push (`dbo
 
 ---
 
-## 10. Direcciones (`api/direcciones`) **[Requiere sesión]**
+## 9. Direcciones (`api/direcciones`) **[Requiere sesión]**
 
 Servicio auxiliar de geolocalización para traducir coordenadas a direcciones legibles en español (vía Nominatim).
 

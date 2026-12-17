@@ -1,5 +1,4 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { ChatService } from '../../services/chat.service';
 import { ViewChild } from '@angular/core';
 import { Notificaciones } from '../notificaciones/notificaciones';
 import { SesionUsuarioService } from '../../services/sesion-usuario.service';
@@ -13,7 +12,6 @@ import { ServiceSignal } from '../../services/service.signal';
   templateUrl: './menu.html',
 })
 export class Menu implements OnInit {
-  readonly chat = inject(ChatService);
   menuAbierto = false;
 
   private readonly router = inject(Router);

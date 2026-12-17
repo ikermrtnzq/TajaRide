@@ -15,7 +15,7 @@ namespace TajaRide.Api.Controllers;
 public class NotificacionesController(TajaRideContext db, Avisos avisos, IConfiguration config) : ControllerBase
 {
     private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    private IQueryable<Notificacion> Mias => db.Notificaciones.Where(n => n.IdUsuario == Actor);
+    private IQueryable<Notificacion> Mias => db.Notificaciones.Where(n => n.IdUsuario == Actor && n.Tipo != "MENSAJE");
 
     [HttpGet]
     public async Task<IActionResult> Listar()

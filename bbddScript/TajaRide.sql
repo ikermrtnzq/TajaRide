@@ -288,33 +288,6 @@ BEGIN TRY
         );
     END;
 
-    -- Chat
-    IF OBJECT_ID(N'dbo.CONVERSACIONES', N'U') IS NULL
-    BEGIN
-        CREATE TABLE dbo.CONVERSACIONES (
-            IdConversacion int IDENTITY PRIMARY KEY,
-            IdViaje int NULL REFERENCES dbo.VIAJES(idViaje) ON DELETE SET NULL,
-            IdConductor int NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
-            IdPasajero int NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
-            Viaje nvarchar(540) NOT NULL,
-            FechaCreacion datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
-            CHECK (IdConductor <> IdPasajero)
-        );
-    END;
-
-    IF OBJECT_ID(N'dbo.MENSAJES', N'U') IS NULL
-    BEGIN
-        CREATE TABLE dbo.MENSAJES (
-            IdMensaje int IDENTITY PRIMARY KEY,
-            IdConversacion int NOT NULL REFERENCES dbo.CONVERSACIONES(IdConversacion),
-            IdEmisor int NOT NULL REFERENCES dbo.USUARIOSTAJAMAR(IDUSUARIO),
-            Contenido nvarchar(1500) NOT NULL CHECK (LEN(TRIM(Contenido)) > 0),
-            FechaEnvio datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
-            FechaLectura datetime2 NULL,
-            CHECK (FechaLectura IS NULL OR FechaLectura >= FechaEnvio)
-        );
-    END;
-
     -- Perfil
     IF OBJECT_ID(N'dbo.PERFILESTAJARIDE', N'U') IS NULL
     BEGIN
@@ -324,7 +297,7 @@ BEGIN TRY
             Descripcion nvarchar(300) NULL,
             Foto varchar(max) NULL,
             Preferencias int NOT NULL DEFAULT 0 CHECK (Preferencias BETWEEN 0 AND 63 AND (Preferencias & 6) <> 6),
-            Avisos int NOT NULL DEFAULT 63 CHECK (Avisos BETWEEN 0 AND 63),
+            Avisos int NOT NULL DEFAULT 47 CHECK ((Avisos & 47) = Avisos),
             Visibilidad int NOT NULL DEFAULT 1 CHECK (Visibilidad BETWEEN 0 AND 15)
         );
     END;
@@ -344,21 +317,6 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.OFERTASESPERA') AND name = N'IX_Oferta_Vence')
         CREATE INDEX IX_Oferta_Vence ON dbo.OFERTASESPERA(Activa,VenceUtc);
-
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.CONVERSACIONES') AND name = N'UX_ChatViaje')
-        CREATE UNIQUE INDEX UX_ChatViaje ON dbo.CONVERSACIONES(IdViaje,IdConductor,IdPasajero) WHERE IdViaje IS NOT NULL;
-
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.CONVERSACIONES') AND name = N'IX_ChatConductor')
-        CREATE INDEX IX_ChatConductor ON dbo.CONVERSACIONES(IdConductor);
-
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.CONVERSACIONES') AND name = N'IX_ChatPasajero')
-        CREATE INDEX IX_ChatPasajero ON dbo.CONVERSACIONES(IdPasajero);
-
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.MENSAJES') AND name = N'IX_ChatHistorial')
-        CREATE INDEX IX_ChatHistorial ON dbo.MENSAJES(IdConversacion,IdMensaje DESC) INCLUDE(IdEmisor,FechaLectura);
-
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.MENSAJES') AND name = N'IX_ChatFrecuencia')
-        CREATE INDEX IX_ChatFrecuencia ON dbo.MENSAJES(IdEmisor,FechaEnvio);
 
     -- Ejemplos con usuarios ficticios, solo al crear el esquema desde cero.
     IF @InstalacionNueva = 1

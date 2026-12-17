@@ -42,7 +42,7 @@ export class Perfil implements OnInit {
   ];
   readonly ajustes = {
     avisos: ['Solicitudes de plaza e invitaciones', 'Aceptaciones y rechazos', 'Cancelaciones y retiradas',
-      'Propuestas de recogida', 'Mensajes del chat y del viaje', 'Plazas en lista de espera'],
+      'Propuestas de recogida', 'Plazas en lista de espera'],
     visibilidad: ['Fotografía', 'Localidad habitual', 'Preferencias de viaje', 'Descripción personal']
   };
 

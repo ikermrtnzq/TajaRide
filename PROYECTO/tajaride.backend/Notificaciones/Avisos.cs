@@ -8,7 +8,7 @@ namespace TajaRide.Api.Notificaciones;
 public sealed class Avisos(IServiceScopeFactory scopes, IHubContext<NotificationHub> hub,
     EnviosPush push, ILogger<Avisos> log)
 {
-    public static async Task<bool> Permitido(TajaRideContext db, int usuario, string tipo)
+    private static async Task<bool> Permitido(TajaRideContext db, int usuario, string tipo)
     {
         var categoria = tipo switch
         {
@@ -16,7 +16,6 @@ public sealed class Avisos(IServiceScopeFactory scopes, IHubContext<Notification
             "ACEPTADA" or "RECHAZADA" => Categoria.Respuestas,
             "CANCELADA" or "RETIRADA" or "VIAJE" => Categoria.Cancelaciones,
             "PUNTO" => Categoria.Recogidas,
-            "MENSAJE" => Categoria.Mensajes,
             "PLAZA" => Categoria.Espera,
             _ => Categoria.Todas
         };
@@ -29,29 +28,28 @@ public sealed class Avisos(IServiceScopeFactory scopes, IHubContext<Notification
         catch (Exception) { log.LogWarning("No se pudo actualizar la campana por SignalR"); }
     }
 
-    public async Task<bool> Crear(int usuario, int viaje, string tipo, string titulo, string? texto = null, int? chat = null)
+    public async Task Crear(int usuario, int viaje, string tipo, string titulo, string? texto = null)
     {
         var aviso = new Notificacion
         {
             IdUsuario = usuario, Titulo = titulo, Tipo = tipo,
             Mensaje = texto ?? $"Consulta los detalles del viaje #{viaje}.",
-            UrlDestino = chat.HasValue ? $"/chat?id={chat}" : $"/viajes?viaje={viaje}"
+            UrlDestino = $"/viajes?viaje={viaje}"
         };
         try
         {
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<TajaRideContext>();
-            if (!await Permitido(db, usuario, tipo)) return true;
+            if (!await Permitido(db, usuario, tipo)) return;
             db.Notificaciones.Add(aviso);
             await db.SaveChangesAsync();
         }
         catch (Exception ex)
         {
             log.LogWarning("No se pudo guardar el aviso {Tipo}: {Error}", tipo, ex.GetType().Name);
-            return false;
+            return;
         }
         push.Encolar(aviso);
         await Actualizar(usuario);
-        return true;
     }
 }
