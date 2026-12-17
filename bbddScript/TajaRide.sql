@@ -318,33 +318,75 @@ BEGIN TRY
     IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.OFERTASESPERA') AND name = N'IX_Oferta_Vence')
         CREATE INDEX IX_Oferta_Vence ON dbo.OFERTASESPERA(Activa,VenceUtc);
 
-    -- Ejemplos con usuarios ficticios, solo al crear el esquema desde cero.
+    -- Datos iniciales, solo al crear el esquema desde cero.
     IF @InstalacionNueva = 1
     BEGIN
-        INSERT INTO dbo.ROLESCHARLASTAJAMAR (IDROLE, ROLE) VALUES
-        (1, N'PROFESOR'),
-        (2, N'ALUMNO'),
-        (3, N'ADMINISTRADOR');
+        INSERT INTO dbo.ROLESCHARLASTAJAMAR VALUES (1, N'PROFESOR');
+        INSERT INTO dbo.ROLESCHARLASTAJAMAR VALUES (2, N'ALUMNO');
+        INSERT INTO dbo.ROLESCHARLASTAJAMAR VALUES (3, N'ADMINISTRADOR');
 
-        INSERT INTO dbo.CURSOSTAJAMAR (IDCURSO, NOMBRE, FECHAINICIO, FECHAFIN, ACTIVO) VALUES
-        (3597, N'Master Desarrollo 2026-2027', CAST(N'20261001 00:00:00.000' AS DateTime), CAST(N'20270615 00:00:00.000' AS DateTime), 1);
+        INSERT INTO dbo.CURSOSTAJAMAR ([IDCURSO], [NOMBRE], [FECHAINICIO], [FECHAFIN], [ACTIVO])
+        VALUES (3597, N'Master Desarrollo 2026-2027', CAST(N'2026-10-01T00:00:00.000' AS DateTime), CAST(N'2026-06-15T00:00:00.000' AS DateTime), 1);
 
-        INSERT INTO dbo.USUARIOSTAJAMAR (IDUSUARIO, NOMBRE, APELLIDOS, EMAIL, ESTADO, IDROLE)
-        SELECT id, CONCAT(N'Usuario ', id), N'Demo', CONCAT(N'usuario', id, N'@example.invalid'), 1, 2
-        FROM (VALUES (193), (194), (195), (196), (197), (198), (199), (200),
-                     (201), (202), (203), (204), (205), (206), (207), (208),
-                     (209), (210), (211), (212), (213), (214), (215), (216),
-                     (217), (218), (219), (220), (221)) AS alumnos(id);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (193, N'Hugo', N'Solis Torrijos', N'hugo.solis@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (194, N'Matheus', N'Ferreira De Carvalho', N'matheus.ferreira@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/194_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (195, N'Sara', N'Ulgazi El Yaghmouri', N'sara.ulgazi@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/195_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (196, N'Bryan Jefferson', N'Rocabado Corrales', N'bryanjefferson.rocabado@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (197, N'Alvaro', N'Ortiz Villarejo', N'alvaro.ortiz@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (198, N'Naim', N'Zambrano Álvarez', N'naim.zambrano@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/198_user.gif', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (199, N'Mario', N'Mingorance Martinez', N'mario.mingorance@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/199_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (200, N'Samuel ', N'Hernandez Guerrero', N'samuel.hernandez@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (201, N'David', N'Rehak', N'david.rehak@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (202, N'Iván', N'Ruiz Carrascal', N'ivan.ruiz@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (203, N'Gabriel Mihai', N'Terente', N'gabrielmihai.terente@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (204, N'Gonzalo', N'Calvo Engelmo', N'gonzalo.calvo@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/204_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (205, N'Jose Andres', N'Marañon', N'joseandres.maranon@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (206, N'Harry', N'Floresca', N'harry.floresca@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (207, N'Iker', N'Martin Buruaga', N'iker.martin@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/207_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (208, N'José', N'Alonso', N'jose.alonso@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (209, N'Alejandro', N'Morena Rodríguez', N'alejandro.morena@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (210, N'Marcos', N'Jiménez Vázquez', N'marcos.jimenez@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (211, N'Daniel', N'Gómez de la tía De la parra', N'daniel.gomezdelatia@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/211_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (212, N'David', N'Castellanos', N'David.castellanos@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/212_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (213, N'Adriana', N'Aránguez García', N'mariaadriana.aranguez@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (214, N'Víctor', N'Armendáriz García', N'victor.armendariz@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (215, N'Alejandro', N'Garcia Hernandez', N'josealejandro.garcia@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (216, N'Ayoub', N'BenJaddi Abarnnouss', N'ayoub.benjaddi@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (217, N'Iván', N'Barreno Tejero', N'ivan.barreno@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/217_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (218, N'Zaryab', N'Ali', N'zaryab@tajamar365.com', 1, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (219, N'Alba', N'Chacón', N'alba.chacon@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/219_user.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (220, N'Mónica ', N'Carmena Gómez', N'monica.carmena@tajamar365.com', 1, N'https://apicharlasalumnotajamar.azurewebsites.net/images/users/220_user.jpg', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
+        INSERT INTO dbo.USUARIOSTAJAMAR ([IDUSUARIO], [NOMBRE], [APELLIDOS], [EMAIL], [ESTADO], [IMAGEN], [PASSWORD], [IDROLE]) VALUES (221, N'Marcos', N'López Salgado', N'Marcos.LopezSalgado@tajamar365.com', 0, N'https://cdn.pixabay.com/photo/2017/11/10/05/48/user-2935527_640.png', N'OFi9W3uf5kGsaxyTqF1ZFQ==', 2);
 
-        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR (IDCURSOSUSUARIOS, IDCURSO, IDUSUARIO) VALUES
-        (160, 3597, 193), (161, 3597, 194), (162, 3597, 195), (163, 3597, 196),
-        (164, 3597, 197), (165, 3597, 198), (166, 3597, 199), (167, 3597, 200),
-        (168, 3597, 201), (169, 3597, 202), (170, 3597, 203), (171, 3597, 204),
-        (172, 3597, 205), (173, 3597, 206), (174, 3597, 207), (175, 3597, 208),
-        (176, 3597, 209), (177, 3597, 210), (178, 3597, 211), (179, 3597, 212),
-        (180, 3597, 213), (181, 3597, 214), (182, 3597, 215), (183, 3597, 216),
-        (184, 3597, 217), (185, 3597, 218), (186, 3597, 219), (187, 3597, 220),
-        (188, 3597, 221);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (160, 3597, 193);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (161, 3597, 194);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (162, 3597, 195);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (163, 3597, 196);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (164, 3597, 197);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (165, 3597, 198);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (166, 3597, 199);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (167, 3597, 200);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (168, 3597, 201);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (169, 3597, 202);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (170, 3597, 203);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (171, 3597, 204);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (172, 3597, 205);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (173, 3597, 206);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (174, 3597, 207);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (175, 3597, 208);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (176, 3597, 209);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (177, 3597, 210);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (178, 3597, 211);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (179, 3597, 212);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (180, 3597, 213);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (181, 3597, 214);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (182, 3597, 215);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (183, 3597, 216);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (184, 3597, 217);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (185, 3597, 218);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (186, 3597, 219);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (187, 3597, 220);
+        INSERT INTO dbo.CURSOSUSUARIOSTAJAMAR ([IDCURSOSUSUARIOS], [IDCURSO], [IDUSUARIO]) VALUES (188, 3597, 221);
 
         INSERT INTO dbo.EVENTOS (idEvento, NombreEvento, CapacidadEvento, LocalizacionEvento, FechaEvento, OrganizadorEvento, CosteEvento, GrupoEvento)
         VALUES
