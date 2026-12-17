@@ -4,10 +4,6 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment.development';
 import { ServiceSignal } from './service.signal';
 
-/*
-Usuario: "Tú correo de tajamar"
-Contraseña: "12345"
-*/
 @Injectable()
 export class AuthService {
   url = environment.urlTajamar;
@@ -35,20 +31,28 @@ export class AuthService {
     sessionStorage.setItem('token', respuesta.response);
     sessionStorage.setItem('role', respuesta.role ?? '');
     sessionStorage.setItem('idrole', String(respuesta.idrole ?? respuesta.idRole ?? ''));
-    this._signal.usuario.set(perfil.usuario.nombre + ' ' + perfil.usuario.apellidos);
+    this._signal.autenticar(respuesta.response, perfil.usuario);
 
     return respuesta;
   }
 
+  private cache?: { token: string; perfil: Promise<any> };
+
   async obtenerPerfilAsync(token = sessionStorage.getItem('token')): Promise<any> {
+    if (!token) throw new Error('Sesión no disponible');
+    if (this.cache?.token === token) return this.cache.perfil;
     let endpoint = 'api/Usuarios/Perfil';
-
-
 
     let cabeceras = new HttpHeaders({
       Authorization: 'Bearer ' + token,
     });
 
-    return firstValueFrom(this._http.get<any>(this.url + endpoint, { headers: cabeceras, timeout: 15000 }));
+    const perfil = firstValueFrom(this._http.get<any>(this.url + endpoint, { headers: cabeceras, timeout: 15000 }));
+    this.cache = { token, perfil };
+    try {
+      return await perfil;
+    } finally {
+      if (this.cache?.perfil === perfil) this.cache = undefined;
+    }
   }
 }

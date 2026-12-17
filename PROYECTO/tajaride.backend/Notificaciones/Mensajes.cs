@@ -8,7 +8,13 @@ namespace TajaRide.Api.Notificaciones;
 public sealed class Mensajes(TajaRideContext db, Conversaciones chats,
     IHubContext<NotificationHub> hub, Avisos avisos, ILogger<Mensajes> log)
 {
-    public Task<int> Pendientes(int actor)
+    public async Task<int> Pendientes(int actor)
+    {
+        if (!await Avisos.Permitido(db, actor, "MENSAJE")) return 0;
+        return await ContarPendientes(actor);
+    }
+
+    private Task<int> ContarPendientes(int actor)
     {
         var propias = chats.Propias(actor);
         return db.Mensajes.CountAsync(m => m.IdEmisor != actor && m.FechaLectura == null &&
@@ -52,7 +58,8 @@ public sealed class Mensajes(TajaRideContext db, Conversaciones chats,
         try
         {
             await hub.Clients.Group("chat:" + id).SendAsync(evento, datos);
-            await hub.Clients.Group("usuario:" + usuario).SendAsync("ContadorChat", await Pendientes(usuario));
+            if (await Avisos.Permitido(db, usuario, "MENSAJE"))
+                await hub.Clients.Group("usuario:" + usuario).SendAsync("ContadorChat", await ContarPendientes(usuario));
         }
         catch (Exception ex) { log.LogWarning(ex, "No se pudo actualizar el chat {Id}", id); }
     }

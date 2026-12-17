@@ -12,10 +12,10 @@ import { ChatService, Hilo, Mensaje } from '../../services/chat.service';
 export class Chat implements OnDestroy {
   readonly chat = inject(ChatService);
   private router = inject(Router);
-  private params = inject(ActivatedRoute).snapshot.queryParamMap;
-  private inicio = Number(this.params.get('id'));
-  private viaje = Number(this.params.get('viaje'));
-  private participante = Number(this.params.get('participante'));
+  private ruta = inject(ActivatedRoute);
+  private inicio = 0;
+  private viaje = 0;
+  private participante = 0;
   readonly abriendo = signal(false);
   private subs = new Subscription();
   private revision = 0;
@@ -34,6 +34,7 @@ export class Chat implements OnDestroy {
 
   constructor() {
     if (!sessionStorage.getItem('token')) {
+      this.inicio = Number(this.ruta.snapshot.queryParamMap.get('id'));
       if (this.inicio > 0) sessionStorage.setItem('chatPendiente', String(this.inicio));
       void this.router.navigate(['/']);
       return;
@@ -57,7 +58,13 @@ export class Chat implements OnDestroy {
     this.timer = window.setInterval(() => {
       if (!document.hidden && this.chat.estado() !== 'En línea') void this.cargar();
     }, 12000);
-    void this.cargar();
+    this.subs.add(this.ruta.queryParamMap.subscribe(params => {
+      this.inicio = Number(params.get('id'));
+      this.viaje = Number(params.get('viaje'));
+      this.participante = Number(params.get('participante'));
+      if (!this.inicio && !this.viaje && this.actual()) this.volver();
+      void this.cargar();
+    }));
   }
 
   async cargar() {
@@ -185,6 +192,9 @@ export class Chat implements OnDestroy {
   }
 
   volver() {
+    if (!this.subs.closed && this.ruta.snapshot.queryParamMap.has('id')) {
+      void this.router.navigate(['/chat'], { replaceUrl: true });
+    }
     this.sesion++;
     this.abriendo.set(false);
     this.actual.set(null);

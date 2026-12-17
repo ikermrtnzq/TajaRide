@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { ChatService } from '../../services/chat.service';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -24,6 +25,7 @@ interface Aviso {
 export class Notificaciones implements OnInit, OnDestroy {
   readonly chat = inject(ChatService);
   private http = inject(HttpClient);
+  private router = inject(Router);
   private token = sessionStorage.getItem('token') ?? '';
   private url = environment.url + 'api/notificaciones';
   private opciones = { headers: { Authorization: 'Bearer ' + this.token }, timeout: 18000 };
@@ -108,8 +110,17 @@ export class Notificaciones implements OnInit, OnDestroy {
       await firstValueFrom(borrar
         ? this.http.delete(this.url + '/' + id, this.opciones)
         : this.http.put(this.url + '/leidas' + (id ? '/' + id : ''), null, this.opciones));
-      if (destino && /^\/(viajes\?viaje|chat\?id)=\d+$/.test(destino)) location.assign(destino);
-      else await this.cargar();
+      if (destino && /^\/(viajes\?viaje|chat\?id)=\d+$/.test(destino)) {
+        this.abierto = false;
+        const aviso = this.lista().find(n => n.idNotificacion === id);
+        if (aviso && !aviso.leida) {
+          this.lista.update(lista => lista.map(n => n === aviso ? { ...n, leida: true } : n));
+          this.pendientes.update(n => Math.max(0, n - 1));
+        }
+        await this.router.navigateByUrl(destino);
+        return;
+      }
+      await this.cargar();
     } catch { this.error.set('No se pudo actualizar el aviso.'); }
   }
 

@@ -3,7 +3,7 @@
     <a class="navbar-brand fw-bold fs-4" routerLink="/inicio">
       <img src="images/menu/Logo-TAJARIDE_2_2.webp" alt="">
     </a>
-    @if (usuario()) {
+    @if (estado() === 'autenticada') {
       <a routerLink="/chat" class="nav-link" aria-label="Mensajes privados">
         <i class="bi bi-chat-dots fs-5"></i>
         @if (chat.pendientes()) { <span class="badge rounded-pill bg-success">{{chat.pendientes()}}</span> }
@@ -17,11 +17,11 @@
       <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
         <li class="nav-item"><a class="nav-link" routerLink="/eventos">Eventos</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/grupos">Grupos</a></li>
-        <li class="nav-item"><a class="nav-link" href="/viajes">Viajes</a></li>
-        <li class="nav-item"><a class="nav-link" href="/como-funciona">Cómo funciona</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/viajes">Viajes</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/como-funciona">Cómo funciona</a></li>
       </ul>
       <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3 mt-3 mt-lg-0">
-        @if (usuario()) {
+        @if (estado() === 'autenticada') {
           <button class="nombre-usuario" (click)="irPerfil()">
               {{ usuario() }}
           </button>
@@ -29,7 +29,10 @@
                 ➜] Cerrar sesión
             </button>
         }
-        @else {
+        @else if (estado() === 'error') {
+            <button class="btn-login" (click)="reintentar()">Reintentar conexión</button>
+        }
+        @else if (estado() === 'anonima') {
             <a routerLink="/" class="btn-login">Iniciar sesión</a>
             <a routerLink="/" class="btn-registrarse">Unirme a TajaRide</a>
         }

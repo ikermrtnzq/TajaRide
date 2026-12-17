@@ -291,7 +291,7 @@ namespace TajaRide.Api.Controllers
 
             var pasajeros = await (
                 from p in _context.Pasajeros
-                join u in _context.Usuarios
+                join u in _context.Personas
                     on p.IdUsuario equals u.IdUsuario
                 where p.IdViaje == idViaje && (conductor || p.IdUsuario == actor)
                 select new
@@ -315,7 +315,7 @@ namespace TajaRide.Api.Controllers
                 from v in consulta
                 join c in _context.Coches
                     on v.IdCoche equals c.IdCoche
-                join u in _context.Usuarios
+                join u in _context.Personas
                     on c.IdUsuario equals u.IdUsuario
                 select new
                 {

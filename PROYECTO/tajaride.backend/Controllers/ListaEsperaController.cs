@@ -41,7 +41,7 @@ namespace TajaRide.Api.Controllers
                 _context.Coches.Any(c => c.IdCoche == v.IdCoche && c.IdUsuario == actor), cancellationToken);
             var listaEspera = await (
                 from l in _context.ListasEspera
-                join u in _context.Usuarios
+                join u in _context.Personas
                     on l.IdUsuario equals u.IdUsuario
                 where l.IdViaje == idViaje &&
                       (conductor || l.IdUsuario == actor) &&

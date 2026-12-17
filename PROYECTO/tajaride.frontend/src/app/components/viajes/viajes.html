@@ -661,7 +661,7 @@
   #ficha
   (close)="cerrarDetalle()"
   aria-labelledby="ruta"
-  (cancel)="cargando && $event.preventDefault()">
+  (cancel)="cargando ? $event.preventDefault() : true">
 
   @if (detalle; as v) {
 

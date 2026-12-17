@@ -1,33 +1,143 @@
-@if (perfil) {
-    <div class="contenedor-perfil">
-    <div class="tarjeta-perfil">
-        <div class="cabecera-perfil">
-            <img [src]="perfil.imagen" alt="Foto de perfil">
-            <h2>{{ perfil.nombre }} {{ perfil.apellidos }}</h2>
-            <span class="rol">{{ perfil.role }}</span>
+<main>
+  <header>
+    <h1>Mi perfil</h1>
+    @if (datos) {
+      <button class="principal" (click)="abrir('perfil')"><i class="bi bi-pencil"></i> Editar perfil</button>
+    }
+  </header>
+  @if (datos && usuario) {
+    @let p = datos.perfil;
+    @let estado = usuario.estadoUsuario ?? usuario.estado;
+    @if (aviso) { <p class="exito" role="status"><i class="bi bi-check-circle"></i> {{ aviso }}</p> }
+    <div class="columnas">
+      <section class="personal">
+        <div class="portada"></div>
+        <div class="avatar">
+          @if (imagen) { <img [src]="imagen" (error)="imagenFallida = imagen || ''" alt="Foto de perfil"> }
+          @else { {{ iniciales }} }
+          <button class="camara" aria-label="Cambiar fotografía" (click)="abrir('perfil')"><i class="bi bi-camera"></i></button>
         </div>
-
-        <div class="datos-perfil">
-                <div class="dato">
-                    <label>Correo electrónico</label>
-                    <p>{{ perfil.email }}</p>
-                </div>
-
-                <div class="dato">
-                    <label>Curso</label>
-                    <p>{{ perfil.curso }}</p>
-                </div>
-
-                <div class="dato">
-                    <label>Estado</label>
-                    <p>{{ perfil.estadoUsuario ? 'Activo' : 'Inactivo' }}</p>
-                </div>
-
-                <div class="dato">
-                    <label>ID de usuario</label>
-                    <p>{{ perfil.idUsuario }}</p>
-                </div>
+        <h2>{{ usuario.nombre }} {{ usuario.apellidos }}</h2>
+        @if (rol) { <p class="rol">{{ rol }}</p> }
+        @if (estado != null) {
+          <span class="estado" [class.inactivo]="!estado"><i class="bi bi-circle-fill"></i> Cuenta {{ estado ? 'activa' : 'inactiva' }}</span>
+        }
+        @if (p.descripcion) { <p class="bio">{{ p.descripcion }}</p> }
+        <div class="accesos">
+          <button (click)="abrir('avisos')"><i class="bi bi-bell"></i>Notificaciones<i class="bi bi-chevron-right"></i></button>
+          <button (click)="abrir('visibilidad')"><i class="bi bi-lock"></i>Privacidad<i class="bi bi-chevron-right"></i></button>
+        </div>
+      </section>
+      <div class="derecha">
+        <section class="estadisticas" aria-label="Estadísticas de viajes">
+          @for (item of [
+            {icono:'geo-alt', valor:datos.total, texto:'Viajes realizados'},
+            {icono:'car-front', valor:datos.conductor, texto:'Como conductor'},
+            {icono:'person', valor:datos.pasajero, texto:'Como pasajero'}
+          ]; track item.texto) {
+            <div>
+              @if (item.icono === 'car-front') {
+                <svg viewBox="0 0 56 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="25" cy="14" r="12"/><path d="M22 51H2a23 23 0 0 1 39-17"/>
+                  <circle cx="39" cy="46" r="12"/><circle cx="39" cy="46" r="3"/>
+                  <path d="M27 44h9m6 0h9M39 49v9"/>
+                </svg>
+              } @else { <i class="bi bi-{{item.icono}}"></i> }
+              <strong>{{item.valor}}</strong><span>{{item.texto}}</span></div>
+          }
+        </section>
+        <section>
+          <h2>Información personal</h2>
+          <dl>
+            @for (dato of [
+              {icono:'envelope', titulo:'Correo electrónico', valor:usuario.email},
+              {icono:'mortarboard', titulo:'Curso', valor:usuario.curso},
+              {icono:'person-vcard', titulo:'ID de usuario', valor:usuario.idUsuario},
+              {icono:'geo-alt', titulo:'Localidad', valor:p.localidad || 'Sin indicar'}
+            ]; track dato.titulo) {
+              <div><i class="bi bi-{{dato.icono}}"></i><dt>{{ dato.titulo }}</dt><dd>{{ dato.valor || 'Sin información' }}</dd></div>
+            }
+          </dl>
+        </section>
+        <section>
+          <header>
+            <h2>Preferencias de viaje</h2>
+            <button aria-label="Editar preferencias" (click)="abrir('preferencias')"><i class="bi bi-pencil"></i></button>
+          </header>
+          @if (p.preferencias) {
+            <div class="etiquetas">
+              @for (op of opciones; track op.valor) {
+                @if (activo(p.preferencias, op.valor)) { <span><i class="bi bi-{{op.icono}}" [hidden]="op.valor === 8"></i>
+                  @if (op.valor === 8) {
+                    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                      <path d="M4 5l28 27M18 18H3v6h21m3-6h5v5M27 14c0-6-7-2-7-9m12 9c0-6-6-4-5-9"/>
+                    </svg>
+                  }
+                  {{op.texto}}</span> }
+              }
             </div>
-        </div>
+          } @else {
+            <p>Aún no has indicado tus preferencias de viaje.</p>
+            <button class="suave" (click)="abrir('preferencias')"><i class="bi bi-plus-lg"></i> Configurar preferencias</button>
+          }
+        </section>
+      </div>
     </div>
-}
+    <dialog #modal aria-labelledby="titulo" (cancel)="guardando ? $event.preventDefault() : true">
+      @if (borrador) {
+        <form (ngSubmit)="guardar()">
+          <header>
+            <h2 id="titulo">{{ titulos[seccion] }}</h2>
+            <button type="button" aria-label="Cerrar" [disabled]="guardando" (click)="modal.close()"><i class="bi bi-x-lg"></i></button>
+          </header>
+          <fieldset [disabled]="guardando">
+            @if (seccion === 'perfil') {
+              <div class="foto">
+                <div class="avatar">
+                  @if (previa) { <img [src]="previa" (error)="previa = ''" alt="Vista previa"> } @else { {{iniciales}} }
+                </div>
+                <div>
+                  <input hidden #archivo type="file" accept="image/jpeg,image/png" (change)="seleccionar(archivo)">
+                  <button type="button" class="suave" (click)="archivo.click()"><i class="bi bi-camera"></i>Cambiar foto</button>
+                  @if ((foto || p.foto) && !quitar) {
+                    <button type="button" (click)="restaurar()">Quitar foto propia</button>
+                  }
+                  <small>JPG o PNG · Hasta 2 MB y 12 MP</small>
+                </div>
+              </div>
+              <label>Localidad habitual<input name="localidad" maxlength="80" autocomplete="address-level2" [(ngModel)]="borrador.localidad"></label>
+              <label>Sobre mí<textarea name="descripcion" rows="3" maxlength="300" [(ngModel)]="borrador.descripcion"></textarea></label>
+              <small>{{borrador.descripcion?.length || 0}} / 300</small>
+              <h3>Preferencias de viaje</h3>
+            }
+            @if (seccion === 'perfil' || seccion === 'preferencias') {
+              <div class="etiquetas">
+                @for (op of opciones; track op.valor) {
+                  <button type="button" [attr.aria-pressed]="activo(borrador.preferencias,op.valor)" (click)="alternar('preferencias',op.valor)">
+                    <i class="bi bi-{{op.icono}}"></i>{{op.texto}}
+                    @if (activo(borrador.preferencias,op.valor)) { <i class="bi bi-check-lg"></i> }
+                  </button>
+                }
+              </div>
+            } @else {
+              <p>{{ seccion === 'avisos' ? 'Elige qué avisos quieres recibir en la aplicación y por push.' : 'Elige qué datos pueden ver otras personas en TajaRide.' }}</p>
+              @for (texto of ajustes[seccion]; track texto) {
+                @let bit = [1,2,4,8,16,32][$index];
+                <label class="interruptor">{{texto}}
+                  <input type="checkbox" role="switch" [checked]="activo(borrador[seccion],bit)" (change)="alternar(seccion,bit)">
+                </label>
+              }
+            }
+          </fieldset>
+          @if (error) { <p class="error" role="alert">{{error}}</p> }
+          <footer>
+            <button type="button" [disabled]="guardando" (click)="modal.close()">Cancelar</button>
+            <button class="principal" [disabled]="guardando">{{guardando ? 'Guardando…' : 'Guardar cambios'}}</button>
+          </footer>
+        </form>
+      }
+    </dialog>
+  } @else if (error) {
+    <p role="alert">{{error}}</p><button class="principal" (click)="ngOnInit()">Reintentar</button>
+  } @else { <p role="status"><span class="spinner-border spinner-border-sm"></span> Cargando perfil…</p> }
+</main>

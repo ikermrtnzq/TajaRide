@@ -5,7 +5,8 @@ import { Viajes } from './viajes';
 import { MapaRecogidas } from '../mapa-recogidas/mapa-recogidas';
 import { EditorRecogida } from '../editor-recogida/editor-recogida';
 import { ServiceViajes } from '../../services/viajes.service';
-import { AuthService } from '../../services/auth.service';
+import { provideRouter } from '@angular/router';
+import { SesionUsuarioService } from '../../services/sesion-usuario.service';
 import { Solicitud, Viaje } from '../../models/Viaje';
 
 describe('Recogidas de viajes', () => {
@@ -15,7 +16,8 @@ describe('Recogidas de viajes', () => {
       declarations: [Viajes, MapaRecogidas, EditorRecogida],
       providers: [
         provideHttpClient(),
-        { provide: AuthService, useValue: {} },
+        provideRouter([]),
+        { provide: SesionUsuarioService, useValue: {} },
         { provide: ServiceViajes, useValue: {} }
       ]
     });

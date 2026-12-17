@@ -2,7 +2,9 @@ import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@
 import { ViewChild, ElementRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Viaje, Pasajero, Solicitud, NuevoViaje, Punto, PersonaListaEspera } from '../../models/Viaje';
-import { AuthService } from '../../services/auth.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { SesionUsuarioService } from '../../services/sesion-usuario.service';
 import { ServiceViajes } from '../../services/viajes.service';
 
 @Component({
@@ -27,6 +29,7 @@ export class Viajes implements OnInit, OnDestroy {
   solicitudes: Solicitud[] = [];
   editando: number | null = null;
   private intervalo?: number;
+  private parametros?: Subscription;
   private destruido = false;
   private refrescando?: Promise<void>;
   listaEsperaViaje: PersonaListaEspera[] = [];
@@ -63,53 +66,48 @@ export class Viajes implements OnInit, OnDestroy {
 
   constructor(
     private api: ServiceViajes,
-    private auth: AuthService,
+    private sesion: SesionUsuarioService,
+    private rutaActiva: ActivatedRoute,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
   @ViewChild('ficha', { static: true }) ficha!: ElementRef<HTMLDialogElement>;
 
   async ngOnInit(): Promise<void> {
-    const destino = Number(new URLSearchParams(location.search).get('viaje'));
-
     if (!sessionStorage.getItem('token')) {
+      const destino = Number(this.rutaActiva.snapshot.queryParamMap.get('viaje'));
       if (destino > 0 && Number.isSafeInteger(destino)) {
         sessionStorage.setItem('viajePendiente', String(destino));
-        location.replace('/');
+        await this.router.navigateByUrl('/', { replaceUrl: true });
       }
       return;
     }
 
     await this.ejecutar(async () => {
 
-      const perfil = await this.auth.obtenerPerfilAsync();
-
-      const id = Number(perfil?.usuario?.idUsuario);
-
-      if (!Number.isSafeInteger(id) || id <= 0) {
-        this.error = 'No se ha podido identificar al usuario.';
-        return;
-      }
-
-      this.idUsuario = id;
-
-      this.conductor = [
-        perfil.usuario.nombre,
-        perfil.usuario.apellidos
-      ].filter(Boolean).join(' ');
-
+      const usuario = await this.sesion.obtenerPerfil();
+      if (this.destruido) return;
+      this.idUsuario = Number(usuario.idUsuario);
+      this.conductor = this.sesion.obtenerNombre();
       await this.cargarLista();
     });
     if (this.idUsuario && !this.destruido) {
       this.intervalo = window.setInterval(() => this.refrescar(), 30000);
-      if (destino > 0 && Number.isSafeInteger(destino)) {
-        await this.verDetalle(destino, this.ficha.nativeElement);
-      }
+      this.parametros = this.rutaActiva.queryParamMap.subscribe(params => {
+        const destino = Number(params.get('viaje'));
+        if (destino > 0 && Number.isSafeInteger(destino)) {
+          void this.verDetalle(destino, this.ficha.nativeElement);
+        } else if (this.ficha.nativeElement.open) {
+          this.ficha.nativeElement.close();
+        }
+      });
     }
   }
 
   ngOnDestroy() {
     this.destruido = true;
+    this.parametros?.unsubscribe();
     window.clearInterval(this.intervalo);
   }
 
@@ -658,6 +656,10 @@ export class Viajes implements OnInit, OnDestroy {
   }
 
   cerrarDetalle() {
+    if (!this.destruido && this.rutaActiva.snapshot.queryParamMap.has('viaje')) {
+      void this.router.navigate([], { relativeTo: this.rutaActiva, queryParams: { viaje: null },
+        queryParamsHandling: 'merge', replaceUrl: true });
+    }
     this.detalle = null;
     this.pasajeros = [];
     this.solicitudes = [];

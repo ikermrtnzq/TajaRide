@@ -65,7 +65,7 @@ namespace TajaRide.Api.Controllers
 
             var solicitudes = await (
                 from s in consulta
-                join u in _context.Usuarios
+                join u in _context.Personas
                     on s.IdUsuario equals u.IdUsuario
                 orderby s.Punto == null || s.Punto.HoraRecogida == null, s.Punto!.HoraRecogida, s.IdSolicitud
                 select new

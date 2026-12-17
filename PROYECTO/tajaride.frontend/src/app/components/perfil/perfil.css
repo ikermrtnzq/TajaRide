@@ -1,82 +1,121 @@
-.contenedor-perfil {
-    min-height: 80vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-    background: #f5f7f5;
+:host {
+  display:block;
+  --verde:#003d20;
+  --tinta:#062d1b;
+  --suave:#dff7e8;
+  --borde:#dedfda;
+  color:var(--tinta);
+  background:#f8f5ef;
+  font: 14px/1.45 'DM Sans Variable', sans-serif;
 }
+main {width:calc(100% - 48px);max-width:1140px;margin:auto;padding:22px 0 36px;min-height:76vh}
+header,footer,.foto,.interruptor {display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,h3,p,dl,dd {margin:0}
+h1,h2,strong {font-weight:750;letter-spacing:-.035em}
+h1 {font-size:30px}
+h2 {font-size:19px}
+h3,label {font-size:14px;font-weight:650;margin-top:18px;display:block}
+p,small,dt,.estadisticas span {color:#454748}
+p {margin:16px 0}
+button,.etiquetas span,.estado {display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:12px;font-weight:600;background:transparent;color:var(--verde);padding:10px 14px;font-size:14px;transition:background .18s}
+button:hover,.suave,.etiquetas span,.estado,button[aria-pressed=true] {background:var(--suave)}
+button:disabled {opacity:.65}
+button:focus-visible,input:focus-visible,textarea:focus-visible {outline:3px solid #489e73;outline-offset:3px}
 
-.tarjeta-perfil {
-    width: 100%;
-    max-width: 650px;
-    background: white;
-    border-radius: 16px;
-    padding: 35px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+.principal {background:var(--verde);color:white;padding:10px 16px}
+.principal:hover {background:#23563b}
+main>header button {background:white;color:var(--verde);border:1.5px solid;border-radius:9px;height:40px;padding:0 16px}
+main>header button:hover,.camara:hover {background:#ccf0d8}
+main>header i,section header i {font-size:17px;line-height:1}
+.columnas,.derecha,dl,.estadisticas {display:grid}
+.columnas {grid-template-columns:320px minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+.derecha {gap:16px;grid-template-columns:minmax(0,1fr)}
+section,dialog {background:white;border:1px solid var(--borde);border-radius:12px;box-shadow:0 4px 14px #523c1e09;padding:20px;overflow-wrap:anywhere;min-width:0}
+.personal {padding:0 0 8px;text-align:center;overflow:hidden}
+.portada {height:175px;background:#d7ebd8 url('/images/madrid-perfil.png') center/cover}
+.avatar {display:grid;place-items:center;position:relative;margin:-55px auto 10px;width:110px;aspect-ratio:1;border:4px solid white;box-shadow:0 2px 6px #153d3026;border-radius:50%;background:#004827;color:white;font-size:42px;font-weight:600}
+img {width:100%;height:100%;position:absolute;object-fit:cover;border-radius:50%}
+.camara {position:absolute;bottom:0;right:-5px;border:3px solid white;border-radius:50%;width:34px;height:34px;padding:0;font-size:16px;background:var(--suave);box-shadow:0 2px 7px #19332d22}
+.personal h2 {font-size:23px;padding:0 16px}
+.rol {display:table;margin:7px auto 0;border-radius:30px;background:var(--suave);padding:3px 14px;color:inherit}
+.estado {margin-top:9px;gap:8px;color:#151c17;background:none;font-weight:450;padding:0}
+.estado i {font-size:9px;color:#33b82c}
+.inactivo i {color:#888}
+.bio {margin:12px 20px;white-space:pre-line}
+.accesos {margin:16px 18px 0}
+.accesos button {width:100%;justify-content:start;padding:0 6px;min-height:48px;gap:14px;color:#111;font-weight:450;border-top:1px solid var(--borde);border-radius:0}
+.accesos i {font-size:20px;color:var(--verde)}
+.accesos .bi-chevron-right {margin-left:auto;font-size:13px;color:#111}
+.estadisticas {grid-template-columns:repeat(3,minmax(0,1fr));min-height:105px;padding:20px 0}
+.estadisticas div {display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:16px;row-gap:2px}
+.estadisticas div+div {border-left:1px solid var(--borde)}
+.estadisticas i,dl i,.estadisticas svg {grid-row:span 2;color:var(--verde);font-size:30px;line-height:1}
+.estadisticas .bi-person {font-size:32px}
+.estadisticas svg {width:30px;height:32px}
+strong {font-size:28px;line-height:1.1;font-weight:800}
+.estadisticas span,dt {font-size:13px;font-weight:450}
+dl {grid-template-columns:1fr 1fr;margin-top:14px}
+dl div {display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;column-gap:16px;padding:10px;min-height:68px}
+dl div:nth-child(even) {border-left:1px solid var(--borde);padding-left:24px}
+dl div:nth-child(n+3) {border-top:1px solid var(--borde)}
+dl i {font-size:22px}
+dd {font-size:15px;font-weight:450;color:#101310;margin-top:2px}
+.etiquetas {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.etiquetas span {border-radius:10px;font-weight:500;gap:10px;padding:9px 16px}
+.etiquetas span i,.etiquetas svg {font-size:19px;width:21px;height:21px;line-height:1}
+.etiquetas button {border-radius:28px;padding:8px 12px;border:1px solid var(--borde)}
+button[aria-pressed=true] {border-color:#528262}
+section header button {padding:0;width:32px;height:32px;margin:-4px 0}
+dialog {width:min(550px,94vw);max-height:90dvh;color:inherit;padding:0}
+dialog::backdrop {background:#112e2466;backdrop-filter:blur(3px)}
+form {padding:20px}
+fieldset {margin-top:14px}
+.foto {justify-content:start;gap:18px}
+.foto .avatar {width:84px;flex:none;margin:0;font-size:1.6rem}
+small {display:block;font-size:.8rem;margin-top:5px}
+input,textarea {display:block;width:100%;border:1px solid #cad9ce;border-radius:10px;padding:10px;margin-top:6px;font-weight:400}
+.interruptor {border-top:1px solid var(--borde);cursor:pointer;padding:15px 0;margin:0}
+.interruptor input {appearance:none;width:44px;background:#85968c;border:0;padding:3px;margin:0;border-radius:24px;cursor:pointer;flex:none}
+.interruptor input:before {content:'';display:block;width:19px;height:19px;background:white;border-radius:50%;transition:transform .2s}
+.interruptor input:checked {background:#297548}
+.interruptor input:checked:before {transform:translateX(19px)}
+footer {border-top:1px solid var(--borde);margin-top:22px;padding-top:18px;justify-content:end}
+.exito {color:var(--verde)}
+.error {color:#ad2424}
+
+@media(max-width:1020px) {
+  .columnas {grid-template-columns:28% minmax(0,1fr);gap:16px}
+  .estadisticas div {column-gap:9px}
+  dl div {padding:10px 6px;column-gap:10px}
+  dl div:nth-child(even) {padding-left:12px}
+  .accesos {margin-inline:12px}
 }
-
-.cabecera-perfil {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 35px;
+@media(max-width:900px) {
+  .estadisticas {padding:14px 0}
+  .estadisticas div {grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px}
+  .estadisticas i,.estadisticas svg {grid-row:auto;height:32px}
 }
-
-.cabecera-perfil img {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-bottom: 15px;
+@media(max-width:790px) {
+  main {width:calc(100% - 32px);max-width:600px;padding:18px 0 28px}
+  .columnas {grid-template-columns:minmax(0,1fr);margin-top:16px}
+  .accesos {margin-inline:18px}
+  .estadisticas span {max-width:85px}
+  form,section {padding:16px}
+  .etiquetas span,.etiquetas button {padding:8px 11px;gap:8px}
 }
-
-.cabecera-perfil h2 {
-    color: #244b38;
-    font-size: 25px;
-    font-weight: 700;
-    text-align: center;
+@media(max-width:520px) {
+  dl {grid-template-columns:1fr;margin-top:10px}
+  dl div:nth-child(even),dl div {padding:10px 0;border-left:none;min-height:62px;column-gap:14px}
+  dl div+div {border-top:1px solid var(--borde)}
+  footer {gap:2px}
+  button {padding:9px}
+  .foto {gap:10px}
+  main>header button {padding:0 10px}
 }
-
-.rol {
-    background: #eaf1ec;
-    color: #244b38;
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
+@media(max-width:360px) {
+  h1 {font-size:25px}
+  .principal {padding:10px}
 }
-
-.datos-perfil {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
-}
-
-.dato label {
-    color: #777;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.dato p {
-    color: #244b38;
-    font-size: 15px;
-    margin-top: 5px;
-    overflow-wrap: anywhere;
-}
-
-.mensaje {
-    color: #777;
-    text-align: center;
-}
-
-@media (max-width: 550px) {
-    .datos-perfil {
-        grid-template-columns: 1fr;
-    }
-
-    .tarjeta-perfil {
-        padding: 25px;
-    }
+@media(prefers-reduced-motion:reduce) {
+  button,.interruptor input:before {transition:none}
 }

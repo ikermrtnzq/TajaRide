@@ -6,6 +6,18 @@ namespace TajaRide.Api.Data{
         public TajaRideContext(DbContextOptions<TajaRideContext> options) : base(options){
         }
 
+        public DbSet<Perfil> Perfiles => Set<Perfil>();
+        public IQueryable<Persona> Personas =>
+            from u in Usuarios
+            join p in Perfiles on u.IdUsuario equals p.IdUsuario into perfiles
+            from p in perfiles.DefaultIfEmpty()
+            select new Persona
+            {
+                IdUsuario = u.IdUsuario, Nombre = u.Nombre, Apellidos = u.Apellidos,
+                Imagen = p == null ? u.Imagen :
+                    (p.Visibilidad & Visible.Foto) != 0 ? p.Foto ?? u.Imagen : null
+            };
+
         public DbSet<Conversacion> Conversaciones => Set<Conversacion>();
         public DbSet<Mensaje> Mensajes => Set<Mensaje>();
         public DbSet<UsuarioTajamar> Usuarios { get; set; }

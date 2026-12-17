@@ -1,107 +1,69 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
-import { environment } from '../../environments/environment.development';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ServiceSignal } from './service.signal';
+import { AuthService } from './auth.service';
 
-/// <summary>
-/// Servicio de sesión para el módulo de Grupos.
-///
-/// Está adaptado al LOGIN REAL del proyecto (TajaRideAuth / Iker):
-///   - El login guarda en sessionStorage la clave 'token' (JWT de la API de Tajamar/Azure)
-///     junto con 'role' e 'idrole'.
-///   - El idUsuario NO se guarda directamente: se resuelve pidiendo el perfil
-///     (GET api/Usuarios/Perfil con el Bearer token) y leyendo 'usuario.idUsuario',
-///     exactamente el mismo patrón que usa el módulo de Viajes.
-///
-/// Con esto el módulo de Grupos obtiene el idUsuario REAL del usuario logueado
-/// y queda listo para el merge con la rama que incluye el login.
-/// </summary>
+export interface Institucional {
+  idUsuario: number;
+  nombre: string;
+  apellidos: string;
+  imagen?: string;
+  email?: string;
+  curso?: string;
+  role?: string;
+  estadoUsuario?: boolean;
+  estado?: boolean;
+}
+
 @Injectable()
 export class SesionUsuarioService {
+  constructor(private auth: AuthService, private sesion: ServiceSignal) {}
 
-    // Claves que el login real guarda en sessionStorage.
-    private readonly CLAVE_TOKEN = 'token';
-    private readonly CLAVE_ROLE = 'role';
-    private readonly CLAVE_IDROLE = 'idrole';
+  estaLogueado(): boolean {
+    return this.sesion.estado() === 'autenticada';
+  }
 
-    // Fallback por si tras el merge el environment no expone urlTajamar.
-    private readonly URL_TAJAMAR_POR_DEFECTO =
-        'https://apicharlasalumnostajamartesting2026.azurewebsites.net/';
-
-    // Caché del perfil para no repetir la llamada a la API en cada componente.
-    private _idUsuario: number | null = null;
-    private _nombre: string = '';
-    private _cargaPerfil: Promise<void> | null = null;
-
-    constructor(private _http: HttpClient) { }
-
-    private get _urlTajamar(): string {
-        const env = environment as any;
-        return (env && env.urlTajamar) || this.URL_TAJAMAR_POR_DEFECTO;
+  async obtenerPerfil(): Promise<Institucional> {
+    const token = sessionStorage.getItem('token');
+    if (!token) {
+      this.sesion.limpiar('anonima');
+      throw new Error('Sesión no disponible');
     }
+    const actual = this.sesion.perfilActual(token);
+    if (actual && Number.isSafeInteger(Number(actual.idUsuario)) && Number(actual.idUsuario) > 0) return actual;
 
-    /// ¿Hay una sesión activa? (el login real deja un 'token' en sessionStorage).
-    estaLogueado(): boolean {
-        return sessionStorage.getItem(this.CLAVE_TOKEN) !== null;
-    }
-
-    /// Devuelve el idUsuario REAL del usuario logueado, o null si no hay sesión.
-    /// Resuelve el perfil una sola vez y lo cachea.
-    obtenerIdUsuario(): Promise<number | null> {
-        return this._asegurarPerfil().then(() => this._idUsuario);
-    }
-
-    /// Devuelve el nombre del usuario actual (o 'Usuario' si no se pudo cargar).
-    obtenerNombre(): string {
-        return this._nombre || 'Usuario';
-    }
-
-    /// Borra la sesión (logout): limpia las claves que dejó el login real.
-    cerrarSesion(): void {
-        sessionStorage.removeItem(this.CLAVE_TOKEN);
-        sessionStorage.removeItem(this.CLAVE_ROLE);
-        sessionStorage.removeItem(this.CLAVE_IDROLE);
-        this._idUsuario = null;
-        this._nombre = '';
-        this._cargaPerfil = null;
-    }
-
-    // Pide el perfil (si aún no se pidió) y extrae idUsuario y nombre.
-    private _asegurarPerfil(): Promise<void> {
-        if (this._cargaPerfil) {
-            return this._cargaPerfil;
+    this.sesion.limpiar('cargando');
+    try {
+      const { usuario } = await this.auth.obtenerPerfilAsync(token);
+      const id = Number(usuario?.idUsuario);
+      if (token !== sessionStorage.getItem('token') || !Number.isSafeInteger(id) || id <= 0) {
+        throw new Error('Perfil no disponible');
+      }
+      this.sesion.autenticar(token, usuario);
+      return usuario;
+    } catch (error) {
+      if (token === sessionStorage.getItem('token')) {
+        if (error instanceof HttpErrorResponse && [401, 403].includes(error.status)) {
+          this.cerrarSesion();
+        } else {
+          this.sesion.limpiar('error');
         }
-
-        const token = sessionStorage.getItem(this.CLAVE_TOKEN);
-        if (!token) {
-            this._idUsuario = null;
-            this._nombre = '';
-            this._cargaPerfil = Promise.resolve();
-            return this._cargaPerfil;
-        }
-
-        this._cargaPerfil = (async () => {
-            const cabeceras = new HttpHeaders({ Authorization: 'Bearer ' + token });
-            try {
-                const perfil = await firstValueFrom(
-                    this._http.get<any>(this._urlTajamar + 'api/Usuarios/Perfil', {
-                        headers: cabeceras,
-                        timeout: 15000
-                    })
-                );
-
-                const id = Number(perfil?.usuario?.idUsuario);
-                this._idUsuario = Number.isSafeInteger(id) && id > 0 ? id : null;
-
-                const nombre = (perfil?.usuario?.nombre || '').trim();
-                const apellidos = (perfil?.usuario?.apellidos || '').trim();
-                this._nombre = [nombre, apellidos].filter(Boolean).join(' ');
-            } catch {
-                this._idUsuario = null;
-                this._nombre = '';
-            }
-        })();
-
-        return this._cargaPerfil;
+      }
+      throw error;
     }
+  }
+
+  async obtenerIdUsuario(): Promise<number | null> {
+    try { return Number((await this.obtenerPerfil()).idUsuario); }
+    catch { return null; }
+  }
+
+  obtenerNombre(): string {
+    return this.sesion.usuario() || 'Usuario';
+  }
+
+  cerrarSesion(): void {
+    for (const clave of ['token', 'role', 'idrole']) sessionStorage.removeItem(clave);
+    this.sesion.limpiar('anonima');
+  }
 }

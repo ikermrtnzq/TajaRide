@@ -20,14 +20,13 @@ const routes: Routes = [
   { path: 'detalle-grupo/:idGrupo', component: DetalleGrupo },
   { path: 'chat', loadComponent: () => import('./components/chat/chat').then(m => m.Chat) },
   { path: 'viajes', component: Viajes },
-  {path: 'crear-evento',component: CrearEvento},
   {path: 'perfil',component: Perfil},
   {path: 'como-funciona',component: ComoFunciona}
 
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { anchorScrolling: 'enabled' })],
   exports: [RouterModule]
 })
 export class AppRoutingModule {}

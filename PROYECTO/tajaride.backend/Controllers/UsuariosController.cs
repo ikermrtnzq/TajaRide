@@ -15,7 +15,7 @@ namespace TajaRide.Api.Controllers{
 
         [HttpGet]
         public async Task<IActionResult> GetUsuarios(){
-            List<UsuarioTajamar> usuarios = await _context.Usuarios.ToListAsync();
+            var usuarios = await _context.Personas.ToListAsync();
             return Ok(usuarios);
         }
         [HttpGet("prueba")]

@@ -289,7 +289,7 @@ namespace TajaRide.Api.Controllers
             // para que 'creador' nunca sea null en el DTO.
             if (!idsUsuarios.Contains(grupo.IdUsuario))
                 idsUsuarios.Add(grupo.IdUsuario);
-            var usuarios = await _context.Usuarios
+            var usuarios = await _context.Personas
                 .Where(u => idsUsuarios.Contains(u.IdUsuario))
                 .ToDictionaryAsync(u => u.IdUsuario);
 
