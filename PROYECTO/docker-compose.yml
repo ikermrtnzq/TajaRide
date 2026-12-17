@@ -1,0 +1,20 @@
+services:
+  backend:
+    build:
+      context: ./tajaride.backend
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      AngularOrigin: http://localhost:4200
+      ConnectionStrings__TajaRideDb: "Server=${DB_SERVER:-host.docker.internal,1433};Database=${DB_NAME:-TajaRide};User ID=${DB_USER:?Define DB_USER in .env};Password=${DB_PASSWORD:?Define DB_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True"
+    ports:
+      - "5163:8080"
+
+  frontend:
+    build:
+      context: ./tajaride.frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
