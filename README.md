@@ -1,7 +1,7 @@
 # TajaRide
 ## Descripción
 
-TajaMove es una plataforma web que busca conectar a las personas de Tajamar a través de eventos, grupos y movilidad compartida.
+TajaRide es una plataforma web que busca conectar a las personas de Tajamar a través de eventos, grupos y movilidad compartida.
 
 La idea es que cualquier alumno de tajamar pueda consultar los eventos que se organizan en Tajamar, independientemente del curso o máster al que pertenezca, apuntarse y conocer a otros asistentes. También podrá crear grupos o unirse a otros para acudir juntos a los eventos.
 
