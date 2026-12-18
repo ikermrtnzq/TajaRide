@@ -1,9 +1,9 @@
 # Guía de Endpoints de TajaRide
 
-Referencia de los endpoints de la API de TajaRide y del flujo de login en el frontend, con ejemplos de JSON de entrada/salida derivados del esquema SQL Server (y campos adicionales del contrato ya documentado en la API).
+Referencia de los endpoints de la API de TajaRide, del servicio de autenticación externo (`environment.urlTajamar`) y del flujo de login en el frontend, con ejemplos de JSON de entrada/salida derivados del esquema SQL Server (y campos adicionales del contrato ya documentado en la API).
 
 > **Notas generales:**
-> * Todas las rutas cuelgan de `/api/...`.
+> * Todas las rutas de TajaRide cuelgan de `/api/...`.
 > * Las rutas o controladores marcados con **[Requiere sesión]** exigen token JWT y, en la mayoría de los casos, toman el ID del usuario autenticado directamente de la sesión.
 > * El script SQL adjunto está truncado en el `INSERT` final de `USUARIOSTAJAMAR`; los JSON de ejemplo reflejan las columnas reales de las tablas y los campos indicados en la guía previa.
 
@@ -20,20 +20,35 @@ Comprobación rápida para saber si el servidor responde y puede conectarse a SQ
 
 ---
 
-## 2. Login y Rutas (Frontend - Angular)
+## 2. Login y Rutas (Frontend - Angular / AuthService)
 
-Referencia del comportamiento de autenticación, almacenamiento local/sesión y redirección de rutas implementado en el componente `Login` (`app-login`), antes de acceder al perfil y demás vistas protegidas.
+Referencia del comportamiento de autenticación, almacenamiento local/sesión, endpoints externos (`environment.urlTajamar`) y redirección de rutas implementado en `AuthService` y en el componente `Login` (`app-login`), antes de acceder al perfil y demás vistas protegidas.
+
+### Endpoints externos (`environment.urlTajamar`)
+* **`POST api/Auth/Login`** (timeout 15000 ms)
+  * **Recibe:**
+    ```json
+    {
+      "userName": "usuario@tajamar365.com",
+      "password": "********"
+    }
+    ```
+  * **Devuelve:** Objeto con `response` (token de sesión) y opcionalmente `role`, `idrole` o `idRole`. Si falta `response`, lanza `Falta el token de sesión`.
+* **`GET api/Usuarios/Perfil`** (timeout 15000 ms, con caché en memoria por `token` mientras está en curso)
+  * **Cabeceras:** `Authorization: Bearer <token>`
+  * **Devuelve:** Objeto con `usuario` (si no viene o falla, el login lanza `Perfil no disponible`).
 
 ### Estado y Almacenamiento
 * **Dominio corporativo:** `@tajamar365.com` (se añade automáticamente si el usuario solo escribe su identificador).
 * **`localStorage` (`tajaride.correo`):** Al inicializar el componente se intenta recuperar el correo guardado para pre-rellenar el campo y marcar la casilla *recordar*. `guardarCorreo(correo)` persiste o elimina esta clave según la preferencia del usuario. Si el navegador bloquea el almacenamiento, el login sigue funcionando y `recordar` pasa a `false`.
 * **`sessionStorage` (`viajePendiente`):** Guarda temporalmente el ID de un viaje al que el usuario intentaba acceder antes de iniciar sesión. Se lee y se elimina inmediatamente tras autenticarse.
+* **`sessionStorage` (`token`, `role`, `idrole`):** Se persisten tras validar el perfil en `AuthService.iniciarSesionAsync`, y se invoca `ServiceSignal.autenticar(token, perfil.usuario)`.
 
 ### Flujo de `iniciarSesion(password)`
 1. Evita envíos simultáneos si `cargando()` ya está en `true`.
 2. Limpia espacios y quita el sufijo `@tajamar365.com` (insensible a mayúsculas) para obtener el `usuario`.
 3. Valida con `/^[^\s@]+$/`. Si no es válido, muestra: *"Escribe tu usuario o un correo que termine en @tajamar365.com."*
-4. Llama a `AuthService.iniciarSesionAsync(usuario + '@tajamar365.com', password)`.
+4. Llama a `AuthService.iniciarSesionAsync(usuario + '@tajamar365.com', password)` (que ejecuta `POST api/Auth/Login` y luego `GET api/Usuarios/Perfil`).
 5. Si `recordar` está activo, guarda el usuario en `localStorage`.
 
 ### Redirección de Rutas tras Login
@@ -439,16 +454,4 @@ Gestión de plazas, puntos de recogida, invitaciones, aprobaciones, cancelacione
       "observacionesRecogida": "Mejor parada"
     }
     ```
-  * **Devuelve:** `200 OK` con el punto actualizado, `403`, `404`, `400` o `409`.
-* **`PUT /api/solicitudes/aprobar/{idViaje}`**
-  * **Qué hace:** El conductor aprueba la solicitud de un pasajero y confirma su plaza.
-  * **Recibe:** `idViaje` (`int`) y query params `idPasajero` (`int`), `idSolicitud` (`int`).
-  * **Devuelve:** `200 OK` `{ "mensaje": "Reserva confirmada correctamente" }`, o `400`/`403`/`404`/`409`.
-* **`PUT /api/solicitudes/aceptar/{idViaje}`**
-  * **Qué hace:** El usuario invitado acepta una invitación pendiente y confirma su plaza.
-  * **Recibe:** `idViaje` (`int`) y query param opcional `idSolicitud` (`int?`).
-  * **Devuelve:** `200 OK` `{ "mensaje": "Reserva confirmada correctamente" }`, o `400`/`403`/`404`/`409`.
-* **`PUT /api/solicitudes/aceptar-alternativa/{idViaje}`**
-  * **Qué hace:** El pasajero acepta la propuesta alternativa de recogida hecha por el conductor y confirma su reserva.
-  * **Recibe:** `idViaje` (`int`) y query param `idSolicitud` (`int`).
-  * **Devuelve:** `200 OK` `{ "mensaje": "Reserva confirmada correctamente" }`, 
+  * **Devuelve:** `20
